@@ -1,0 +1,13 @@
+= Minimal game =
+Juste left, right, zap (invaders 3D)
+
+= D3 Real Game: Return Of The Dwarf =
+
+But: Un nain se déplace sur un paysage et lutte contre des ninjas. Il y a des caisses à certains endroits et il peut les casser pour recevoir des sorts dont il peut se servir contre les nains.
+
+Déplacements du nain: gauche droite, avancer, reculer, + courrir, + sauter
+Attaquer à la hache, lancer un sort, sélectionner un objet dans la scene
+
+IA minimaliste pour les ninjas, plusieurs algos (celui qui foncent sur le nain dès qu'il passe à côté, etc...)
+
+Paysage: infini, aléatoire, auto-généré
