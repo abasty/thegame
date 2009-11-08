@@ -1,12 +1,25 @@
+-- Generic object creation function
+function create_object_from_class(object, class)
+	object = object or {}
+	-- The __index methamethod of the object is stored in its metatable (i.e. class)
+	-- As __index directly references a table, accessing an unknown field in object will result
+	-- in accessing the same field that table (i.e. in class)
+	setmetatable(object, class)
+	class.__index = class
+	return object
+end
+
+-- Generic class creation function
+function create_class_from_class(class, parent_class)
+	return create_object_from_class(class, parent_class)
+end
+
 -- List class
 
 ListClass = {}
 
 function ListClass:new()
-	o = { first = 0, last = -1 }
-	setmetatable(o, self)
-	self.__index = self
-	return o
+	return create_object_from_class({ first = 0, last = -1 }, ListClass)
 end
 
 function ListClass:pushleft(value)
@@ -40,31 +53,37 @@ function ListClass:popright()
 end
 
 -- The Object class
-Object = { }
+ObjectClass = { }
 
-function Object:new(o)
-	o = o or {}
-	setmetatable(o, self)
-	self.__index = self
+function ObjectClass:new(o)
+	return create_object_from_class(o, ObjectClass)
+end
+
+-- The Game class
+GameClass = create_class_from_class(nil, ObjectClass)
+
+function GameClass:new(o)
+	o = create_object_from_class(o, GameClass)
+	d3_game = o
 	return o
 end
 
 -- The Level class
-Level = Object:new()
+LevelClass = create_class_from_class(nil, ObjectClass)
 
-function Level:new(o)
-	-- This will create an object with Level as metatable
-	o = Object.new(Level, o)
-	-- The object is the current level (ie register it for user events)
-	return o
+function LevelClass:new(o)
+	return create_object_from_class(o, LevelClass)
 end
 
-function Level:event(ev)
+function LevelClass:event(ev)
 	print "User event must be overriden"
 end
 
--- The Entity class
-Entity = Object:new {
-	position = { 0, 0, 0 },
-	bag = {}
-}
+-- The d3 object
+
+d3 = { }
+
+function d3.close()
+	d3_close()
+end
+

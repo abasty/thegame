@@ -1,33 +1,46 @@
 require "objects"
+require "meteor"
 
--- globals
-game = {
-	last_t = 0
+-- Create the game and globals
+game = GameClass:new {
+	last_object_t = 0,
+
+	spacecraft = {
+		position = { 1, 2, 3 },
+	},
+
+	objects = ListClass:new{}
 }
 
--- The first game
+D3Camera {
+	type = "Maya";
+	target = { 0, 0, 0 };
+};
 
--- Initializations
-vaisseau = {
-	position = { 0, 0, 0 },
-}
+-- This callback is called on events
+function game:event(evtype, ev, code)
+	if code == "K27-up" then
+		d3.close()
+		return true
+	end
+	return false
+end
 
-objets = ListClass:new{}
-
-print (objets)
-
+-- This callback is called each frame after events and before rendering
 function game:step(t)
-	-- Faire apparaître des objets toutes les secondes 
-	if t - self.last_t > 1000 then
-		objet = {
---			position = { math.random() * 10 - 5, math.random() * 10 - 5, vaisseau.position
-		}
---		objects.push_right()
+	-- Create new object every second
+	if t - self.last_object_t > 1000 then
 		print("Creer un objet")
-		self.last_t = t
+		self.last_object_t = t
+		local m = MeteorClass:new {
+			position = { self.spacecraft.position[1] - 100, math.random() * 100 - 50, math.random() * 100 - 50 }
+		}
+		self.objects:pushright(m)
 	end
 
-	-- Avancer le vaisseau
+	-- Move spacecraft
 	
-
+	-- Detect collision and remove objects behind spacecraft
 end
+
+
