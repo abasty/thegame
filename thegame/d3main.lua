@@ -17,7 +17,12 @@ game = GameClass:new {
 		};
 	},
 
-	objects = ListClass:new{}
+	objects = ListClass:new{},
+	
+	background = D3Background {
+		color = 0xFF0000;
+		skybox = "media/skybox/sky";
+	};
 }
 
 -- This callback is called on events
@@ -32,10 +37,10 @@ end
 -- This callback is called each frame after events and before rendering
 function game:step(t)
 	-- Create new object every second
-	if t - self.last_object_t > 100 then
+	if t - self.last_object_t > 200 then
 		self.last_object_t = t
 		local m = MeteorClass:new {
-			position = { math.random() * 100 - 50, math.random() * 100 - 50, self.spacecraft.position[3] - 100 }
+			position = { math.random() * 300 - 150, math.random() * 300 - 150, self.spacecraft.position[3] - 1000 }
 		}
 		self.objects:pushright(m)
 	end
@@ -48,6 +53,7 @@ function game:step(t)
 	end	
 	
 	-- Detect collision and remove objects behind spacecraft
+	
 end
 
 
