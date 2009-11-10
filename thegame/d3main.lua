@@ -11,7 +11,7 @@ game = GameClass:new {
 		speed = { 0, 0, -100 };
 		dt = 10;
 		node = D3Camera {
-			type = "normal";
+			type = "FPS";
 			position = { 0, 0, 0 };
 			target = { 0, 0, -10000000 };
 		};
@@ -43,17 +43,24 @@ function game:step(t)
 			position = { math.random() * 300 - 150, math.random() * 300 - 150, self.spacecraft.position[3] - 1000 }
 		}
 		self.objects:pushright(m)
+		local first_object = self.objects[self.objects.first]
+		if first_object.position[3] > self.spacecraft.position[3] + 1000 then
+--			print(first_object.position[3], self.spacecraft.position[3])
+			self.objects:popleft(m)
+			d3_node_remove(first_object.node)
+		end
 	end
 
 	-- Move spacecraft
 	if t - self.last_spacecraft_t > self.spacecraft.dt then
 		self.last_spacecraft_t = t
+		self.spacecraft.position[1] = self.spacecraft.position[1] + self.spacecraft.speed[1] * self.spacecraft.dt / 1000
+		self.spacecraft.position[2] = self.spacecraft.position[2] + self.spacecraft.speed[2] * self.spacecraft.dt / 1000
 		self.spacecraft.position[3] = self.spacecraft.position[3] + self.spacecraft.speed[3] * self.spacecraft.dt / 1000
 		d3_node_set(self.spacecraft.node, { position = self.spacecraft.position })
 	end	
 	
 	-- Detect collision and remove objects behind spacecraft
-	
 end
 
 
