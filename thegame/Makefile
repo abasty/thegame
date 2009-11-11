@@ -13,7 +13,7 @@
 #     Inno Setup installed in wine (see this soft doc for info on creating .iss files)
 
 # Path to D3 (Where are D3 sources (path to D3 Makefile), used to compile the software, Change it!)
-export D3_PATH = ../../D3
+export D3_PATH = ../engine
 
 # Game CPP source directory (Where are software sources, Used to compile the software. Do not change it, normally)
 export GAME_DIR = $(CURDIR)

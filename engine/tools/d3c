@@ -1,0 +1,118 @@
+#!/bin/sh
+
+### Set these variables to the directories where to find d3 and d3.exe
+D3_RELEASE_DIR="../../build/release"
+D3_DEBUG_DIR="../../build/debug"
+D3_WIN32_DIR="../../build/release-win32"
+
+
+# Adjust directories
+if [ -r ${D3_RELEASE_DIR}/d3 ]; then
+	D3_LINUX_DIR=${D3_RELEASE_DIR}
+elif [ -r ${D3_DEBUG_DIR}/d3 ]; then
+	D3_LINUX_DIR=${D3_DEBUG_DIR}
+else
+	D3_LINUX_DIR=""
+fi
+
+if [ ! -r ${D3_WIN32_DIR}/d3.exe ]; then
+	D3_WIN32_DIR=""
+fi
+
+#### Usage:
+#### (1) cd into a folder with Lua D3 files and a media folder
+#### (2) run d3c in this folder. This will create a build subfolder with a main.d3
+####     file in it. This file contains all media data and lua scripts.
+#### Options:
+#### "d3c -x"  Also copy the d3 executable in the build folder
+#### "d3c -zx" or "d3c -xz" Also copy the d3 executable in the build folder and
+#### compress it with upx.
+#### "d3c [options] filename" Rename the d3 executable to filename
+
+error() {
+	echo $1
+	exit 1
+}
+
+LUAC=$(which luac) || error "You need lua 5.1.x and the lua compiler (luac) installed on your system."
+ZIP=$(which zip) || error "You need the archive utility zip installed on your system."
+UPX=$(which upx) || echo "If you install upx, the d3 executable could be compressed with the -zx option."
+
+exe="no"
+zexe="no"
+
+if [ "$1" = "-x" ]; then
+	exe="yes"
+fi
+
+if [ "$1" = "-zx" -o "$1" = "-xz" ]; then
+	exe="yes"
+	if [ -n "${UPX}" ]; then
+		zexe="yes"
+	else
+		echo "Cannot compress executable because UPX not installed."
+	fi
+fi
+
+if [ "$exe" = "yes" ]; then
+	shift
+fi
+
+objdir=build
+if [ -z "$1" ]; then
+	gamename="d3"
+else
+	gamename="$1"
+fi
+gamepath="$objdir/$gamename"
+mainpackage="$objdir/main.d3"
+
+echo "Recreating build folder."
+rm -rf ${objdir}
+mkdir -p ${objdir} || exit 1
+
+echo "Zipping media files."
+${ZIP} -r "${mainpackage}" media -x \*svn\*
+
+echo "Compiling lua files and adding to zip file."
+for file in *.lua; do
+	local lucfile="${objdir}/${file%lua}luc"
+	echo "  ${LUAC} -s -o ${lucfile} $file"
+	${LUAC} -s -o "${lucfile}" "$file"
+	${ZIP} "${mainpackage}" "${lucfile}"
+	rm "${lucfile}"
+done
+
+if [ "$exe" = "yes" ]; then
+
+	if [ -n "${D3_LINUX_DIR}" ]; then
+		echo "Copying Linux d3 executable."
+		cp ${D3_LINUX_DIR}/d3 ${gamepath}
+		echo "Stripping d3 executable."
+		strip -s ${gamepath}
+		if [ "$zexe" = "yes" ]; then
+			echo "Compressing d3 executable."
+			${UPX} ${gamepath}
+		fi
+	else
+		echo "Warning: no Linux d3 executable found. Check D3_XXX_DIR in $0"
+		echo "         or rebuild a Linux d3 target ('make' or 'make release' in d3 source dir)."
+	fi
+
+	if [ -n "${D3_WIN32_DIR}" ]; then
+		echo "Copying win32 d3.exe executable and related DLLs"
+		cp ${D3_WIN32_DIR}/d3.exe ${gamepath}.exe
+		cp ${D3_WIN32_DIR}/*.dll ${objdir}
+		echo "Stripping d3 executable and DLLs."
+		i586-mingw32msvc-strip -s ${gamepath}.exe ${objdir}/*.dll
+		if [ "$zexe" = "yes" ]; then
+			echo "Compressing d3 executable and DLLs."
+			${UPX} ${gamepath}.exe ${objdir}/*.dll
+		fi
+	else
+		echo "Warning: no Win32 d3.exe executable found. Check D3_XXX_DIR in $0"
+		echo "         or rebuild a win32 d3.exe target ('make win32' in d3 source dir)."
+	fi
+fi
+
+echo "Done."

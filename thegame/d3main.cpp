@@ -34,7 +34,7 @@ public:
 
 };
 
-CGame::CGame(int argc, char* argv[]) : CCore(argc, argv, NULL)
+CGame::CGame(int argc, char* argv[]) : CCore(argc, argv)
 {
 /*	m_w = 1213242;
 	m_z = 908767;*/

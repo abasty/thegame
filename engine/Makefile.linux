@@ -1,0 +1,42 @@
+### Outstanding directories
+export SOURCE_DIR = $(CURDIR)
+export BINARY_DIR = $(BUILD_DIR)/$(TARGET)
+
+### Paths to include files
+INCLUDE_DIRECTORIES = -Ilinux/irrlicht/include -Ilinux/lua/include -Ilinux/ode/include -I$(BINARY_DIR) -I$(SOURCE_DIR)
+
+### Paths to libraries
+LINK_DIRECTORIES = -Llinux/lua/lib -Llinux/irrlicht/lib -Llinux/ode/lib
+
+### Libs to link against
+LINK_LIBRARIES = -lIrrlicht -llua -lode -lpthread -lreadline -lGL -lXxf86vm
+
+# Get object file names from source file names
+TMP = $(addprefix $(BINARY_DIR)/, $(SOURCES))
+OBJS = $(TMP:.cpp=.o)
+GAME_TMP = $(addprefix $(BINARY_DIR)/, $(GAME_SOURCES))
+OBJS += $(GAME_TMP:.cpp=.o)
+OBJS += $(BINARY_DIR)/main.o
+
+# Rule to build the d3 executable
+$(BINARY_DIR)/d3 : $(OBJS) $(BINARY_DIR)/main.o
+	@echo Building $@
+	$(CXX) -o $@ $(OBJS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
+
+# Rule to build .o files from C++ source files
+$(BINARY_DIR)/main.o : $(MAIN_SOURCE)
+	@echo Building $@
+	$(CXX) $(INCLUDE_DIRECTORIES) -MMD -c $(CXXFLAGS) -DLUA_USE_LINUX $< -o $@
+
+$(BINARY_DIR)%.o : $(SOURCE_DIR)%.cpp
+	@echo Building $@
+	$(CXX) $(INCLUDE_DIRECTORIES) -MMD -c $(CXXFLAGS) -DLUA_USE_LINUX $< -o $@
+
+$(BINARY_DIR)%.o : $(GAME_DIR)%.cpp
+	@echo Building $@
+	$(CXX) $(INCLUDE_DIRECTORIES) -MMD -c $(CXXFLAGS) -DLUA_USE_LINUX $< -o $@
+
+# Include header dependencies generated in the last build thanks to -MMD
+-include $(wildcard $(BINARY_DIR)/*.d)
+
+
