@@ -32,10 +32,13 @@ public:
 		node = (ISceneNode*) D3->mediaLoad("media/crates/barrel01.3ds");
 		node->setPosition(position);
 		node->setScale(vector3df(0.2, 0.2, 0.2));
-		node->setRotation(vector3df(random() % 90, random() % 90, random() % 90));
-		s = stringc("media/crates/") + stringc(images[random() % 8]) + stringc(".jpg");
+		node->setRotation(vector3df(D3->random(90), D3->random(90), D3->random(90)));
+		s = stringc("media/crates/") + stringc(images[D3->random() % 8]) + stringc(".jpg");
 		video::ITexture* texture = D3->Driver->getTexture(s.c_str());
 		node->getMaterial(0).setTexture(0, texture);
+		ISceneNodeAnimator* anim = D3->Smgr->createRotationAnimator(vector3df(D3->random(100) / 500.0, D3->random(100) / 500.0, D3->random(100) / 500.0));
+		node->addAnimator(anim);
+		anim->drop();
 	}
 };
 

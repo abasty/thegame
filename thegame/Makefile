@@ -80,8 +80,8 @@ media : $(MEDIA_FILE)
 
 # media file (media + luc files)
 $(MEDIA_FILE) : $(DISTRIB_DIR) $(LUCS)
-	$(ZIP) -r $(MEDIA_FILE) media -x \*svn\*
-	$(ZIP) $(MEDIA_FILE) $(LUCS)
+	-$(ZIP) -r $(MEDIA_FILE) media -x \*svn\*
+	-$(ZIP) $(MEDIA_FILE) $(LUCS)
 
 # lua => luc
 $(DISTRIB_DIR)/%.luc : $(SOURCE_DIR)%.lua

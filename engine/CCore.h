@@ -42,12 +42,15 @@ class CCore
 //		irr::core::list<CPhysicsSceneNode*> Geoms;
 		irr::scene::IAnimationEndCallBack* AnimationEndCallBack;
 		irr::video::SColor Background;
+		gui::IGUIFont* Font;
 		dWorldID PhysicsWorldID;
 		dSpaceID PhysicsHitboxesSpaceID;
 		u32 FrameNextTime;
 		u32 FrameDeltaTimeMs;
 		dReal FrameDeltaTimeS;
 		bool IntegratorHasRun;
+		int Width;
+		int Height;
 
 		CCore(int argc, char* argv[]);
 		~CCore();
@@ -60,12 +63,18 @@ class CCore
 		
 		virtual void init(u32 t);
 		virtual void step(u32 t);
+		virtual void draw();
 		virtual bool event(const SEvent& event);
 		void updateNodes(void);
 		void updateBones(void);
 		void updateGeoms(void);
 		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
+		s32 random();
+		s32 random(s32 n);
 
+private:
+		u32 m_w;
+		u32 m_z;
 };
 
 }

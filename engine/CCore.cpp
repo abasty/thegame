@@ -35,6 +35,18 @@ class CCoreEventReceiver : public IEventReceiver
  		};
 };
 
+s32 CCore::random()
+{
+    m_z = 36969 * (m_z & 65535) + (m_z >> 16);
+    m_w = 18000 * (m_w & 65535) + (m_w >> 16);
+    return ((m_z << 16) + m_w) & 0x7FFFFFFF; 
+}
+
+s32 CCore::random(s32 n)
+{
+    return random() % n; 
+}
+
 CCore::CCore(int argc, char* argv[])
 {
 	Driver = 0;
@@ -50,7 +62,9 @@ CCore::CCore(int argc, char* argv[])
 	PhysicsWorldID = 0;
 	PhysicsHitboxesSpaceID = 0;
 	FrameDeltaTimeMs = 30;		// update physics each 30ms
-	FrameDeltaTimeS = (dReal) FrameDeltaTimeMs / (dReal) 1000.0; //  (i.e. 0.1s)	
+	FrameDeltaTimeS = (dReal) FrameDeltaTimeMs / (dReal) 1000.0; //  (i.e. 0.1s)
+	m_z = 36969;
+	m_w = 18000;	
 }
 
 CCore::~CCore()
@@ -89,6 +103,26 @@ void CCore::step(u32 t)
 	if (PhysicsHitboxesSpaceID)
 		dSpaceCollide(PhysicsHitboxesSpaceID, 0, &CCore::hitboxesCallback);
 }
+
+void CCore::draw()
+{
+	Smgr->drawAll();
+	// Env->drawAll();
+	
+	if (Font)
+	{
+		core::stringw str(L"FPS: ");
+		str.append(core::stringw(Driver->getFPS()));
+		str += L" Tris: ";
+		str.append(core::stringw(Driver->getPrimitiveCountDrawn()));
+		if (LastLoadedModel)
+		{
+			str += L" Buffers = ";
+			str.append(core::stringw(LastLoadedModel->getMaterialCount()));
+		}
+		Font->draw(str.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255,0,0,255));
+	}
+}   
 
 // apply bodies position / rotation to irrlicht associated nodes
 void CCore::updateNodes(void)
@@ -242,8 +276,6 @@ void CCore::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 void CCore::run()
 {
 	video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;
-	int Width = 800;
-	int Height = 450;
 	f32 Scale = 1.0;
 	bool fullscreen = false;
 	
@@ -257,6 +289,9 @@ void CCore::run()
 	int c;
 	int option_index;
 	
+	Width = 800;
+	Height = 450;
+
 	while ((c = getopt_long(ArgC, ArgV, "g:s:f", long_options, &option_index)) != -1)
 	{
 		switch (c)
@@ -304,9 +339,7 @@ void CCore::run()
 	Timer = Device->getTimer();
 	Smgr->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
 	Driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
-	
-	// get font
-	gui::IGUIFont* font = Env->getBuiltInFont();
+	Font = Env->getBuiltInFont();
 
 	if (optind < ArgC)
 	{
@@ -375,21 +408,7 @@ void CCore::run()
 
 		// Drawing Scene Begin --------------------------------------------------------------------------------
 		Driver->beginScene(true, true, Background);
-		Smgr->drawAll();
-//  		Env->drawAll();
-		if (font)
-		{
-			core::stringw str(L"FPS: ");
-			str.append(core::stringw(Driver->getFPS()));
-			str += L" Tris: ";
-			str.append(core::stringw(Driver->getPrimitiveCountDrawn()));
-			if (LastLoadedModel)
-			{
-				str += L" Buffers = ";
-				str.append(core::stringw(LastLoadedModel->getMaterialCount()));
-			}
-			font->draw(str.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255,0,0,255));
-		}
+		draw();
 		Driver->endScene();
 		// Drawing Scene End ----------------------------------------------------------------------------------
 	}

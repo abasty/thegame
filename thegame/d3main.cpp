@@ -18,36 +18,31 @@ using namespace d3;
  
 class CGame : public CCore
 {
-/*private:	
-	u32 m_w;
-	u32 m_z;*/
-
 public:
 	CMeteorList* meteors;
 	CSpacecraft* spacecraft;
-	
+	video::ITexture* aim;
+		
 	CGame(int argc, char* argv[]);
 //	~CGame();
-//	u32 random();
 	virtual void init(u32 t);
 	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
+	virtual void draw();
 };
 
 CGame::CGame(int argc, char* argv[]) : CCore(argc, argv)
 {
-/*	m_w = 1213242;
-	m_z = 908767;*/
+	for (int i = 0; i < 1000; i++)
+		printf("%u\n", random() % 100);
 }
 
-/*u32 CGame::random()
-{
-    m_z = 36969 * (m_z & 65535) + (m_z >> 16);
-    m_w = 18000 * (m_w & 65535) + (m_w >> 16);
-    return (m_z << 16) + m_w; 
-}*/
 void CGame::init(u32 t)
 {
+	Device->getCursorControl()->setVisible(false);
+	
+	aim = Driver->getTexture("media/particles/aim.bmp");
+	Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));	
 	
 	SkyBox = Smgr->addSkyBoxSceneNode(
 		Driver->getTexture("media/skybox/sky.jpg"),
@@ -56,7 +51,8 @@ void CGame::init(u32 t)
 		Driver->getTexture("media/skybox/sky.jpg"),
 		Driver->getTexture("media/skybox/sky_front.jpg"),
 		Driver->getTexture("media/skybox/sky.jpg")
-	);	
+	);
+		
 	meteors = new CMeteorList();
 	spacecraft = new CSpacecraft();
 }
@@ -89,9 +85,9 @@ void CGame::step(u32 t)
 	if (t - meteors->last_t > 200)
 	{
 		meteors->last_t = t;
-		meteors->objects.push_back(new CMeteor(vector3df(random() % 300 - 150, random() % 300 - 150, spacecraft->node->getPosition().Z - 1000)));
+		meteors->objects.push_back(new CMeteor(vector3df(random(300) - 150, random(300) - 150, spacecraft->node->getPosition().Z - 1000)));
 		list<CMeteor*>::Iterator first = meteors->objects.begin();
-		if ((*first)->node->getPosition().Z == 0)
+		if ((*first)->node->getPosition().Z > spacecraft->node->getPosition().Z + 1000)
 		{
 			(*first)->node->remove();
 			meteors->objects.erase(first);
@@ -122,6 +118,13 @@ void CGame::step(u32 t)
 		dSpaceCollide(PhysicsHitboxesSpaceID, 0, &CCore::hitboxesCallback);
 		
 */
+}
+
+void CGame::draw()
+{	
+	CCore::draw();
+//	Driver->draw2DPolygon(position2di(Driver->getScreenSize().Width / 2, Driver->getScreenSize().Height / 2), 5, video::SColor(128, 255, 0, 0), 20);
+	Driver->draw2DImage(aim, position2d<s32>(Driver->getScreenSize().Width / 2 - 16, Driver->getScreenSize().Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
 }
 
 int main (int argc, char **argv)
