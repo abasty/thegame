@@ -36,9 +36,9 @@ OBJS += $(BINARY_DIR)/main.o
 default : $(BINARY_DIR)/d3.exe $(BINARY_DIR)/pthreadGCE2.dll $(BINARY_DIR)/mingwm10.dll
 
 # Rule to build the d3 executable
-$(BINARY_DIR)/d3.exe : $(BINARY_DIR)/LuaEngineScriptBin.o $(OBJS) $(BINARY_DIR)/main.o
+$(BINARY_DIR)/d3.exe : $(OBJS) $(BINARY_DIR)/main.o
 	@echo Building $@
-	$(CXX) -o $@ $(BINARY_DIR)/LuaEngineScriptBin.o $(OBJS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
+	$(CXX) -o $@ $(OBJS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
 
 $(BINARY_DIR)/pthreadGCE2.dll : win32/pthreads/bin/pthreadGCE2.dll
 	@echo Copying $@
@@ -63,21 +63,3 @@ $(BINARY_DIR)%.o : $(GAME_DIR)%.cpp
 
 # Include header dependencies generated in the last build thanks to -MMD
 -include $(wildcard $(BINARY_DIR)/*.d)
-
-# Rule to build the inlined lua engine script.
-# Transform it to a C array with bin2c and then compile it to .o
-$(BINARY_DIR)/LuaEngineScriptBin.o: $(BINARY_DIR)/bin2c $(BINARY_DIR)/D3LuaEngine.luc
-	@echo Building $@
-	$(BINARY_DIR)/bin2c -NLuaEngineScript $(BINARY_DIR)/D3LuaEngine.luc $(BINARY_DIR)/LuaEngineScriptBin.cpp $(BINARY_DIR)/LuaEngineScriptBin.h
-	$(CXX) -c $(CXXFLAGS) $(BINARY_DIR)/LuaEngineScriptBin.cpp -o $@
-
-# Rule to build .luc files from lua source files
-$(BINARY_DIR)/%.luc : %.lua
-	@echo Building $@
-	luac -s -o $@ $<
-
-# Rule to build the bin2c tool
-$(BINARY_DIR)/bin2c : tools/bin2c.c
-	@echo Building $@
-	$(HOST_CC) -o $@ $<
-

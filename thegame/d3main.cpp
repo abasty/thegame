@@ -30,8 +30,8 @@ public:
 //	~CGame();
 //	u32 random();
 	virtual void init(u32 t);
+	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
-
 };
 
 CGame::CGame(int argc, char* argv[]) : CCore(argc, argv)
@@ -59,6 +59,29 @@ void CGame::init(u32 t)
 	);	
 	meteors = new CMeteorList();
 	spacecraft = new CSpacecraft();
+}
+
+bool CGame::event(const SEvent& event)
+{
+	switch (event.EventType)
+	{
+		case EET_MOUSE_INPUT_EVENT:
+			return false;
+			break;
+		
+		case EET_KEY_INPUT_EVENT:
+		{
+			if (event.KeyInput.Key == 27)
+				Device->closeDevice();
+			return true;
+		}
+
+		default:
+			return false;
+			break;
+	}
+	
+	return false;
 }
 
 void CGame::step(u32 t)

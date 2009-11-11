@@ -60,6 +60,7 @@ class CCore
 		
 		virtual void init(u32 t);
 		virtual void step(u32 t);
+		virtual bool event(const SEvent& event);
 		void updateNodes(void);
 		void updateBones(void);
 		void updateGeoms(void);

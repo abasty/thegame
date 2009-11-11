@@ -24,6 +24,17 @@ using namespace d3;
 
 CCore *D3;
 
+class CCoreEventReceiver : public IEventReceiver
+{
+	public:
+		CCoreEventReceiver() {}
+
+ 		virtual bool OnEvent(const SEvent& event)
+ 		{
+ 			return D3->event(event);
+ 		};
+};
+
 CCore::CCore(int argc, char* argv[])
 {
 	Driver = 0;
@@ -46,6 +57,11 @@ CCore::~CCore()
 {
 	fputs("\n", stdout);
 	fflush(stdout);
+}
+
+bool CCore::event(const SEvent& event)
+{
+	return false;
 }
 
 void CCore::init(u32 t)
@@ -271,7 +287,7 @@ void CCore::run()
 	
 	// TODO Enable Shadows
 	Device = createDevice(driverType, core::dimension2d<s32>(Width, Height),
-		16, fullscreen, false, false, NULL); //new CLuaEventReceiver());
+		16, fullscreen, false, false, new CCoreEventReceiver());
 
 	if (Device == 0)
 		return; // could not create selected Driver.

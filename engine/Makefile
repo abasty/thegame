@@ -2,7 +2,12 @@
 export SOURCES = CCore.cpp
  
 ### Main source file
-export MAIN_SOURCE = $(GAME_MAIN)
+ifdef GAME_MAIN
+	export MAIN_SOURCE = $(GAME_MAIN)
+else
+	export MAIN_SOURCE = D3.cpp
+endif
+
 
 ### Build directories
 ifdef GAME_DIR
@@ -10,6 +15,8 @@ ifdef GAME_DIR
 else
 	export BUILD_DIR = $(CURDIR)/build
 endif
+
+all : debug
 
 debug:
 	mkdir -p $(BUILD_DIR)/debug
@@ -22,8 +29,6 @@ release:
 win32:
 	mkdir -p $(BUILD_DIR)/release-win32
 	$(MAKE) -s -f Makefile.win32 TARGET=release-win32 CXXFLAGS='-Wall -mms-bitfields -D_IRR_STATIC_LIB_ -D__GNUWIN32__ -D_WIN32 -DWIN32 -D_WINDOWS -D_MBCS -D_USRDLL -fexpensive-optimizations -O3'
-
-all : debug release win32
 
 clean :
 	-rm -rf $(BUILD_DIR)
