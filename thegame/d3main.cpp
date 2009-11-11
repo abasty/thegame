@@ -11,42 +11,76 @@
 //
 
 #include "CCore.h"
+#include "meteor.h"
+#include "spacecraft.h"
 
 using namespace d3;
-
+ 
 class CGame : public CCore
 {
+/*private:	
+	u32 m_w;
+	u32 m_z;*/
+
 public:
+	CMeteorList* meteors;
+	CSpacecraft* spacecraft;
+	
 	CGame(int argc, char* argv[]);
 //	~CGame();
+//	u32 random();
+	virtual void init(u32 t);
+	virtual void step(u32 t);
 
-	virtual void gameStep(u32 t);
-	
 };
 
 CGame::CGame(int argc, char* argv[]) : CCore(argc, argv, NULL)
 {
+/*	m_w = 1213242;
+	m_z = 908767;*/
 }
 
-void CGame::gameStep(u32 t)
+/*u32 CGame::random()
 {
-	// Call Lua game logic
-	lua_getglobal(L, "game");
-	if (lua_type(L, -1) != LUA_TTABLE)
+    m_z = 36969 * (m_z & 65535) + (m_z >> 16);
+    m_w = 18000 * (m_w & 65535) + (m_w >> 16);
+    return (m_z << 16) + m_w; 
+}*/
+void CGame::init(u32 t)
+{
+	
+	SkyBox = Smgr->addSkyBoxSceneNode(
+		Driver->getTexture("media/skybox/sky.jpg"),
+		Driver->getTexture("media/skybox/sky.jpg"),
+		Driver->getTexture("media/skybox/sky.jpg"),
+		Driver->getTexture("media/skybox/sky.jpg"),
+		Driver->getTexture("media/skybox/sky_front.jpg"),
+		Driver->getTexture("media/skybox/sky.jpg")
+	);	
+	meteors = new CMeteorList();
+	spacecraft = new CSpacecraft();
+}
+
+void CGame::step(u32 t)
+{
+	if (t - meteors->last_t > 200)
 	{
-		lua_pop(L, 1);
-		return;
+		meteors->last_t = t;
+		meteors->objects.push_back(new CMeteor(vector3df(random() % 300 - 150, random() % 300 - 150, spacecraft->node->getPosition().Z - 1000)));
+		list<CMeteor*>::Iterator first = meteors->objects.begin();
+		if ((*first)->node->getPosition().Z == 0)
+		{
+			(*first)->node->remove();
+			meteors->objects.erase(first);
+		}
 	}
-	lua_getfield(L, -1, "step");
-	if (lua_type(L, -1) != LUA_TFUNCTION)
+	
+	if (t - spacecraft->last_t > spacecraft->dt)
 	{
-		lua_pop(L, 2);
-		return;
+		spacecraft->last_t = t;
+		spacecraft->node->setPosition(spacecraft->node->getPosition() + spacecraft->speed * spacecraft->dt / 1000.0);
 	}
-	lua_pushvalue(L, -2);
-	lua_pushinteger(L, t);
-	lua_call(L, 2, 0);
-	lua_pop(L, 1);
+
 /*
 	// Run ODE integrator (i.e. move ODE bodies) and update irrlicht nodes (+ associated ODE geometries or done in updateGeoms?)
 	if (PhysicsWorldID)
