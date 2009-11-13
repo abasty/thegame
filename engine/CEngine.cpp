@@ -17,6 +17,7 @@
 #include "ode/ode.h"
 
 #include "CEngine.h"
+#include "CEntity.h"
 
 using namespace irr;
 using namespace irr::scene;
@@ -32,8 +33,8 @@ class CCoreEventReceiver : public IEventReceiver
  		virtual bool OnEvent(const SEvent& event)
  		{
  			bool handled = Engine->event(event); 
- 			if (!handled && Engine->level)
- 				handled = Engine->level->event(event);
+ 			if (!handled && Engine->Level)
+ 				handled = Engine->Level->event(event);
  			return handled;
  		};
 };
@@ -48,6 +49,11 @@ s32 CEngine::random()
 s32 CEngine::random(s32 n)
 {
     return random() % n; 
+}
+
+f32 CEngine::randomf()
+{
+    return (f32) (random() & 0x00FFFFFF) / 16777216.0; 
 }
 
 CEngine::CEngine(int argc, char* argv[])
@@ -77,7 +83,7 @@ CEngine::CEngine(int argc, char* argv[])
 	AnimationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
 	FrameDeltaTimeMs = 30;		// update physics each 30ms
 	FrameDeltaTimeS = (dReal) FrameDeltaTimeMs / (dReal) 1000.0; //  (i.e. 0.1s)
-	level = 0;
+	Level = 0;
 	m_z = 36969;
 	m_w = 18000;	
 
@@ -188,35 +194,13 @@ bool CEngine::event(const SEvent& event)
 }
 
 // apply bodies position / rotation to irrlicht associated nodes
-void CEngine::updateNodes(void)
+void CEngine::updateEntitiesFromBodies(void)
 {
 	// Update nodes from ODE objects
-	core::list<dBodyID>::Iterator iter;
-	dBodyID bodyID;
-	ISceneNode* node;
-	const dReal* odeVector;
-	core::vector3df rotation;
+/*	core::list<CEntity*>::Iterator iter;
 
-	for(iter = level->Bodies.begin(); iter != level->Bodies.end(); iter++)
-	{
-		bodyID = *iter;
-		node = (ISceneNode*) dBodyGetData(bodyID);
-
-		// apply position
-		odeVector = dBodyGetPosition(bodyID);
-		node->setPosition(core::vector3df((f32) odeVector[0], (f32) odeVector[1], (f32) odeVector[2]));
-
-		// apply rotation
-		odeVector = dBodyGetQuaternion(bodyID);
-		core::quaternion(odeVector[1], odeVector[2], odeVector[3], odeVector[0]).toEuler(rotation);
-		rotation *= core::RADTODEG;
-		node->setRotation(rotation);
-
-		node->updateAbsolutePosition();
-	}
-
-	// Update nodes from lua script
-	// TODO: Call Lua d3_node_move_callback()
+	for(iter = Level->EntitiesWithBodies.begin(); iter != Level->EntitiesWithBodies.end(); iter++)
+		(*iter)->updateFromBody();*/
 }
 
 // Called by the renderer after device->run() and before drawing. At this time all visible irrlicht objects
@@ -225,7 +209,7 @@ void CEngine::updateBones(void)
 {
 	core::list<IAnimatedMeshSceneNode*>::Iterator iter;
 
-	for(iter = level->AnimatedModels.begin(); iter != level->AnimatedModels.end(); iter++)
+	for(iter = Level->AnimatedModels.begin(); iter != Level->AnimatedModels.end(); iter++)
 	{
 		(*iter)->animateJoints();
 	}
@@ -301,7 +285,7 @@ void* CEngine::mediaLoad(const c8* fn)
 /*	LastLoadedModel->addShadowVolumeSceneNode();
 	Smgr->setShadowColor(video::SColor(150,0,0,0));*/
 	// Add model to Animated models list
-	level->AnimatedModels.push_back(LastLoadedModel);
+	Level->AnimatedModels.push_back(LastLoadedModel);
 	return LastLoadedModel;
 }
 
@@ -343,7 +327,7 @@ void CEngine::stop()
 
 void CEngine::start(CLevel* aLevel)
 {
-	level = aLevel;
+	Level = aLevel;
 	isRunning = true;
 	while(isRunning)
 	{
@@ -356,11 +340,11 @@ void CEngine::start(CLevel* aLevel)
 			continue;
 		}
 		FrameNextTime += FrameDeltaTimeMs;
-		level->step(Timer->getTime());
+		Level->step(Timer->getTime());
 		if (!isRunning)
 			break;
-		Driver->beginScene(true, true, level->Background);
-		level->draw();
+		Driver->beginScene(true, true, Level->Background);
+		Level->draw();
 		Driver->endScene();
 	}
 }

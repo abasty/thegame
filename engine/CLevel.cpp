@@ -43,7 +43,7 @@ CLevel::~CLevel()
 	Engine->Driver->removeAllTextures(); 
 
 	// Clear related data structures
-	Bodies.clear();
+	//EntitiesWithBodies.clear();
 	AnimatedModels.clear();
 //	Geoms.clear();
 	if (PhysicsHitboxesSpaceID)
@@ -65,7 +65,7 @@ void CLevel::step(u32 t)
 	if (PhysicsWorldID)
 		dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
 	// Update irrlicht nodes from bodies. Also update geometries associated with bodies
-	Engine->updateNodes();
+	Engine->updateEntitiesFromBodies();
 	
 	// Update bones in irrlicht nodes
 	Engine->updateBones();

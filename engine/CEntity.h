@@ -1,0 +1,41 @@
+//
+// C++ Interface: CEntity
+//
+// Description:
+//
+//
+// Author: Alain Basty <alain.basty@free.fr>, (C) 2009
+//
+// Copyright: See COPYING file that comes with this distribution
+//
+//
+
+#ifndef CENTITY_H_
+#define CENTITY_H_
+
+#include "irrlicht.h"
+#include "ode/ode.h"
+
+using namespace irr;
+using namespace irr::core;
+using namespace irr::scene;
+
+namespace d3
+{
+
+class CEntity
+{
+public:
+	ISceneNode* node;
+	dBodyID bodyID;
+	
+	CEntity();
+	virtual ~CEntity();
+	
+	void addBody(const dMass *mass);
+	void updateFromBody();
+};
+
+}
+
+#endif /*CENTITY_H_*/

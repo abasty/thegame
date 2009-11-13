@@ -38,7 +38,7 @@ public:
 		aim = Engine->Driver->getTexture("media/particles/aim.bmp");
 		Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));	
 		
-	//	PhysicsWorldID = dWorldCreate();
+		PhysicsWorldID = dWorldCreate();
 	
 		SkyBox = Engine->Smgr->addSkyBoxSceneNode(
 			Engine->Driver->getTexture("media/skybox/sky.jpg"),
@@ -74,6 +74,11 @@ public:
 			}
 		}
 		
+		dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
+		core::list<CMeteor*>::Iterator iter;
+		for(iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
+			(*iter)->updateFromBody();
+
 		if (t - spacecraft->last_t > spacecraft->dt)
 		{
 			spacecraft->last_t = t;

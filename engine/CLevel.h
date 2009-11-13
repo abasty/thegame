@@ -13,6 +13,7 @@
 #define CLEVEL_H_
 
 #include "irrlicht.h"
+#include "CEntity.h"
 #include "ode/ode.h"
 
 using namespace irr;
@@ -26,7 +27,7 @@ class CLevel
 public:
 	video::SColor Background;
 	scene::ISceneNode* SkyBox;
-	list<dBodyID> Bodies;
+	//list<CEntity*> EntitiesWithBodies;
 	list<scene::IAnimatedMeshSceneNode*> AnimatedModels;
 //		list<CPhysicsSceneNode*> Geoms;
 	dWorldID PhysicsWorldID;

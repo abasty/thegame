@@ -44,7 +44,7 @@ class CEngine
 		int Height;
 		bool isRunning;
 
-		CLevel* level;
+		CLevel* Level;
 		
 		CEngine(int argc, char* argv[]);
 		virtual ~CEngine();
@@ -58,12 +58,13 @@ class CEngine
 		void start(CLevel* aLevel);
 		void stop();
 		
-		void updateNodes(void);
+		void updateEntitiesFromBodies(void);
 		void updateBones(void);
 		void updateGeoms(void);
 		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
 		s32 random();
 		s32 random(s32 n);
+		f32 randomf();
 
 private:
 		u32 m_w;

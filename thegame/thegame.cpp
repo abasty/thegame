@@ -43,12 +43,12 @@ bool CGame::event(const SEvent& event)
 			if (event.KeyInput.Key == 27)
 			{
 				Engine->stop();
-				stopGame = true;
 				return true;
 			}
 			else if (event.KeyInput.Key == ' ' && !event.KeyInput.PressedDown)
 			{
 				Engine->stop();
+				stopGame = false;
 				return true;
 			}
 			return false;
@@ -68,8 +68,9 @@ int main (int argc, char **argv)
 	
 	while (!(((CGame*) Engine)->stopGame))
 	{
+		((CGame*) Engine)->stopGame = true;
 		Engine->start(new CBarrelLevel());
-		delete Engine->level;
+		delete Engine->Level;
 	}
 	delete Engine;
 
