@@ -381,32 +381,19 @@ void CEngine::run()
 {
 	while(1)
 	{
-		// Game Events Begin-----------------------------------------------------------------------------------
-		// Run animators, event receivers and other things. Go out of the loop if needed.
 		if (!Device->run() || !Driver)
 			break;
 
-		// Manage loop time, related to FPS and integrator step.
 		if (Timer->getRealTime() < FrameNextTime)
 		{
-			// CPU relax
 			Device->sleep(2, false);
 			continue;
 		}
 		FrameNextTime += FrameDeltaTimeMs;
-
-		// Game Events End ------------------------------------------------------------------------------------
-
-		// Game logic Begin -----------------------------------------------------------------------------------
-		// NPC IA, other player actions, timers
 		step(Timer->getTime());
-		// Game logic End -------------------------------------------------------------------------------------
-
-		// Drawing Scene Begin --------------------------------------------------------------------------------
 		Driver->beginScene(true, true, Background);
 		draw();
 		Driver->endScene();
-		// Drawing Scene End ----------------------------------------------------------------------------------
 	}
 	
 	Device->drop();
