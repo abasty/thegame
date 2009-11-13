@@ -53,7 +53,7 @@ class CEngine
 		int Height;
 
 		CEngine(int argc, char* argv[]);
-		~CEngine();
+		virtual ~CEngine();
 		void run();
 				
 		void* mediaLoad(const irr::c8* fn);

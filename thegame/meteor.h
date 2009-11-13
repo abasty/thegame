@@ -40,6 +40,10 @@ public:
 		node->addAnimator(anim);
 		anim->drop();
 	}
+	
+	~CMeteor()
+	{
+	}
 };
 
 class CMeteorList
@@ -49,6 +53,12 @@ public:
 	list<CMeteor*> objects;
 	CMeteorList() : last_t(0)
 	{
+	}
+	
+	~CMeteorList()
+	{
+		for(list<CMeteor*>::Iterator iter = objects.begin(); iter != objects.end(); iter++)
+			delete (*iter);
 	}
 };
 

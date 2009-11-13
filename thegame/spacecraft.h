@@ -34,6 +34,10 @@ public:
 		node = Engine->Smgr->addCameraSceneNodeFPS();
 		node->setTarget(vector3df(0.0, 0.0, -10000000.0));
 	}
+	
+	~CSpacecraft()
+	{
+	}
 };
 
 #endif // SPACECRAFT_H

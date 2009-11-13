@@ -219,11 +219,6 @@ void CEngine::draw()
 		str.append(core::stringw(Driver->getFPS()));
 		str += L" Tris: ";
 		str.append(core::stringw(Driver->getPrimitiveCountDrawn()));
-		if (LastLoadedModel)
-		{
-			str += L" Buffers = ";
-			str.append(core::stringw(LastLoadedModel->getMaterialCount()));
-		}
 		Font->draw(str.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255,0,0,255));
 	}
 }   

@@ -24,7 +24,7 @@ public:
 	video::ITexture* aim;
 		
 	CGame(int argc, char* argv[]);
-//	~CGame();
+	virtual ~CGame();
 	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
 	virtual void draw();
@@ -48,6 +48,12 @@ CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv)
 		
 	meteors = new CMeteorList();
 	spacecraft = new CSpacecraft();
+}
+
+CGame::~CGame()
+{
+	delete spacecraft;
+	delete meteors;
 }
 
 bool CGame::event(const SEvent& event)
@@ -83,6 +89,7 @@ void CGame::step(u32 t)
 		if ((*first)->node->getPosition().Z > spacecraft->node->getPosition().Z + 1000)
 		{
 			(*first)->node->remove();
+			delete *first;
 			meteors->objects.erase(first);
 		}
 	}
