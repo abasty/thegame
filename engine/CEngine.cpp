@@ -73,7 +73,7 @@ CEngine::CEngine(int argc, char* argv[])
 	ArgC = argc;
 	ArgV = argv;
 	Background = video::SColor(255, 180, 180, 180);
-//	AnimationEndCallBack = new CLuaAnimationEndCallBack();
+	AnimationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
 	PhysicsWorldID = 0;
 	PhysicsHitboxesSpaceID = 0;
 	FrameDeltaTimeMs = 30;		// update physics each 30ms
