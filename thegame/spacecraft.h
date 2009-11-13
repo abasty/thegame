@@ -13,7 +13,7 @@
 #define SPACECRAFT_H
 
 #include "irrlicht.h"
-#include "CCore.h"
+#include "CEngine.h"
 
 using namespace irr;
 using namespace irr::core;

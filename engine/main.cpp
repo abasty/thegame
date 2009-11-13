@@ -10,7 +10,7 @@
 //
 //
 
-#include "CCore.h"
+#include "CEngine.h"
 #include "irrlicht.h"
 
 using namespace d3;

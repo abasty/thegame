@@ -33,10 +33,10 @@ OBJS += $(GAME_TMP:.cpp=.o)
 OBJS += $(BINARY_DIR)/main.o
 
 .PHONY : default
-default : $(BINARY_DIR)/d3.exe $(BINARY_DIR)/pthreadGCE2.dll $(BINARY_DIR)/mingwm10.dll
+default : $(BINARY_DIR)/$(GAME_NAME).exe $(BINARY_DIR)/pthreadGCE2.dll $(BINARY_DIR)/mingwm10.dll
 
-# Rule to build the d3 executable
-$(BINARY_DIR)/d3.exe : $(OBJS) $(BINARY_DIR)/main.o
+# Rule to build the executable
+$(BINARY_DIR)/$(GAME_NAME).exe : $(OBJS) $(BINARY_DIR)/main.o
 	@echo Building $@
 	$(CXX) -o $@ $(OBJS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
 

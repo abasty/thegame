@@ -65,13 +65,13 @@ clean :
 distrib : release win32 media
 	-mkdir -p $(DISTRIB_DIR)
 	
-	cp $(BUILD_DIR)/release/d3 $(DISTRIB_DIR)/d3
-	strip -s $(DISTRIB_DIR)/d3
-	$(UPX) $(DISTRIB_DIR)/d3
+	cp $(BUILD_DIR)/release/$(GAME_NAME) $(DISTRIB_DIR)
+	strip -s $(DISTRIB_DIR)/$(GAME_NAME)
+	$(UPX) $(DISTRIB_DIR)/$(GAME_NAME)
 	
-	cp $(BUILD_DIR)/release-win32/d3.exe $(BUILD_DIR)/release-win32/*.dll $(DISTRIB_DIR)
-	i586-mingw32msvc-strip -s $(DISTRIB_DIR)/d3.exe $(DISTRIB_DIR)/*.dll
-	$(UPX) $(DISTRIB_DIR)/d3.exe $(DISTRIB_DIR)/*.dll
+	cp $(BUILD_DIR)/release-win32/$(GAME_NAME).exe $(BUILD_DIR)/release-win32/*.dll $(DISTRIB_DIR)
+	i586-mingw32msvc-strip -s $(DISTRIB_DIR)/$(GAME_NAME).exe $(DISTRIB_DIR)/*.dll
+	$(UPX) $(DISTRIB_DIR)/$(GAME_NAME).exe $(DISTRIB_DIR)/*.dll
 	
 	-rm $(LUCS)
 

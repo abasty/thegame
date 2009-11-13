@@ -18,8 +18,8 @@ GAME_TMP = $(addprefix $(BINARY_DIR)/, $(GAME_SOURCES))
 OBJS += $(GAME_TMP:.cpp=.o)
 OBJS += $(BINARY_DIR)/main.o
 
-# Rule to build the d3 executable
-$(BINARY_DIR)/d3 : $(OBJS) $(BINARY_DIR)/main.o
+# Rule to build the executable
+$(BINARY_DIR)/$(GAME_NAME) : $(OBJS) $(BINARY_DIR)/main.o
 	@echo Building $@
 	$(CXX) -o $@ $(OBJS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
 

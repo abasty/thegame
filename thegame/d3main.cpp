@@ -10,7 +10,7 @@
 //
 //
 
-#include "CCore.h"
+#include "CEngine.h"
 #include "meteor.h"
 #include "spacecraft.h"
 

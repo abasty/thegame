@@ -1,11 +1,12 @@
 ### List of source files
-export SOURCES = CCore.cpp
+export SOURCES = CEngine.cpp
  
 ### Main source file
 ifdef GAME_MAIN
 	export MAIN_SOURCE = $(GAME_MAIN)
 else
-	export MAIN_SOURCE = D3.cpp
+	export MAIN_SOURCE = main.cpp
+	export GAME_NAME = engine
 endif
 
 

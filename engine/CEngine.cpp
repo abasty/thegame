@@ -16,7 +16,7 @@
 #include "irrlicht.h"
 #include "ode/ode.h"
 
-#include "CCore.h"
+#include "CEngine.h"
 
 using namespace irr;
 using namespace irr::scene;
