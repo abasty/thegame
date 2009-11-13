@@ -1,10 +1,10 @@
 //
-// C++ Implementation: CD3Core
+// C++ Implementation: CEngine
 //
 // Description:
 //
 //
-// Author: Alain Basty,,, <alain.basty@free.fr>, (C) 2008
+// Author: Alain Basty <alain.basty@free.fr>, (C) 2009
 //
 // Copyright: See COPYING file that comes with this distribution
 //
@@ -31,7 +31,10 @@ class CCoreEventReceiver : public IEventReceiver
 
  		virtual bool OnEvent(const SEvent& event)
  		{
- 			return Engine->event(event);
+ 			bool handled = Engine->event(event); 
+ 			if (!handled && Engine->level)
+ 				handled = Engine->level->event(event);
+ 			return handled;
  		};
 };
 
@@ -67,17 +70,14 @@ CEngine::CEngine(int argc, char* argv[])
 	Driver = 0;
 	Device = 0;
 	Smgr = 0;
-	SkyBox = 0;
 	Env = 0;
 	LastLoadedModel = 0;
 	ArgC = argc;
 	ArgV = argv;
-	Background = video::SColor(255, 180, 180, 180);
 	AnimationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
-	PhysicsWorldID = 0;
-	PhysicsHitboxesSpaceID = 0;
 	FrameDeltaTimeMs = 30;		// update physics each 30ms
 	FrameDeltaTimeS = (dReal) FrameDeltaTimeMs / (dReal) 1000.0; //  (i.e. 0.1s)
+	level = 0;
 	m_z = 36969;
 	m_w = 18000;	
 
@@ -122,8 +122,6 @@ CEngine::CEngine(int argc, char* argv[])
 	// Open ODE physics engine
 	dInitODE2(0);
 
-	Device->setWindowCaption(L"D3");
-	
 	Driver = Device->getVideoDriver();
 	Smgr = Device->getSceneManager();
 	Env = Device->getGUIEnvironment();
@@ -178,6 +176,8 @@ CEngine::CEngine(int argc, char* argv[])
 
 CEngine::~CEngine()
 {
+	Device->closeDevice();
+	Device->drop();
 	fputs("\n", stdout);
 	fflush(stdout);
 }
@@ -186,42 +186,6 @@ bool CEngine::event(const SEvent& event)
 {
 	return false;
 }
-
-void CEngine::step(u32 t)
-{
-	// Here is game logic...
-	
-	// Run ODE integrator (i.e. move ODE bodies) and update irrlicht nodes (+ associated ODE geometries or done in updateGeoms?)
-	if (PhysicsWorldID)
-		dWorldQuickStep(PhysicsWorldID, FrameDeltaTimeS * Timer->getSpeed());
-	// Update irrlicht nodes from bodies. Also update geometries associated with bodies
-	updateNodes();
-	
-	// Update bones in irrlicht nodes
-	updateBones();
-	
-	// Update geometries associated with irrlicth nodes and bones
-	updateGeoms();
-
-	// TODO: Collision detection. This will update again irrlicht nodes (avoiding collision, create FX, call collision callbacks, etc)
-	if (PhysicsHitboxesSpaceID)
-		dSpaceCollide(PhysicsHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
-}
-
-void CEngine::draw()
-{
-	Smgr->drawAll();
-	// Env->drawAll();
-	
-	if (Font)
-	{
-		core::stringw str(L"FPS: ");
-		str.append(core::stringw(Driver->getFPS()));
-		str += L" Tris: ";
-		str.append(core::stringw(Driver->getPrimitiveCountDrawn()));
-		Font->draw(str.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255,0,0,255));
-	}
-}   
 
 // apply bodies position / rotation to irrlicht associated nodes
 void CEngine::updateNodes(void)
@@ -233,7 +197,7 @@ void CEngine::updateNodes(void)
 	const dReal* odeVector;
 	core::vector3df rotation;
 
-	for(iter = Bodies.begin(); iter != Bodies.end(); iter++)
+	for(iter = level->Bodies.begin(); iter != level->Bodies.end(); iter++)
 	{
 		bodyID = *iter;
 		node = (ISceneNode*) dBodyGetData(bodyID);
@@ -261,7 +225,7 @@ void CEngine::updateBones(void)
 {
 	core::list<IAnimatedMeshSceneNode*>::Iterator iter;
 
-	for(iter = AnimatedModels.begin(); iter != AnimatedModels.end(); iter++)
+	for(iter = level->AnimatedModels.begin(); iter != level->AnimatedModels.end(); iter++)
 	{
 		(*iter)->animateJoints();
 	}
@@ -337,7 +301,7 @@ void* CEngine::mediaLoad(const c8* fn)
 /*	LastLoadedModel->addShadowVolumeSceneNode();
 	Smgr->setShadowColor(video::SColor(150,0,0,0));*/
 	// Add model to Animated models list
-	AnimatedModels.push_back(LastLoadedModel);
+	level->AnimatedModels.push_back(LastLoadedModel);
 	return LastLoadedModel;
 }
 
@@ -372,9 +336,16 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 	}
 }
 
-void CEngine::run()
+void CEngine::stop()
 {
-	while(1)
+	isRunning = false;
+}
+
+void CEngine::start(CLevel* aLevel)
+{
+	level = aLevel;
+	isRunning = true;
+	while(isRunning)
 	{
 		if (!Device->run() || !Driver)
 			break;
@@ -385,12 +356,11 @@ void CEngine::run()
 			continue;
 		}
 		FrameNextTime += FrameDeltaTimeMs;
-		step(Timer->getTime());
-		Driver->beginScene(true, true, Background);
-		draw();
+		level->step(Timer->getTime());
+		if (!isRunning)
+			break;
+		Driver->beginScene(true, true, level->Background);
+		level->draw();
 		Driver->endScene();
 	}
-	
-	Device->drop();
-	Device = 0;
 }

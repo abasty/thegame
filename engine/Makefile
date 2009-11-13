@@ -1,5 +1,5 @@
 ### List of source files
-export SOURCES = CEngine.cpp
+export SOURCES = CEngine.cpp CLevel.cpp
  
 ### Main source file
 ifdef GAME_MAIN

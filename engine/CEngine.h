@@ -1,23 +1,21 @@
 //
-// C++ Interface: CD3Core
+// C++ Interface: CEngine
 //
 // Description:
 //
 //
-// Author: Alain Basty,,, <alain.basty@free.fr>, (C) 2008
+// Author: Alain Basty <alain.basty@free.fr>, (C) 2009
 //
 // Copyright: See COPYING file that comes with this distribution
 //
 //
-#ifndef CD3CORE_H
-#define CD3CORE_H
-
-/**
-	@author Alain Basty,,, <alain.basty@free.fr>
-*/
+#ifndef CENGINE_H_
+#define CENGINE_H_
 
 #include "irrlicht.h"
 #include "ode/ode.h"
+
+#include "CLevel.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -29,41 +27,37 @@ namespace d3 {
 class CEngine
 {
 	public:
-		irr::IrrlichtDevice *Device;
-		irr::scene::ISceneNode* SkyBox;
-		irr::video::IVideoDriver* Driver;
-		irr::scene::ISceneManager* Smgr;
-		irr::gui::IGUIEnvironment* Env;
-		irr::ITimer* Timer;
-		irr::io::IFileSystem* FileSystem;
-		irr::scene::IAnimatedMeshSceneNode* LastLoadedModel;
-		irr::core::list<dBodyID> Bodies;
-		irr::core::list<irr::scene::IAnimatedMeshSceneNode*> AnimatedModels;
-//		irr::core::list<CPhysicsSceneNode*> Geoms;
-		irr::scene::IAnimationEndCallBack* AnimationEndCallBack;
-		irr::video::SColor Background;
+		IrrlichtDevice *Device;
+		video::IVideoDriver* Driver;
+		scene::ISceneManager* Smgr;
+		gui::IGUIEnvironment* Env;
 		gui::IGUIFont* Font;
-		dWorldID PhysicsWorldID;
-		dSpaceID PhysicsHitboxesSpaceID;
+		ITimer* Timer;
+		io::IFileSystem* FileSystem;
+		scene::IAnimationEndCallBack* AnimationEndCallBack;
 		u32 FrameNextTime;
 		u32 FrameDeltaTimeMs;
 		dReal FrameDeltaTimeS;
+		scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
 		bool IntegratorHasRun;
 		int Width;
 		int Height;
+		bool isRunning;
 
+		CLevel* level;
+		
 		CEngine(int argc, char* argv[]);
 		virtual ~CEngine();
-		void run();
 				
-		void* mediaLoad(const irr::c8* fn);
+		void* mediaLoad(const c8* fn);
 		
 		int ArgC;
 		char** ArgV;
 		
-		virtual void step(u32 t);
-		virtual void draw();
 		virtual bool event(const SEvent& event);
+		void start(CLevel* aLevel);
+		void stop();
+		
 		void updateNodes(void);
 		void updateBones(void);
 		void updateGeoms(void);
@@ -80,4 +74,4 @@ private:
 
 extern d3::CEngine *Engine;
 
-#endif
+#endif /*CENGINE_H_*/

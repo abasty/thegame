@@ -1,0 +1,45 @@
+//
+// C++ Interface: CLevel
+//
+// Description:
+//
+//
+// Author: Alain Basty <alain.basty@free.fr>, (C) 2009
+//
+// Copyright: See COPYING file that comes with this distribution
+//
+//
+#ifndef CLEVEL_H_
+#define CLEVEL_H_
+
+#include "irrlicht.h"
+#include "ode/ode.h"
+
+using namespace irr;
+using namespace irr::core;
+
+namespace d3
+{
+
+class CLevel
+{
+public:
+	video::SColor Background;
+	scene::ISceneNode* SkyBox;
+	list<dBodyID> Bodies;
+	list<scene::IAnimatedMeshSceneNode*> AnimatedModels;
+//		list<CPhysicsSceneNode*> Geoms;
+	dWorldID PhysicsWorldID;
+	dSpaceID PhysicsHitboxesSpaceID;
+
+	CLevel();
+	virtual ~CLevel();
+
+	virtual bool event(const SEvent& event);
+	virtual void step(u32 t);
+	virtual void draw();
+};
+
+}
+
+#endif /*CLEVEL_H_*/
