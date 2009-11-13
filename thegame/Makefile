@@ -24,8 +24,8 @@ export GAME_SOURCES =
 # Game name (used to package the software (distrib target), change it!)
 export GAME_NAME = thegame
 
-# CPP Main file (Do not change it... But still possible)
-export GAME_MAIN = $(CURDIR)/d3main.cpp
+# CPP Main file (Main cpp file, change it!)
+export GAME_MAIN = $(CURDIR)/thegame.cpp
 
 # Tools (Do not change them! But still possible :). You need to have these tools installed to build release and distrib targets)
 LUAC = luac
