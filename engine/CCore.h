@@ -26,7 +26,7 @@ namespace d3 {
 
 //class CPhysicsSceneNode;
 
-class CCore
+class CEngine
 {
 	public:
 		irr::IrrlichtDevice *Device;
@@ -52,8 +52,8 @@ class CCore
 		int Width;
 		int Height;
 
-		CCore(int argc, char* argv[]);
-		~CCore();
+		CEngine(int argc, char* argv[]);
+		~CEngine();
 		void run();
 				
 		void* mediaLoad(const irr::c8* fn);
@@ -61,7 +61,6 @@ class CCore
 		int ArgC;
 		char** ArgV;
 		
-		virtual void init(u32 t);
 		virtual void step(u32 t);
 		virtual void draw();
 		virtual bool event(const SEvent& event);
@@ -79,6 +78,6 @@ private:
 
 }
 
-extern d3::CCore *D3;
+extern d3::CEngine *Engine;
 
 #endif

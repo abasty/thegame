@@ -16,7 +16,7 @@
 
 using namespace d3;
  
-class CGame : public CCore
+class CGame : public CEngine
 {
 public:
 	CMeteorList* meteors;
@@ -25,19 +25,12 @@ public:
 		
 	CGame(int argc, char* argv[]);
 //	~CGame();
-	virtual void init(u32 t);
 	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
 	virtual void draw();
 };
 
-CGame::CGame(int argc, char* argv[]) : CCore(argc, argv)
-{
-	for (int i = 0; i < 1000; i++)
-		printf("%u\n", random() % 100);
-}
-
-void CGame::init(u32 t)
+CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv)
 {
 	Device->getCursorControl()->setVisible(false);
 	
@@ -122,17 +115,15 @@ void CGame::step(u32 t)
 
 void CGame::draw()
 {	
-	CCore::draw();
-//	Driver->draw2DPolygon(position2di(Driver->getScreenSize().Width / 2, Driver->getScreenSize().Height / 2), 5, video::SColor(128, 255, 0, 0), 20);
+	CEngine::draw();
 	Driver->draw2DImage(aim, position2d<s32>(Driver->getScreenSize().Width / 2 - 16, Driver->getScreenSize().Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
 }
 
 int main (int argc, char **argv)
 {
-	printf("d3cpp with cpp extensions\n");
-	D3 = new CGame(argc, argv);
-	D3->run();
-	delete D3;
+	Engine = new CGame(argc, argv);
+	Engine->run();
+	delete Engine;
 
 	return EXIT_SUCCESS;
 }

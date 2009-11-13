@@ -17,9 +17,9 @@ using namespace d3;
 
 int main (int argc, char **argv)
 {
-	D3 = new CCore(argc, argv);
-	D3->run();
-	delete D3;
+	Engine = new CEngine(argc, argv);
+	Engine->run();
+	delete Engine;
 
 	return EXIT_SUCCESS;
 }

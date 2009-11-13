@@ -29,14 +29,14 @@ public:
 		static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 		stringc s;
 		
-		node = (ISceneNode*) D3->mediaLoad("media/crates/barrel01.3ds");
+		node = (ISceneNode*) Engine->mediaLoad("media/crates/barrel01.3ds");
 		node->setPosition(position);
 		node->setScale(vector3df(0.2, 0.2, 0.2));
-		node->setRotation(vector3df(D3->random(90), D3->random(90), D3->random(90)));
-		s = stringc("media/crates/") + stringc(images[D3->random() % 8]) + stringc(".jpg");
-		video::ITexture* texture = D3->Driver->getTexture(s.c_str());
+		node->setRotation(vector3df(Engine->random(90), Engine->random(90), Engine->random(90)));
+		s = stringc("media/crates/") + stringc(images[Engine->random() % 8]) + stringc(".jpg");
+		video::ITexture* texture = Engine->Driver->getTexture(s.c_str());
 		node->getMaterial(0).setTexture(0, texture);
-		ISceneNodeAnimator* anim = D3->Smgr->createRotationAnimator(vector3df(D3->random(100) / 500.0, D3->random(100) / 500.0, D3->random(100) / 500.0));
+		ISceneNodeAnimator* anim = Engine->Smgr->createRotationAnimator(vector3df(Engine->random(100) / 500.0, Engine->random(100) / 500.0, Engine->random(100) / 500.0));
 		node->addAnimator(anim);
 		anim->drop();
 	}

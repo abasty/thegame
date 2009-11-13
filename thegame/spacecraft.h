@@ -31,7 +31,7 @@ public:
 	
 	CSpacecraft() : dt(10), speed(vector3df(0.0, 0.0, -100.0))
 	{
-		node = D3->Smgr->addCameraSceneNodeFPS();
+		node = Engine->Smgr->addCameraSceneNodeFPS();
 		node->setTarget(vector3df(0.0, 0.0, -10000000.0));
 	}
 };
