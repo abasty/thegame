@@ -35,6 +35,8 @@ private:
 public:
 	CBarrelLevel() : CLevel()
 	{
+		CMeteor::mesh = 0;
+
 		Engine->Device->getCursorControl()->setVisible(false);
 		
 		aim = Engine->Driver->getTexture("media/particles/aim.bmp");
@@ -55,7 +57,7 @@ public:
 		meteors = new CMeteorList();
 		spacecraft = new CSpacecraft();
 		
-		meteors->last_t = -12000;
+		meteors->last_t = -12000;		
 	}
 	
 	~CBarrelLevel()
@@ -69,16 +71,16 @@ public:
 		if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN && hilighted))
 		{
 			selected = hilighted;
-//			dBodySetAngularVel(selected->bodyID, 10, 0, 0);
+//			dBodySetAngularVel(selected->bodyID, 20, 0, 0);
 			vector3df v = (spacecraft->node->getPosition() - selected->node->getPosition()).normalize() * 3E5;  
-//			dBodySetLinearVel(selected->bodyID, v.X, v.Y, v.Z);  
 			dBodyAddForce(selected->bodyID, v.X, v.Y, v.Z);  
 			return true;
 		}
 		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP && selected))
 		{
 			vector3df v = (spacecraft->node->getTarget() - spacecraft->node->getPosition()).normalize() * 500;  
-			dBodySetLinearVel(selected->bodyID, v.X, v.Y, v.Z);  
+			dBodySetLinearVel(selected->bodyID, v.X, v.Y, v.Z);
+			selected->node->setVisible(true);
 			selected = 0;
 			return true;	
 		}
@@ -90,35 +92,49 @@ public:
 	
 	virtual void step(u32 t)
 	{
-		// create/remove crates when needed
+		vector3df spacecraftPosition = spacecraft->node->getPosition();
+
+		// create new crates when needed
 		if (t - meteors->last_t > 200)
 		{
 			meteors->last_t = t;
 			meteors->objects.push_back(new CMeteor(vector3df(Engine->random(300) - 150, Engine->random(300) - 150, spacecraft->node->getPosition().Z - 1000)));
-			list<CMeteor*>::Iterator first = meteors->objects.begin();
-			if ((*first)->node->getPosition().Z > spacecraft->node->getPosition().Z + 1000)
-			{
-				if (*first == hilighted)
-					hilighted = 0;
-				(*first)->node->remove();
-				delete *first;
-				meteors->objects.erase(first);
-			}
 		}
 		
-		// move crates
+		// remove far crates
+		for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); )
+		{
+			if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500)
+			{
+				list<CMeteor*>::Iterator remove = iter;
+				iter++;
+				if (*remove == hilighted)
+					hilighted = 0;
+				if (*remove == selected)
+					selected = 0;
+				(*remove)->node->remove();
+				delete *remove;
+				meteors->objects.erase(remove);
+			} 
+			else
+				iter++;
+		}
+		
+		// stop selected if near spacecraft
 		if (selected)
 		{
-			vector3df spacecraftPosition = spacecraft->node->getPosition();
 			if (selected->node->getPosition().getDistanceFrom(spacecraftPosition) < 50)
 			{
 				dBodySetLinearVel(selected->bodyID, 0, 0, 0);
 				dBodySetPosition(selected->bodyID, spacecraftPosition.X, spacecraftPosition.Y, spacecraftPosition.Z);
+				selected->node->setVisible(false);
 			}
 		}
 		 
+		// move crates
 		dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
 
+		// Update irr
 		for(core::list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
 		{
 			(*iter)->updateFromBody();
@@ -134,13 +150,14 @@ public:
 			}
 		}
 
+		// Move spacecraft
 		if (t - spacecraft->last_t > spacecraft->dt)
 		{
 			spacecraft->last_t = t;
 			spacecraft->node->setPosition(spacecraft->node->getPosition() + spacecraft->speed * spacecraft->dt / 1000.0);
 		}
 		
-		// compute selected crate
+		// compute hilighted crate
 		if (!selected)
 		{
 			dContactGeom contact;
