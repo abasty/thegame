@@ -30,6 +30,7 @@ private:
 	CSpacecraft* spacecraft;
 	video::ITexture* aim;
 	CMeteor* selected;
+	CMeteor* hilighted;
 
 public:
 	CBarrelLevel() : CLevel()
@@ -65,12 +66,20 @@ public:
 	
 	virtual bool event(const SEvent& event)
 	{
-		if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN))
+		if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN && hilighted))
 		{
-			return true;	
+			selected = hilighted;
+//			dBodySetAngularVel(selected->bodyID, 10, 0, 0);
+			vector3df v = (spacecraft->node->getPosition() - selected->node->getPosition()).normalize() * 3E5;  
+//			dBodySetLinearVel(selected->bodyID, v.X, v.Y, v.Z);  
+			dBodyAddForce(selected->bodyID, v.X, v.Y, v.Z);  
+			return true;
 		}
-		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP))
+		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP && selected))
 		{
+			vector3df v = (spacecraft->node->getTarget() - spacecraft->node->getPosition()).normalize() * 500;  
+			dBodySetLinearVel(selected->bodyID, v.X, v.Y, v.Z);  
+			selected = 0;
 			return true;	
 		}
 		else
@@ -89,8 +98,8 @@ public:
 			list<CMeteor*>::Iterator first = meteors->objects.begin();
 			if ((*first)->node->getPosition().Z > spacecraft->node->getPosition().Z + 1000)
 			{
-				if (*first == selected)
-					selected = 0;
+				if (*first == hilighted)
+					hilighted = 0;
 				(*first)->node->remove();
 				delete *first;
 				meteors->objects.erase(first);
@@ -98,12 +107,31 @@ public:
 		}
 		
 		// move crates
+		if (selected)
+		{
+			vector3df spacecraftPosition = spacecraft->node->getPosition();
+			if (selected->node->getPosition().getDistanceFrom(spacecraftPosition) < 50)
+			{
+				dBodySetLinearVel(selected->bodyID, 0, 0, 0);
+				dBodySetPosition(selected->bodyID, spacecraftPosition.X, spacecraftPosition.Y, spacecraftPosition.Z);
+			}
+		}
+		 
 		dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
-		core::list<CMeteor*>::Iterator iter;
-		for(iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
+
+		for(core::list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
 		{
 			(*iter)->updateFromBody();
-			(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == selected);
+			if (*iter == hilighted)
+			{
+				(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, true);
+	//			(*iter)->node->getMaterial(0).setTexture(0, 0);
+			}
+			else
+			{
+				(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, false);
+//				(*iter)->node->getMaterial(0).setTexture(0, (*iter)->texture);
+			}
 		}
 
 		if (t - spacecraft->last_t > spacecraft->dt)
@@ -113,16 +141,19 @@ public:
 		}
 		
 		// compute selected crate
-		dContactGeom contact;
-		dGeomID rayID = dCreateRay(0, 1000);
-		vector3df from = spacecraft->node->getPosition();
-		vector3df to = (spacecraft->node->getTarget() - from); //.normalize();
-		dGeomRaySet(rayID, (dReal) from.X, (dReal) from.Y, (dReal) from.Z, (dReal) to.X, (dReal) to.Y, (dReal) to.Z);
-		if (dCollide(rayID, (dGeomID) PhysicsSpaceID, 1, &contact, sizeof(dContactGeom)))
-			selected = (CMeteor*) dGeomGetData(contact.g2);
-		else
-			selected = 0;
-		dGeomDestroy(rayID);
+		if (!selected)
+		{
+			dContactGeom contact;
+			dGeomID rayID = dCreateRay(0, 1000);
+			vector3df from = spacecraft->node->getPosition();
+			vector3df to = (spacecraft->node->getTarget() - from); //.normalize();
+			dGeomRaySet(rayID, (dReal) from.X, (dReal) from.Y, (dReal) from.Z, (dReal) to.X, (dReal) to.Y, (dReal) to.Z);
+			if (dCollide(rayID, (dGeomID) PhysicsSpaceID, 1, &contact, sizeof(dContactGeom)))
+				hilighted = (CMeteor*) dGeomGetData(contact.g2);
+			else
+				hilighted = 0;
+			dGeomDestroy(rayID);
+		}
 	}	
 
 	virtual void draw()

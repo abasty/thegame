@@ -30,11 +30,12 @@ public:
 
 	static IAnimatedMesh* mesh; 
 	vector3df v;
+	video::ITexture* texture;
 
 	CMeteor(const vector3df& position)
 	{
 		static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
-		stringc s;
+		stringc texturePath;
 		dMass mass;
 		
 		if (!mesh)
@@ -53,10 +54,10 @@ public:
 		node->setScale(vector3df(0.2, 0.2, 0.2));
 		
 	 	node->setMaterialFlag(video::EMF_LIGHTING, false);
-		s = stringc("media/crates/") + stringc(images[Engine->random() % 8]) + stringc(".jpg");
-		video::ITexture* texture = Engine->Driver->getTexture(s.c_str());
+		texturePath = stringc("media/crates/") + stringc(images[Engine->random() % 8]) + stringc(".jpg");
+		texture = Engine->Driver->getTexture(texturePath.c_str());
 		node->getMaterial(0).setTexture(0, texture);
-		node->getMaterial(0).EmissiveColor = video::SColor(255, 255, 255, 0);
+		node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
 		
 		//node->setDebugDataVisible(EDS_BBOX);
 		
@@ -64,7 +65,7 @@ public:
 		node->updateAbsolutePosition();
 		const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
 		geomID = dCreateBox(Engine->Level->PhysicsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-		dMassSetBoxTotal(&mass, (dReal) 100, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+		dMassSetBoxTotal(&mass, (dReal) 10, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 		addBody(&mass);
 
 		// add angular velocity		
