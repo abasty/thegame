@@ -20,10 +20,13 @@ CEntity::CEntity()
 {
 	node = 0;
 	bodyID = 0;
+	geomID = 0;
 }
 
 CEntity::~CEntity()
 {
+	if (geomID)
+		dGeomDestroy(geomID);
 	if (bodyID)
 		dBodyDestroy(bodyID);
 }
@@ -32,6 +35,11 @@ void CEntity::addBody(const dMass *mass)
 {
 	// create the ODE body
 	bodyID = dBodyCreate(Engine->Level->PhysicsWorldID);
+	if (geomID)
+	{
+		dGeomSetBody(geomID, bodyID);
+		dGeomSetData(geomID, (void*) this);
+	}
 	
 	// Set body position from irrlicht node.
 	// TODO: This is ok for top level nodes => only top level nodes can have bodies...
