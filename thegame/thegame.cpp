@@ -34,10 +34,6 @@ bool CGame::event(const SEvent& event)
 {
 	switch (event.EventType)
 	{
-		case EET_MOUSE_INPUT_EVENT:
-			return false;
-			break;
-		
 		case EET_KEY_INPUT_EVENT:
 		{
 			if (event.KeyInput.Key == 27)

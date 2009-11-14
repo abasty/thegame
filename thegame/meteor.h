@@ -27,24 +27,43 @@ using namespace d3;
 class CMeteor : public CEntity
 {
 public:
-	
+
+	static IAnimatedMesh* mesh; 
+	vector3df v;
+
 	CMeteor(const vector3df& position)
 	{
 		static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 		stringc s;
+		dMass mass;
 		
-		// create the irrlicht node
-		node = (ISceneNode*) Engine->mediaLoad("media/crates/barrel01.3ds");
+		if (!mesh)
+		{
+			matrix4 m;
+			mesh = Engine->Smgr->getMesh("media/crates/barrel01.3ds");
+			aabbox3df bbox = mesh->getBoundingBox();
+			vector3df v = (bbox.MaxEdge + bbox.MinEdge) / 2;
+			m.setTranslation(-v);
+			Engine->Smgr->getMeshManipulator()->transform(mesh, m);
+		}
+			
+//		node = Engine->Smgr->addCubeSceneNode(30);
+		node = Engine->Smgr->addAnimatedMeshSceneNode(mesh); //Engine->Smgr->getMesh("media/crates/barrel01.3ds"));
 		node->setPosition(position);
 		node->setScale(vector3df(0.2, 0.2, 0.2));
-		node->setRotation(vector3df(Engine->random(90), Engine->random(90), Engine->random(90)));
+		
+	 	node->setMaterialFlag(video::EMF_LIGHTING, false);
 		s = stringc("media/crates/") + stringc(images[Engine->random() % 8]) + stringc(".jpg");
 		video::ITexture* texture = Engine->Driver->getTexture(s.c_str());
 		node->getMaterial(0).setTexture(0, texture);
-
-		// add a mass
-		dMass mass;
+		node->getMaterial(0).EmissiveColor = video::SColor(255, 255, 255, 0);
+		
+		//node->setDebugDataVisible(EDS_BBOX);
+		
+		// add a body and geom
+		node->updateAbsolutePosition();
 		const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
+		geomID = dCreateBox(Engine->Level->PhysicsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 		dMassSetBoxTotal(&mass, (dReal) 100, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 		addBody(&mass);
 
@@ -72,5 +91,7 @@ public:
 			delete (*iter);
 	}
 };
+
+IAnimatedMesh* CMeteor::mesh = 0;
 
 #endif

@@ -31,6 +31,7 @@ public:
 	list<scene::IAnimatedMeshSceneNode*> AnimatedModels;
 //		list<CPhysicsSceneNode*> Geoms;
 	dWorldID PhysicsWorldID;
+	dSpaceID PhysicsSpaceID;
 	dSpaceID PhysicsHitboxesSpaceID;
 
 	CLevel();

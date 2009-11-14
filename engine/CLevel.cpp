@@ -28,6 +28,7 @@ CLevel::CLevel()
 	SkyBox = 0;
 	Background = video::SColor(255, 180, 180, 180);
 	PhysicsWorldID = 0;
+	PhysicsSpaceID = 0;
 	PhysicsHitboxesSpaceID = 0;
 }
 
@@ -48,6 +49,8 @@ CLevel::~CLevel()
 //	Geoms.clear();
 	if (PhysicsHitboxesSpaceID)
 		dSpaceDestroy(PhysicsHitboxesSpaceID);
+	if (PhysicsSpaceID)
+		dSpaceDestroy(PhysicsSpaceID);
 	if (PhysicsWorldID)
 		dWorldDestroy(PhysicsWorldID);
 }

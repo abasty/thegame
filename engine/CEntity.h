@@ -28,6 +28,7 @@ class CEntity
 public:
 	ISceneNode* node;
 	dBodyID bodyID;
+	dGeomID geomID;
 	
 	CEntity();
 	virtual ~CEntity();
