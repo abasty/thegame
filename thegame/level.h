@@ -33,6 +33,7 @@ private:
 	video::ITexture* aim;
 	CMeteor* selected;
 	CMeteor* hilighted;
+	CMeteor* launched;
 	dJointGroupID PhysicsContactGroupID;
 
 public:
@@ -46,7 +47,7 @@ public:
 		Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));
 		
 		PhysicsWorldID = dWorldCreate();
-		PhysicsSpaceID = dSimpleSpaceCreate(0);
+		PhysicsSpaceID = dHashSpaceCreate(0);
 		PhysicsContactGroupID = dJointGroupCreate(0);
 	
 		SkyBox = Engine->Smgr->addSkyBoxSceneNode(
@@ -60,6 +61,8 @@ public:
 			
 		meteors = new CMeteorList();
 		spacecraft = new CSpacecraft();
+		
+		launched = selected = hilighted = 0;
 		
 		meteors->last_t = -12000;		
 	}
@@ -78,7 +81,8 @@ public:
 			selected = hilighted;
 //			dBodySetAngularVel(selected->bodyID, 20, 0, 0);
 			vector3df v = (spacecraft->node->getPosition() - selected->node->getPosition()).normalize() * 3E5;  
-			dBodyAddForce(selected->bodyID, v.X, v.Y, v.Z);  
+			dBodyAddForce(selected->bodyID, v.X, v.Y, v.Z);
+			launched = 0;  
 			return true;
 		}
 		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP && selected))
@@ -86,6 +90,7 @@ public:
 			vector3df v = (spacecraft->node->getTarget() - spacecraft->node->getPosition()).normalize() * 500;  
 			dBodySetLinearVel(selected->bodyID, v.X, v.Y, v.Z);
 			selected->node->setVisible(true);
+			launched = selected;
 			selected = 0;
 			return true;	
 		}
@@ -132,6 +137,13 @@ public:
 				{
 					dJointID c = dJointCreateContact(PhysicsWorldID, PhysicsContactGroupID, &contacts[i]);
 					dJointAttach(c, b1, b2);
+				}
+				CMeteor* m1 = (CMeteor*) dBodyGetData(b1);
+				CMeteor* m2 = (CMeteor*) dBodyGetData(b2);
+				if (num_contacts && (launched == m1 || launched == m2 || m1->ps || m2->ps))
+				{
+					m1->addEffect(); 
+					m2->addEffect();
 				}
 			}
 		}
