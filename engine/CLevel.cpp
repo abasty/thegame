@@ -55,6 +55,15 @@ CLevel::~CLevel()
 		dWorldDestroy(PhysicsWorldID);
 }
 
+void CLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
+{
+}
+
+void CLevel::staticNearCallback(void *data, dGeomID o1, dGeomID o2)
+{
+	Engine->Level->nearCallback(data, o1, o2);
+}
+
 bool CLevel::event(const SEvent& event)
 {
 	return false;

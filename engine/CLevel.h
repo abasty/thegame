@@ -37,6 +37,8 @@ public:
 	CLevel();
 	virtual ~CLevel();
 
+	static void staticNearCallback(void *data, dGeomID o1, dGeomID o2);
+	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
 	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
 	virtual void draw();

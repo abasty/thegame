@@ -23,6 +23,8 @@ using namespace irr::scene;
 
 using namespace d3;
 
+
+
 class CBarrelLevel : public CLevel
 {
 private:
@@ -31,6 +33,7 @@ private:
 	video::ITexture* aim;
 	CMeteor* selected;
 	CMeteor* hilighted;
+	dJointGroupID PhysicsContactGroupID;
 
 public:
 	CBarrelLevel() : CLevel()
@@ -44,6 +47,7 @@ public:
 		
 		PhysicsWorldID = dWorldCreate();
 		PhysicsSpaceID = dSimpleSpaceCreate(0);
+		PhysicsContactGroupID = dJointGroupCreate(0);
 	
 		SkyBox = Engine->Smgr->addSkyBoxSceneNode(
 			Engine->Driver->getTexture("media/skybox/sky.jpg"),
@@ -62,10 +66,11 @@ public:
 	
 	~CBarrelLevel()
 	{
+		dJointGroupDestroy(PhysicsContactGroupID);
 		delete spacecraft;
 		delete meteors;
 	}
-	
+
 	virtual bool event(const SEvent& event)
 	{
 		if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN && hilighted))
@@ -90,6 +95,48 @@ public:
 		}
 	}
 	
+	static const int MaxContacts = 1;
+	
+	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2)
+	{
+		if (dGeomIsSpace(o1) || dGeomIsSpace(o2))
+		{
+			// colliding a space with something
+			dSpaceCollide2(o1, o2, data, &staticNearCallback);
+			// collide all geoms internal to the space(s)
+			if (dGeomIsSpace(o1))
+				dSpaceCollide((dSpaceID) o1, data, &staticNearCallback);
+			if (dGeomIsSpace(o2))
+				dSpaceCollide((dSpaceID) o2, data, &staticNearCallback);
+		}
+		else
+		{
+			dBodyID b1 = dGeomGetBody(o1);
+			dBodyID b2 = dGeomGetBody(o2);
+			if (b1 && b2) // && dAreConnectedExcluding(b1, b2, dJointTypeContact))
+			{
+				dContact contacts[MaxContacts];
+				// colliding two non-space geoms, so generate contact
+				// points between o1 and o2
+				for(int i = 0; i < MaxContacts; i++)
+				{		
+					contacts[i].surface.mode = dContactBounce | dContactSoftCFM;
+					contacts[i].surface.mu = dInfinity;
+					contacts[i].surface.bounce = 0;
+					contacts[i].surface.bounce_vel = 0.1;
+					contacts[i].surface.soft_cfm = 1;
+				}
+				int num_contacts = dCollide (o1, o2, MaxContacts, &contacts[0].geom, sizeof(contacts[0]));
+				// add these contacts points to the simulation
+				for(int i = 0; i < num_contacts; i++)
+				{
+					dJointID c = dJointCreateContact(PhysicsWorldID, PhysicsContactGroupID, &contacts[i]);
+					dJointAttach(c, b1, b2);
+				}
+			}
+		}
+	}
+
 	virtual void step(u32 t)
 	{
 		vector3df spacecraftPosition = spacecraft->node->getPosition();
@@ -131,8 +178,10 @@ public:
 			}
 		}
 		 
-		// move crates
-		dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
+		// collide all crates together and move them
+		dSpaceCollide (PhysicsSpaceID, 0, &staticNearCallback);
+  		dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
+		dJointGroupEmpty(PhysicsContactGroupID);
 
 		// Update irr
 		for(core::list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
