@@ -31,6 +31,7 @@ public:
 	static IAnimatedMesh* mesh; 
 	vector3df v;
 	video::ITexture* texture;
+	IParticleSystemSceneNode* ps;
 
 	CMeteor(const vector3df& position)
 	{
@@ -69,11 +70,50 @@ public:
 		addBody(&mass);
 
 		// add angular velocity		
-		dBodySetAngularVel(bodyID, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4);  
+		dBodySetAngularVel(bodyID, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4);
+		
+		ps = 0;
 	}
 	
 	~CMeteor()
 	{
+	}
+	
+	void addEffect()
+	{
+		if (!ps)
+		{
+			static const char* images[] = { "particlered", "particlewhite", "portal4", "smoke", "fireball" };
+
+			ps = Engine->Smgr->addParticleSystemSceneNode(false, node);
+	
+			scene::IParticleEmitter* em = ps->createBoxEmitter(
+				node->getBoundingBox(), // emitter size
+				core::vector3df(0.0f,0.0f,0.0f),   // initial direction
+				80,100,                             // emit rate
+				video::SColor(0,255,255,255),       // darkest color
+				video::SColor(0,255,255,255),       // brightest color
+				800,2000,0,                         // min and max age, angle
+				core::dimension2df(10.f,10.f),         // min size
+				core::dimension2df(10.f,10.f));        // max size
+			
+			ps->setEmitter(em); // this grabs the emitter
+			em->drop(); // so we can drop it here without deleting it
+			
+			scene::IParticleAffector* paf = ps->createFadeOutParticleAffector();
+			
+			ps->addAffector(paf); // same goes for the affector
+			paf->drop();
+			
+	//		ps->setPosition(core::vector3df(-70,60,40));
+	//		ps->setScale(core::vector3df(2,2,2));
+			ps->setMaterialFlag(video::EMF_LIGHTING, false);
+			ps->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
+			stringc texturePath = stringc("media/particles/") + stringc(images[Engine->random() % 5]) + stringc(".bmp");
+			texture = Engine->Driver->getTexture(texturePath.c_str());
+			ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
+			ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
+		}
 	}
 };
 
