@@ -29,9 +29,14 @@ class CMeteor : public CEntity
 public:
 
 	static IAnimatedMesh* mesh; 
+	static const u32 finalDuration = 1000;
 	vector3df v;
 	video::ITexture* texture;
+	video::ITexture* fireTexture;
 	IParticleSystemSceneNode* ps;
+	IParticleSystemSceneNode* final;
+	u32 stateTime;
+	u32 state;
 
 	CMeteor(const vector3df& position)
 	{
@@ -72,49 +77,127 @@ public:
 		// add angular velocity		
 		dBodySetAngularVel(bodyID, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4);
 		
-		ps = 0;
+		final = ps = 0;
+		stateTime = -1;
+		state = 0;
 	}
 	
 	~CMeteor()
 	{
+		if (final)
+			final->remove();
 	}
 	
-	void addEffect()
+	void addFireEffect()
 	{
-		if (!ps)
-		{
-			static const char* images[] = { "particlered", "particlewhite", "portal4", "smoke", "fireball" };
+		const u32 duration = 3000;
 
-			ps = Engine->Smgr->addParticleSystemSceneNode(false, node);
-	
-			scene::IParticleEmitter* em = ps->createBoxEmitter(
-				node->getBoundingBox(), // emitter size
-				core::vector3df(0.0f,0.0f,0.0f),   // initial direction
-				80,100,                             // emit rate
-				video::SColor(0,255,255,255),       // darkest color
-				video::SColor(0,255,255,255),       // brightest color
-				800,2000,0,                         // min and max age, angle
-				core::dimension2df(10.f,10.f),         // min size
-				core::dimension2df(10.f,10.f));        // max size
-			
-			ps->setEmitter(em); // this grabs the emitter
-			em->drop(); // so we can drop it here without deleting it
-			
-			scene::IParticleAffector* paf = ps->createFadeOutParticleAffector();
-			
-			ps->addAffector(paf); // same goes for the affector
-			paf->drop();
-			
-	//		ps->setPosition(core::vector3df(-70,60,40));
-	//		ps->setScale(core::vector3df(2,2,2));
-			ps->setMaterialFlag(video::EMF_LIGHTING, false);
-			ps->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
-			stringc texturePath = stringc("media/particles/") + stringc(images[Engine->random() % 5]) + stringc(".bmp");
-			texture = Engine->Driver->getTexture(texturePath.c_str());
-			ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
-			ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
-		}
+		if (ps)
+			return;
+
+		static const char* images[] = { "particlered", "particlewhite", "portal4", "smoke", "fireball" };
+
+		ps = Engine->Smgr->addParticleSystemSceneNode(false, node);
+
+		scene::IParticleEmitter* em = ps->createBoxEmitter(
+			node->getBoundingBox(), // emitter size
+			core::vector3df(0.0f,0.0f,0.0f),   // initial direction
+			80,100,                             // emit rate
+			video::SColor(0,255,255,255),       // darkest color
+			video::SColor(0,255,255,255),       // brightest color
+			800,2000,0,                         // min and max age, angle
+			core::dimension2df(10.f,10.f),         // min size
+			core::dimension2df(10.f,10.f));        // max size
+		
+		ps->setEmitter(em); // this grabs the emitter
+		em->drop(); // so we can drop it here without deleting it
+		
+		scene::IParticleAffector* paf = ps->createFadeOutParticleAffector();
+		
+		ps->addAffector(paf); // same goes for the affector
+		paf->drop();
+		
+//		ps->setPosition(core::vector3df(-70,60,40));
+//		ps->setScale(core::vector3df(2,2,2));
+		ps->setMaterialFlag(video::EMF_LIGHTING, false);
+		ps->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
+		stringc texturePath = stringc("media/particles/") + stringc(images[Engine->random() % 5]) + stringc(".bmp");
+		fireTexture = Engine->Driver->getTexture(texturePath.c_str());
+		ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
+		ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
+		
+		state = 1;
+		stateTime = Engine->Timer->getTime() + duration;
 	}
+	
+	void addExplodeEffect()
+	{
+		if (final)
+			final->remove();
+		node->setVisible(false);
+
+		final = Engine->Smgr->addParticleSystemSceneNode(false);
+		final->setPosition(node->getPosition());
+
+		scene::IParticleEmitter* em = final->createPointEmitter(
+			core::vector3df(0.0f,0.02f,0.0f),   // initial direction
+			2000,2000,                             // emit rate
+			video::SColor(0,255,255,255),       // darkest color
+			video::SColor(0,255,255,255),       // brightest color
+			finalDuration,finalDuration,360,                         // min and max age, angle
+			core::dimension2df(20.f,20.f),         // min size
+			core::dimension2df(20.f,20.f));        // max size
+		
+		final->setEmitter(em); // this grabs the emitter
+		em->drop(); // so we can drop it here without deleting it
+		
+		scene::IParticleAffector* paf = final->createFadeOutParticleAffector(video::SColor(0,0,0,0), finalDuration);
+		
+		final->addAffector(paf); // same goes for the affector
+		paf->drop();
+		
+		final->setScale(core::vector3df(4,4,4));
+		final->setMaterialFlag(video::EMF_LIGHTING, false);
+		final->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
+		final->setMaterialTexture(0, fireTexture);
+		final->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
+
+		state = 2;
+		stateTime = Engine->Timer->getTime() + finalDuration;
+	}
+	
+	// this should move to an automata and explode to "animate time"
+	bool exploded(u32 t)
+	{
+		// time not elapsed
+		if (stateTime > t)
+			return false;
+			
+		// time elapsed
+		if (state == 1)
+		{
+			addExplodeEffect();
+			return false;
+		}
+			
+		if (state == 2)
+		{
+			final->getEmitter()->setMaxParticlesPerSecond(0);
+			final->getEmitter()->setMinParticlesPerSecond(0);
+			state = 3;
+			stateTime = Engine->Timer->getTime() + finalDuration;
+			return false;
+		}
+		
+		if (state == 3)
+		{
+			state = 4;
+			return true;
+		}
+			
+		return false;
+	}
+	
 };
 
 class CMeteorList

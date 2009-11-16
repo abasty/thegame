@@ -142,8 +142,8 @@ public:
 				CMeteor* m2 = (CMeteor*) dBodyGetData(b2);
 				if (num_contacts && (launched == m1 || launched == m2 || m1->ps || m2->ps))
 				{
-					m1->addEffect(); 
-					m2->addEffect();
+					m1->addFireEffect(); 
+					m2->addFireEffect();
 				}
 			}
 		}
@@ -160,10 +160,10 @@ public:
 			meteors->objects.push_back(new CMeteor(vector3df(Engine->random(300) - 150, Engine->random(300) - 150, spacecraft->node->getPosition().Z - 1000)));
 		}
 		
-		// remove far crates
+		// remove far crates or exploded ones
 		for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); )
 		{
-			if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500)
+			if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500 ||  (*iter)->exploded(t))
 			{
 				list<CMeteor*>::Iterator remove = iter;
 				iter++;
