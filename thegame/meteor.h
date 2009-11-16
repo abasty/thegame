@@ -29,7 +29,7 @@ class CMeteor : public CEntity
 public:
 
 	static IAnimatedMesh* mesh; 
-	static const u32 finalDuration = 1000;
+	u32 finalDuration;
 	vector3df v;
 	video::ITexture* texture;
 	video::ITexture* fireTexture;
@@ -90,7 +90,7 @@ public:
 	
 	void addFireEffect()
 	{
-		const u32 duration = 3000;
+		const u32 duration = 1000;
 
 		if (ps)
 			return;
@@ -135,17 +135,21 @@ public:
 		if (final)
 			final->remove();
 		node->setVisible(false);
+		
+		finalDuration = Engine->random(500) + 750;
 
 		final = Engine->Smgr->addParticleSystemSceneNode(false);
 		final->setPosition(node->getPosition());
+		final->setRotation(node->getRotation());
 
-		scene::IParticleEmitter* em = final->createPointEmitter(
+		scene::IParticleEmitter* em = final->createSphereEmitter(
+			core::vector3df(0.0f,0.0f,0.0f),  15,
 			core::vector3df(0.0f,0.02f,0.0f),   // initial direction
-			2000,2000,                             // emit rate
+			500,500,                             // emit rate
 			video::SColor(0,255,255,255),       // darkest color
 			video::SColor(0,255,255,255),       // brightest color
 			finalDuration,finalDuration,360,                         // min and max age, angle
-			core::dimension2df(20.f,20.f),         // min size
+			core::dimension2df(15.f,15.f),         // min size
 			core::dimension2df(20.f,20.f));        // max size
 		
 		final->setEmitter(em); // this grabs the emitter
@@ -156,7 +160,6 @@ public:
 		final->addAffector(paf); // same goes for the affector
 		paf->drop();
 		
-		final->setScale(core::vector3df(4,4,4));
 		final->setMaterialFlag(video::EMF_LIGHTING, false);
 		final->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
 		final->setMaterialTexture(0, fireTexture);
