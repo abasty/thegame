@@ -99,7 +99,7 @@ public:
 	
 	void addFireEffect()
 	{
-		const u32 duration = 1000;
+		u32 duration = R.random(1000) + 750;
 
 		if (ps)
 			return;
