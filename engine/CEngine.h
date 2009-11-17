@@ -62,13 +62,6 @@ class CEngine
 		void updateBones(void);
 		void updateGeoms(void);
 		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
-		s32 random();
-		s32 random(s32 n);
-		f32 randomf();
-
-private:
-		u32 m_w;
-		u32 m_z;
 };
 
 }

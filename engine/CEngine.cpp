@@ -39,23 +39,6 @@ class CCoreEventReceiver : public IEventReceiver
  		};
 };
 
-s32 CEngine::random()
-{
-    m_z = 36969 * (m_z & 65535) + (m_z >> 16);
-    m_w = 18000 * (m_w & 65535) + (m_w >> 16);
-    return ((m_z << 16) + m_w) & 0x7FFFFFFF; 
-}
-
-s32 CEngine::random(s32 n)
-{
-    return random() % n; 
-}
-
-f32 CEngine::randomf()
-{
-    return (f32) (random() & 0x00FFFFFF) / 16777216.0; 
-}
-
 CEngine::CEngine(int argc, char* argv[])
 {
 	video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;
@@ -84,8 +67,6 @@ CEngine::CEngine(int argc, char* argv[])
 	FrameDeltaTimeMs = 30;		// update physics each 30ms
 	FrameDeltaTimeS = (dReal) FrameDeltaTimeMs / (dReal) 1000.0; //  (i.e. 0.1s)
 	Level = 0;
-	m_z = 36969;
-	m_w = 18000;	
 
 	Width = 800;
 	Height = 450;

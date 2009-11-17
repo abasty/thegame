@@ -35,6 +35,7 @@ private:
 	CMeteor* hilighted;
 	CMeteor* launched;
 	dJointGroupID PhysicsContactGroupID;
+	CRandomGenerator R;
 
 public:
 	CBarrelLevel() : CLevel()
@@ -157,7 +158,7 @@ public:
 		if (t - meteors->last_t > 200)
 		{
 			meteors->last_t = t;
-			meteors->objects.push_back(new CMeteor(vector3df(Engine->random(300) - 150, Engine->random(300) - 150, spacecraft->node->getPosition().Z - 1000)));
+			meteors->objects.push_back(new CMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, spacecraft->node->getPosition().Z - 1000)));
 		}
 		
 		// remove far crates or exploded ones

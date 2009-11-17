@@ -17,6 +17,7 @@
 #include "ode/ode.h"
 #include "CEngine.h"
 #include "CEntity.h"
+#include "CRandomGenerator.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -26,9 +27,11 @@ using namespace d3;
 
 class CMeteor : public CEntity
 {
+private:
+	
 public:
-
-	static IAnimatedMesh* mesh; 
+	static IAnimatedMesh* mesh;
+	/* static */ CRandomGenerator* T;
 	u32 finalDuration;
 	vector3df v;
 	video::ITexture* texture;
@@ -37,6 +40,12 @@ public:
 	IParticleSystemSceneNode* final;
 	u32 stateTime;
 	u32 state;
+	
+	// this should be in a class..
+	enum E_TRANSITION {
+		ET_FIRED,
+		ET_EXPLODE
+	};
 
 	CMeteor(const vector3df& position)
 	{
@@ -60,7 +69,7 @@ public:
 		node->setScale(vector3df(0.2, 0.2, 0.2));
 		
 	 	node->setMaterialFlag(video::EMF_LIGHTING, false);
-		texturePath = stringc("media/crates/") + stringc(images[Engine->random() % 8]) + stringc(".jpg");
+		texturePath = stringc("media/crates/") + stringc(images[T->random() % 8]) + stringc(".jpg");
 		texture = Engine->Driver->getTexture(texturePath.c_str());
 		node->getMaterial(0).setTexture(0, texture);
 		node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
@@ -75,7 +84,7 @@ public:
 		addBody(&mass);
 
 		// add angular velocity		
-		dBodySetAngularVel(bodyID, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4, Engine->randomf() * PI / 4);
+		dBodySetAngularVel(bodyID, T->randomf() * PI / 4, T->randomf() * PI / 4, T->randomf() * PI / 4);
 		
 		final = ps = 0;
 		stateTime = -1;
@@ -121,7 +130,7 @@ public:
 //		ps->setScale(core::vector3df(2,2,2));
 		ps->setMaterialFlag(video::EMF_LIGHTING, false);
 		ps->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
-		stringc texturePath = stringc("media/particles/") + stringc(images[Engine->random() % 5]) + stringc(".bmp");
+		stringc texturePath = stringc("media/particles/") + stringc(images[T->random() % 5]) + stringc(".bmp");
 		fireTexture = Engine->Driver->getTexture(texturePath.c_str());
 		ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
 		ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
@@ -136,7 +145,7 @@ public:
 			final->remove();
 		node->setVisible(false);
 		
-		finalDuration = Engine->random(500) + 750;
+		finalDuration = T->random(500) + 750;
 
 		final = Engine->Smgr->addParticleSystemSceneNode(false);
 		final->setPosition(node->getPosition());
@@ -169,7 +178,13 @@ public:
 		stateTime = Engine->Timer->getTime() + finalDuration;
 	}
 	
-	// this should move to an automata and explode to "animate time"
+	virtual void transition(E_TRANSITION t, void* data)
+	{
+	}
+	
+	// this should move to an automata and explode to 
+	// step(t)
+	// meteor->transition(CMeteor::<transition>)
 	bool exploded(u32 t)
 	{
 		// time not elapsed
@@ -220,5 +235,6 @@ public:
 };
 
 IAnimatedMesh* CMeteor::mesh = 0;
+
 
 #endif
