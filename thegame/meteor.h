@@ -31,7 +31,7 @@ private:
 	
 public:
 	static IAnimatedMesh* mesh;
-	/* static */ CRandomGenerator* T;
+	static CRandomGenerator R;
 	u32 finalDuration;
 	vector3df v;
 	video::ITexture* texture;
@@ -69,7 +69,7 @@ public:
 		node->setScale(vector3df(0.2, 0.2, 0.2));
 		
 	 	node->setMaterialFlag(video::EMF_LIGHTING, false);
-		texturePath = stringc("media/crates/") + stringc(images[T->random() % 8]) + stringc(".jpg");
+		texturePath = stringc("media/crates/") + stringc(images[R.random() % 8]) + stringc(".jpg");
 		texture = Engine->Driver->getTexture(texturePath.c_str());
 		node->getMaterial(0).setTexture(0, texture);
 		node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
@@ -84,7 +84,7 @@ public:
 		addBody(&mass);
 
 		// add angular velocity		
-		dBodySetAngularVel(bodyID, T->randomf() * PI / 4, T->randomf() * PI / 4, T->randomf() * PI / 4);
+		dBodySetAngularVel(bodyID, R.randomf() * PI / 4, R.randomf() * PI / 4, R.randomf() * PI / 4);
 		
 		final = ps = 0;
 		stateTime = -1;
@@ -130,7 +130,7 @@ public:
 //		ps->setScale(core::vector3df(2,2,2));
 		ps->setMaterialFlag(video::EMF_LIGHTING, false);
 		ps->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
-		stringc texturePath = stringc("media/particles/") + stringc(images[T->random() % 5]) + stringc(".bmp");
+		stringc texturePath = stringc("media/particles/") + stringc(images[R.random() % 5]) + stringc(".bmp");
 		fireTexture = Engine->Driver->getTexture(texturePath.c_str());
 		ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
 		ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
@@ -145,7 +145,7 @@ public:
 			final->remove();
 		node->setVisible(false);
 		
-		finalDuration = T->random(500) + 750;
+		finalDuration = R.random(500) + 750;
 
 		final = Engine->Smgr->addParticleSystemSceneNode(false);
 		final->setPosition(node->getPosition());
@@ -235,6 +235,7 @@ public:
 };
 
 IAnimatedMesh* CMeteor::mesh = 0;
+CRandomGenerator CMeteor::R;
 
 
 #endif
