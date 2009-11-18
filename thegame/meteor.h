@@ -104,7 +104,7 @@ public:
 		if (ps)
 			return;
 
-		static const char* images[] = { "particlered", "particlewhite", "portal4", "smoke", "fireball" };
+		static const char* images[] = { "particlered", "particlewhite", "particlegreen", "particlemagenta", "particlecyan" };
 
 		ps = Engine->Smgr->addParticleSystemSceneNode(false, node);
 
@@ -152,7 +152,7 @@ public:
 		final->setRotation(node->getRotation());
 
 		scene::IParticleEmitter* em = final->createSphereEmitter(
-			core::vector3df(0.0f,0.0f,0.0f),  15,
+			core::vector3df(0.0f,0.0f,0.0f),  R.random(10) + 10,
 			core::vector3df(0.0f,0.02f,0.0f),   // initial direction
 			500,500,                             // emit rate
 			video::SColor(0,255,255,255),       // darkest color
