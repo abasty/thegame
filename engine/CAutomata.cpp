@@ -15,12 +15,5 @@
 namespace d3
 {
 
-CAutomata::CAutomata() : state(0)
-{
-}
-
-CAutomata::~CAutomata()
-{
-}
 
 }

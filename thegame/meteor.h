@@ -12,11 +12,11 @@
 #ifndef METEOR_H
 #define METEOR_H
 
-#include <assert.h>
 #include "irrlicht.h"
 #include "ode/ode.h"
 #include "CEngine.h"
 #include "CEntity.h"
+#include "CAutomata.h"
 #include "CRandomGenerator.h"
 
 using namespace irr;
@@ -25,11 +25,25 @@ using namespace irr::scene;
 
 using namespace d3;
 
-class CMeteor : public CEntity
+class CMeteor : public CEntity, public CAutomata
 {
-private:
-	
 public:
+
+	enum E_TRANSITION {
+		ET_START,
+		ET_COLLISION,
+		ET_TIME
+	};
+	
+	enum E_STATE {
+		ES_START,
+		ES_FIRED,
+		ES_EXPLODED_BEGIN,
+		ES_EXPLODED_END
+	};
+	
+	static SDelta G[];
+	
 	static IAnimatedMesh* mesh;
 	static CRandomGenerator R;
 	u32 finalDuration;
@@ -41,13 +55,7 @@ public:
 	u32 stateTime;
 	u32 state;
 	
-	// this should be in a class..
-	enum E_TRANSITION {
-		ET_FIRED,
-		ET_EXPLODE
-	};
-
-	CMeteor(const vector3df& position)
+	CMeteor(const vector3df& position) : CAutomata(G)
 	{
 		static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 		stringc texturePath;
@@ -177,10 +185,7 @@ public:
 		state = 2;
 		stateTime = Engine->Timer->getTime() + finalDuration;
 	}
-	
-	virtual void transition(E_TRANSITION t, void* data)
-	{
-	}
+
 	
 	// this should move to an automata and explode to 
 	// step(t)
@@ -234,8 +239,21 @@ public:
 	}
 };
 
+
 IAnimatedMesh* CMeteor::mesh = 0;
 CRandomGenerator CMeteor::R;
+
+CAutomata::SDelta CMeteor::G[] =
+{
+	{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
+	{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
+	
+	{ CMeteor::ES_FIRED, CMeteor::ET_TIME, CMeteor::ES_EXPLODED_BEGIN },
+	
+	{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_TIME, CMeteor::ES_EXPLODED_END },	
+
+	{ -1, -1, -1 },	
+};
 
 
 #endif
