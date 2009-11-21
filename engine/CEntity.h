@@ -29,6 +29,7 @@ public:
 	ISceneNode* node;
 	dBodyID bodyID;
 	dGeomID geomID;
+	bool removeFlag;
 	
 	CEntity();
 	virtual ~CEntity();

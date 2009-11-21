@@ -16,11 +16,8 @@
 namespace d3
 {
 
-CEntity::CEntity()
+CEntity::CEntity() : node(0), bodyID(0), geomID(0), removeFlag(false)
 {
-	node = 0;
-	bodyID = 0;
-	geomID = 0;
 }
 
 CEntity::~CEntity()

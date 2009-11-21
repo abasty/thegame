@@ -28,7 +28,7 @@ using namespace d3;
 class CBarrelLevel : public CLevel
 {
 private:
-	CMeteorList* meteors;
+	CMeteorFactory* meteors;
 	CSpacecraft* spacecraft;
 	video::ITexture* aim;
 	CMeteor* selected;
@@ -40,8 +40,6 @@ private:
 public:
 	CBarrelLevel() : CLevel()
 	{
-		CMeteor::mesh = 0;
-
 		Engine->Device->getCursorControl()->setVisible(false);
 		
 		aim = Engine->Driver->getTexture("media/particles/aim.bmp");
@@ -60,7 +58,7 @@ public:
 			Engine->Driver->getTexture("media/skybox/sky.jpg")
 		);
 			
-		meteors = new CMeteorList();
+		meteors = new CMeteorFactory();
 		spacecraft = new CSpacecraft();
 		
 		launched = selected = hilighted = 0;
@@ -158,28 +156,23 @@ public:
 		if (t - meteors->last_t > 200)
 		{
 			meteors->last_t = t;
-			meteors->objects.push_back(new CMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, spacecraft->node->getPosition().Z - 1000)));
+			meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, spacecraft->node->getPosition().Z - 1000));
 		}
 		
-		// remove far crates or exploded ones
-		for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); )
+		for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
 		{
-			if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500 ||  (*iter)->exploded(t))
+			if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500 || (*iter)->exploded(t))
 			{
-				list<CMeteor*>::Iterator remove = iter;
-				iter++;
-				if (*remove == hilighted)
+				if (*iter == hilighted)
 					hilighted = 0;
-				if (*remove == selected)
+				if (*iter == selected)
 					selected = 0;
-				(*remove)->node->remove();
-				delete *remove;
-				meteors->objects.erase(remove);
-			} 
-			else
-				iter++;
+				meteors->removeMeteor(iter);
+			}
 		}
 		
+		meteors->purge();
+				
 		// stop selected if near spacecraft
 		if (selected)
 		{
@@ -200,16 +193,7 @@ public:
 		for(core::list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
 		{
 			(*iter)->updateFromBody();
-			if (*iter == hilighted)
-			{
-				(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, true);
-	//			(*iter)->node->getMaterial(0).setTexture(0, 0);
-			}
-			else
-			{
-				(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, false);
-//				(*iter)->node->getMaterial(0).setTexture(0, (*iter)->texture);
-			}
+			(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == hilighted);
 		}
 
 		// Move spacecraft

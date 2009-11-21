@@ -20,46 +20,86 @@ using namespace irr::core;
 
 namespace d3
 {
-
-class CAutomata
+	
+class CAutomata;
+	
+struct SAutomataDelta
 {
-public:
+	s32 from;
+	s32 delta;
+	s32 to;
+};
 
-	struct SDelta
+class CAutomataGraph
+{
+private:
+	SAutomataDelta* G;
+	SAutomataDelta** I;
+	friend class CAutomata;
+
+public:
+	CAutomataGraph(SAutomataDelta* aG) : G(aG)
 	{
-		u32 from;
-		u32 delta;
-		u32 to;
-	};
-	
-	CAutomata(SDelta* aG) : stateTime(-1), state(0), G(aG)
-	{
-		// TODO: compute I, index array to states in G
-		delta(0);
-	}
-	
-	void delta(u32 d)
-	{
-		for (SDelta* s = I[state]; s->from == state; s++)
+		s32 imax = -1;
+		for (SAutomataDelta* s = G; s->from != (s32) -1; s++)
+			if (s->from > imax)
+				imax = s->from;
+				
+		if (imax != -1)
 		{
-			if (s->delta == d)
+			I = new SAutomataDelta*[imax + 1];
+			s32 lastS = -1;
+			SAutomataDelta** i = I; 
+			for (SAutomataDelta* s = G; s->from != -1; s++)
 			{
-				exit(s);
-				enter(s);
+				if (s->from != lastS)
+				{
+					lastS = s->from;
+					*i++ = s;
+				}
 			}
 		}
 	}
 	
-	// TODO: the following methods must be pure virtual and overriden in derivated classes
-	virtual void enter(SDelta* s) {};
-	virtual void exit(SDelta* s) {};
+	virtual ~CAutomataGraph()
+	{
+		delete[] I;
+	}
+};
 
+class CAutomata
+{
 private:
-	u32 stateTime;
-	u32 state;
+	CAutomataGraph* G;
+
+public:
+	s32 state;
+
+	CAutomata(CAutomataGraph* aG) : G(aG), state(0)
+	{
+		delta(0);
+	}
 	
-	SDelta* G;
-	SDelta* I[];
+	virtual ~CAutomata()
+	{
+	}
+	
+	void delta(s32 d)
+	{
+		for (SAutomataDelta* s = G->I[state]; s->from == state; s++)
+		{
+			if (s->delta == d)
+			{
+				exit(s);
+				state = s->to;
+				enter(s);
+				return;
+			}
+		}
+	}
+	
+	virtual void enter(SAutomataDelta* s) {};
+	virtual void exit(SAutomataDelta* s) {};
 };
 
 }

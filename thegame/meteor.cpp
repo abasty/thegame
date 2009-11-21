@@ -1,0 +1,255 @@
+//
+// C++ Implementation: CLevel
+//
+// Description:
+//
+//
+// Author: Alain Basty <alain.basty@free.fr>, (C) 2009
+//
+// Copyright: See COPYING file that comes with this distribution
+//
+//
+
+#include "meteor.h"
+
+using namespace irr;
+using namespace irr::core;
+using namespace d3;
+
+CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutomata(theFactory->G), factory(theFactory)
+{
+	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
+	stringc texturePath;
+	dMass mass;
+	
+//		node = Engine->Smgr->addCubeSceneNode(30);
+	node = Engine->Smgr->addAnimatedMeshSceneNode(factory->mesh); //Engine->Smgr->getMesh("media/crates/barrel01.3ds"));
+	node->setPosition(position);
+	node->setScale(vector3df(0.2, 0.2, 0.2));
+	
+ 	node->setMaterialFlag(video::EMF_LIGHTING, false);
+	texturePath = stringc("media/crates/") + stringc(images[factory->R.random() % 8]) + stringc(".jpg");
+	texture = Engine->Driver->getTexture(texturePath.c_str());
+	node->getMaterial(0).setTexture(0, texture);
+	node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
+	
+	//node->setDebugDataVisible(EDS_BBOX);
+	
+	// add a body and geom
+	node->updateAbsolutePosition();
+	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
+	geomID = dCreateBox(Engine->Level->PhysicsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+	dMassSetBoxTotal(&mass, (dReal) 10, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+	addBody(&mass);
+
+	// add angular velocity		
+	dBodySetAngularVel(bodyID, factory->R.randomf() * PI / 4, factory->R.randomf() * PI / 4, factory->R.randomf() * PI / 4);
+	
+	final = ps = 0;
+	stateTime = -1;
+	state = 0;
+}
+
+CMeteor::~CMeteor()
+{
+	if (final)
+		final->remove();
+}
+
+void CMeteor::addFireEffect()
+{
+	u32 duration = factory->R.random(1000) + 750;
+
+	if (ps)
+		return;
+
+	static const char* images[] = { "particlered", "particlewhite", "particlegreen", "particlemagenta", "particlecyan" };
+
+	ps = Engine->Smgr->addParticleSystemSceneNode(false, node);
+
+	scene::IParticleEmitter* em = ps->createBoxEmitter(
+		node->getBoundingBox(), // emitter size
+		core::vector3df(0.0f,0.0f,0.0f),   // initial direction
+		80,100,                             // emit rate
+		video::SColor(0,255,255,255),       // darkest color
+		video::SColor(0,255,255,255),       // brightest color
+		800,2000,0,                         // min and max age, angle
+		core::dimension2df(10.f,10.f),         // min size
+		core::dimension2df(10.f,10.f));        // max size
+	
+	ps->setEmitter(em); // this grabs the emitter
+	em->drop(); // so we can drop it here without deleting it
+	
+	scene::IParticleAffector* paf = ps->createFadeOutParticleAffector();
+	
+	ps->addAffector(paf); // same goes for the affector
+	paf->drop();
+	
+//		ps->setPosition(core::vector3df(-70,60,40));
+//		ps->setScale(core::vector3df(2,2,2));
+	ps->setMaterialFlag(video::EMF_LIGHTING, false);
+	ps->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
+	stringc texturePath = stringc("media/particles/") + stringc(images[factory->R.random() % 5]) + stringc(".bmp");
+	fireTexture = Engine->Driver->getTexture(texturePath.c_str());
+	ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
+	ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
+	
+	state = 1;
+	stateTime = Engine->Timer->getTime() + duration;
+}
+
+void CMeteor::addExplodeEffect()
+{
+	if (final)
+		final->remove();
+	node->setVisible(false);
+	
+	finalDuration = factory->R.random(500) + 750;
+
+	final = Engine->Smgr->addParticleSystemSceneNode(false);
+	final->setPosition(node->getPosition());
+	final->setRotation(node->getRotation());
+
+	scene::IParticleEmitter* em = final->createSphereEmitter(
+		core::vector3df(0.0f,0.0f,0.0f), factory->R.random(10) + 10,
+		core::vector3df(0.0f,0.02f,0.0f),   // initial direction
+		500,500,                             // emit rate
+		video::SColor(0,255,255,255),       // darkest color
+		video::SColor(0,255,255,255),       // brightest color
+		finalDuration,finalDuration,360,                         // min and max age, angle
+		core::dimension2df(15.f,15.f),         // min size
+		core::dimension2df(20.f,20.f));        // max size
+	
+	final->setEmitter(em); // this grabs the emitter
+	em->drop(); // so we can drop it here without deleting it
+	
+	scene::IParticleAffector* paf = final->createFadeOutParticleAffector(video::SColor(0,0,0,0), finalDuration);
+	
+	final->addAffector(paf); // same goes for the affector
+	paf->drop();
+	
+	final->setMaterialFlag(video::EMF_LIGHTING, false);
+	final->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
+	final->setMaterialTexture(0, fireTexture);
+	final->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
+
+	state = 2;
+	stateTime = Engine->Timer->getTime() + finalDuration;
+}
+
+
+// this should move to an automata and explode to 
+// step(t)
+// meteor->transition(CMeteor::<transition>)
+bool CMeteor::exploded(u32 t)
+{
+	// time not elapsed
+	if (stateTime > t)
+		return false;
+		
+	// time elapsed
+	if (state == 1)
+	{
+		addExplodeEffect();
+		return false;
+	}
+		
+	if (state == 2)
+	{
+		final->getEmitter()->setMaxParticlesPerSecond(0);
+		final->getEmitter()->setMinParticlesPerSecond(0);
+		state = 3;
+		stateTime = Engine->Timer->getTime() + finalDuration;
+		return false;
+	}
+	
+	if (state == 3)
+	{
+		state = 4;
+		return true;
+	}
+		
+	return false;
+}
+
+ void CMeteor::enter(SAutomataDelta* s) 
+{
+	fprintf(stderr, "state = %d\n", state);
+	switch (state)
+	{
+		case ES_FIRED:
+			break;
+		
+		case ES_EXPLODED_BEGIN:
+			break;
+			
+		case ES_EXPLODED_END:
+			break;
+			
+		default:
+			break;
+	}
+}
+
+void CMeteor::step(u32 t)
+{
+	if (stateTime > t)
+		delta(ET_TIME);
+}	
+
+SAutomataDelta CMeteorFactory::GData[] =
+{
+	{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
+	{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
+	
+	{ CMeteor::ES_FIRED, CMeteor::ET_TIME, CMeteor::ES_EXPLODED_BEGIN },
+	
+	{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_TIME, CMeteor::ES_EXPLODED_END },	
+
+	{ -1, -1, -1 },	
+};
+
+CMeteorFactory::CMeteorFactory() : last_t(0)
+{
+	matrix4 m;
+	mesh = Engine->Smgr->getMesh("media/crates/barrel01.3ds");
+	aabbox3df bbox = mesh->getBoundingBox();
+	vector3df v = (bbox.MaxEdge + bbox.MinEdge) / 2;
+	m.setTranslation(-v);
+	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
+	G = new CAutomataGraph(GData);
+}
+
+CMeteorFactory::~CMeteorFactory()
+{
+	for(list<CMeteor*>::Iterator iter = objects.begin(); iter != objects.end(); iter++)
+		delete (*iter);
+}
+
+CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
+{
+	CMeteor* meteor = new CMeteor(this, position);
+	objects.push_back(meteor);
+	return meteor; 
+}
+
+void CMeteorFactory::removeMeteor(list<CMeteor*>::Iterator& iter)
+{
+	(*iter)->removeFlag = true;
+}
+
+void CMeteorFactory::purge()
+{
+	for(list<CMeteor*>::Iterator iter = objects.begin(); iter != objects.end(); )
+	{
+		list<CMeteor*>::Iterator remove = iter;
+		iter++;
+		if ((*remove)->removeFlag)
+		{
+			(*remove)->node->remove();
+			delete *remove;
+			objects.erase(remove);
+		}
+	}
+}
+
