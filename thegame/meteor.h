@@ -34,14 +34,16 @@ public:
 	enum E_TRANSITION {
 		ET_START,
 		ET_COLLISION,
-		ET_TIME
+		ET_STATE_TIME,
+		ET_STOP
 	};
 	
 	enum E_STATE {
 		ES_START,
 		ES_FIRED,
 		ES_EXPLODED_BEGIN,
-		ES_EXPLODED_END
+		ES_EXPLODED_END,
+		ES_STOP
 	};
 	
 	u32 finalDuration;
@@ -58,11 +60,9 @@ public:
 		
 	void addFireEffect();
 	void addExplodeEffect();
-	bool exploded(u32 t);
 	
 	void enter(SAutomataDelta* s); 
 	void step(u32 t);
-	
 };
 
 class CMeteorFactory
@@ -74,12 +74,15 @@ public:
 	CRandomGenerator R;
 	CAutomataGraph* G;
 	static SAutomataDelta GData[];
+	CMeteor* selected;
+	CMeteor* hilighted;
+	CMeteor* launched;
 
 	CMeteorFactory();
 	~CMeteorFactory();
 
 	CMeteor* addMeteor(const vector3df& position);
-	void removeMeteor(list<CMeteor*>::Iterator& iter);
+	void removeMeteor(CMeteor* meteor);
 	void purge();
 };
 

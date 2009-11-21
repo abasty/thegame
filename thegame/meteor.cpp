@@ -47,7 +47,6 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	
 	final = ps = 0;
 	stateTime = -1;
-	state = 0;
 }
 
 CMeteor::~CMeteor()
@@ -93,8 +92,7 @@ void CMeteor::addFireEffect()
 	fireTexture = Engine->Driver->getTexture(texturePath.c_str());
 	ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
 	ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
-	
-	state = 1;
+
 	stateTime = Engine->Timer->getTime() + duration;
 }
 
@@ -133,57 +131,30 @@ void CMeteor::addExplodeEffect()
 	final->setMaterialTexture(0, fireTexture);
 	final->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 
-	state = 2;
 	stateTime = Engine->Timer->getTime() + finalDuration;
 }
 
-
-// this should move to an automata and explode to 
-// step(t)
-// meteor->transition(CMeteor::<transition>)
-bool CMeteor::exploded(u32 t)
+void CMeteor::enter(SAutomataDelta* s) 
 {
-	// time not elapsed
-	if (stateTime > t)
-		return false;
-		
-	// time elapsed
-	if (state == 1)
-	{
-		addExplodeEffect();
-		return false;
-	}
-		
-	if (state == 2)
-	{
-		final->getEmitter()->setMaxParticlesPerSecond(0);
-		final->getEmitter()->setMinParticlesPerSecond(0);
-		state = 3;
-		stateTime = Engine->Timer->getTime() + finalDuration;
-		return false;
-	}
-	
-	if (state == 3)
-	{
-		state = 4;
-		return true;
-	}
-		
-	return false;
-}
-
- void CMeteor::enter(SAutomataDelta* s) 
-{
-	fprintf(stderr, "state = %d\n", state);
 	switch (state)
 	{
 		case ES_FIRED:
+			addFireEffect();
 			break;
 		
 		case ES_EXPLODED_BEGIN:
+			addExplodeEffect();
 			break;
 			
 		case ES_EXPLODED_END:
+			final->getEmitter()->setMaxParticlesPerSecond(0);
+			final->getEmitter()->setMinParticlesPerSecond(0);
+			state = 3;
+			stateTime = Engine->Timer->getTime() + finalDuration;
+			break;
+			
+		case ES_STOP:
+			factory->removeMeteor(this);
 			break;
 			
 		default:
@@ -193,8 +164,8 @@ bool CMeteor::exploded(u32 t)
 
 void CMeteor::step(u32 t)
 {
-	if (stateTime > t)
-		delta(ET_TIME);
+	if (stateTime < t)
+		delta(ET_STATE_TIME);
 }	
 
 SAutomataDelta CMeteorFactory::GData[] =
@@ -202,9 +173,11 @@ SAutomataDelta CMeteorFactory::GData[] =
 	{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
 	{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
 	
-	{ CMeteor::ES_FIRED, CMeteor::ET_TIME, CMeteor::ES_EXPLODED_BEGIN },
+	{ CMeteor::ES_FIRED, CMeteor::ET_STATE_TIME, CMeteor::ES_EXPLODED_BEGIN },
 	
-	{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_TIME, CMeteor::ES_EXPLODED_END },	
+	{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_STATE_TIME, CMeteor::ES_EXPLODED_END },	
+
+	{ CMeteor::ES_EXPLODED_END, CMeteor::ET_STATE_TIME, CMeteor::ES_STOP },	
 
 	{ -1, -1, -1 },	
 };
@@ -218,6 +191,7 @@ CMeteorFactory::CMeteorFactory() : last_t(0)
 	m.setTranslation(-v);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
 	G = new CAutomataGraph(GData);
+	selected = hilighted = launched = 0;
 }
 
 CMeteorFactory::~CMeteorFactory()
@@ -233,9 +207,15 @@ CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
 	return meteor; 
 }
 
-void CMeteorFactory::removeMeteor(list<CMeteor*>::Iterator& iter)
+void CMeteorFactory::removeMeteor(CMeteor* meteor)
 {
-	(*iter)->removeFlag = true;
+	meteor->removeFlag = true;
+	if (meteor == hilighted)
+		hilighted = 0;
+	if (meteor == selected)
+		selected = 0;
+	if (meteor == launched)
+		launched = 0;
 }
 
 void CMeteorFactory::purge()
