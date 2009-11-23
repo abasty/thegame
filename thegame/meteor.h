@@ -1,5 +1,5 @@
 //
-// C++ class: Meteor
+// C++ class: CMeteor
 //
 // Description:
 //

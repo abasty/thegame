@@ -1,5 +1,5 @@
 //
-// C++ Implementation: CLevel
+// C++ Implementation: CMeteor
 //
 // Description:
 //
