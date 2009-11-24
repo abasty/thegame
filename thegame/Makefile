@@ -65,7 +65,7 @@ clean :
 distrib : release win32 media
 	-mkdir -p $(DISTRIB_DIR)
 	
-	cp $(BUILD_DIR)/release/$(GAME_NAME) $(DISTRIB_DIR)
+	cp $(BUILD_DIR)/release/$(GAME_NAME)  $(BUILD_DIR)/release/*.so $(BUILD_DIR)/release/*.sh $(DISTRIB_DIR)
 	strip -s $(DISTRIB_DIR)/$(GAME_NAME)
 	$(UPX) $(DISTRIB_DIR)/$(GAME_NAME)
 	

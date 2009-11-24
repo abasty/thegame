@@ -132,6 +132,8 @@ void CMeteor::addExplodeEffect()
 	final->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 
 	stateTime = Engine->Timer->getTime() + finalDuration;
+	
+	Engine->Sound->play2D("media/sound/explosion.wav");
 }
 
 void CMeteor::enter(SAutomataDelta* s) 
