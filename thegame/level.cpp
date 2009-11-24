@@ -45,7 +45,14 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	meteors = new CMeteorFactory();
 	spacecraft = new CSpacecraft();
 	
-	meteors->last_t = -12000;		
+	meteors->last_t = -12000;
+	
+	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.wav", true, false, true);
+	if (snd)
+	{
+		snd->setVolume(0.1);
+		snd->drop();
+	}		
 }
 
 CBarrelLevel::~CBarrelLevel()
