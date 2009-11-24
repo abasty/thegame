@@ -34,15 +34,19 @@ CLevel::CLevel()
 
 CLevel::~CLevel()
 {
+	// clear irrlicht caches
 	Engine->Smgr->clear();
 	Engine->Smgr->getMeshCache()->clear(); 
 	Engine->Env->clear(); 
 	
-	// irllicht bug see http://irrlicht.sourceforge.net/phpBB2/viewtopic.php?t=32865&highlight=removealltextures
+	// irrlicht bug see http://irrlicht.sourceforge.net/phpBB2/viewtopic.php?t=32865&highlight=removealltextures
 	const video::SMaterial m;
 	Engine->Driver->setMaterial(m); 
-	Engine->Driver->removeAllTextures(); 
-
+	Engine->Driver->removeAllTextures();
+	
+	// clear irrklang caches
+	Engine->Sound->removeAllSoundSources(); 
+	
 	// Clear related data structures
 	//EntitiesWithBodies.clear();
 	AnimatedModels.clear();

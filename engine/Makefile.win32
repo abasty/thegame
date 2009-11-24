@@ -17,13 +17,13 @@ export SOURCE_DIR = $(CURDIR)
 export BINARY_DIR = $(BUILD_DIR)/$(TARGET)
 
 ### Paths to include files
-INCLUDE_DIRECTORIES = -Ilinux/irrlicht/include -Ilinux/lua/include -Ilinux/ode/include -Iwin32/pthreads/include/pthread -I$(BINARY_DIR) -I$(SOURCE_DIR)
+INCLUDE_DIRECTORIES = -Ilinux/irrlicht/include -Ilinux/lua/include -Ilinux/ode/include -Ilinux/irrklang/include -Iwin32/pthreads/include/pthread -I$(BINARY_DIR) -I$(SOURCE_DIR)
 
 ### Paths to libraries
-LINK_DIRECTORIES = -Lwin32/irrlicht/lib -Lwin32/pthreads/lib -Lwin32/lua/lib -Lwin32/ode/lib
+LINK_DIRECTORIES = -Lwin32/irrlicht/lib -Lwin32/pthreads/lib -Lwin32/lua/lib -Lwin32/ode/lib -Lwin32/irrklang/lib
 
 ### Libs to link against
-LINK_LIBRARIES = -lIrrlicht -llua -lode -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm
+LINK_LIBRARIES = -lIrrlicht -llua -lode -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lirrKlang
 
 # Get object file names from source file names
 TMP = $(addprefix $(BINARY_DIR)/, $(SOURCES))
@@ -33,12 +33,16 @@ OBJS += $(GAME_TMP:.cpp=.o)
 OBJS += $(BINARY_DIR)/main.o
 
 .PHONY : default
-default : $(BINARY_DIR)/$(GAME_NAME).exe $(BINARY_DIR)/pthreadGCE2.dll $(BINARY_DIR)/mingwm10.dll
+default : $(BINARY_DIR)/$(GAME_NAME).exe $(BINARY_DIR)/pthreadGCE2.dll $(BINARY_DIR)/mingwm10.dll $(BINARY_DIR)/irrKlang.dll
 
 # Rule to build the executable
 $(BINARY_DIR)/$(GAME_NAME).exe : $(OBJS) $(BINARY_DIR)/main.o
 	@echo Building $@
 	$(CXX) -o $@ $(OBJS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
+
+$(BINARY_DIR)/irrKlang.dll : win32/irrklang/bin/irrKlang.dll
+	@echo Copying $@
+	cp $< $@
 
 $(BINARY_DIR)/pthreadGCE2.dll : win32/pthreads/bin/pthreadGCE2.dll
 	@echo Copying $@

@@ -3,13 +3,13 @@ export SOURCE_DIR = $(CURDIR)
 export BINARY_DIR = $(BUILD_DIR)/$(TARGET)
 
 ### Paths to include files
-INCLUDE_DIRECTORIES = -Ilinux/irrlicht/include -Ilinux/lua/include -Ilinux/ode/include -I$(BINARY_DIR) -I$(SOURCE_DIR)
+INCLUDE_DIRECTORIES = -Ilinux/irrlicht/include -Ilinux/lua/include -Ilinux/ode/include -Ilinux/irrklang/include -I$(BINARY_DIR) -I$(SOURCE_DIR)
 
 ### Paths to libraries
-LINK_DIRECTORIES = -Llinux/lua/lib -Llinux/irrlicht/lib -Llinux/ode/lib
+LINK_DIRECTORIES = -Llinux/lua/lib -Llinux/irrlicht/lib -Llinux/ode/lib -Llinux/irrklang/lib
 
 ### Libs to link against
-LINK_LIBRARIES = -lIrrlicht -llua -lode -lpthread -lreadline -lGL -lXxf86vm
+LINK_LIBRARIES = -lIrrlicht -llua -lode -lpthread -lreadline -lGL -lXxf86vm -lIrrKlang
 
 # Get object file names from source file names
 TMP = $(addprefix $(BINARY_DIR)/, $(SOURCES))
@@ -18,10 +18,23 @@ GAME_TMP = $(addprefix $(BINARY_DIR)/, $(GAME_SOURCES))
 OBJS += $(GAME_TMP:.cpp=.o)
 OBJS += $(BINARY_DIR)/main.o
 
+.PHONY : default
+default : $(BINARY_DIR)/$(GAME_NAME) $(BINARY_DIR)/libIrrKlang.so $(BINARY_DIR)/$(GAME_NAME).sh
+
 # Rule to build the executable
 $(BINARY_DIR)/$(GAME_NAME) : $(OBJS) $(BINARY_DIR)/main.o
 	@echo Building $@
 	$(CXX) -o $@ $(OBJS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
+
+$(BINARY_DIR)/libIrrKlang.so : linux/irrklang/lib/libIrrKlang.so
+	@echo Copying $@
+	cp $< $@
+
+$(BINARY_DIR)/$(GAME_NAME).sh :
+	@echo Generating $@
+	@echo "#!/bin/sh" >$@
+	@echo "LD_LIBRARY_PATH=. ./$(GAME_NAME)" >>$@
+	chmod +x $@
 
 # Rule to build .o files from C++ source files
 $(BINARY_DIR)/main.o : $(MAIN_SOURCE)

@@ -39,11 +39,70 @@ class CCoreEventReceiver : public IEventReceiver
  		};
 };
 
+// classes to access irrlicht file system from irrklang
+class CIrrlichtFileReader : public IFileReader
+{
+	io::IReadFile* File;
+
+public:
+	CIrrlichtFileReader(io::IReadFile* aFile)
+	{
+		File = aFile;
+	}
+
+	virtual ~CIrrlichtFileReader()
+	{
+		File->drop();
+	};
+
+	virtual ik_s32 read(void* buffer, ik_u32 sizeToRead)
+	{
+		return File->read(buffer, sizeToRead);
+	}
+
+	virtual bool seek(ik_s32 finalPos, bool relativeMovement = false)
+	{
+		return File->seek(finalPos, relativeMovement);
+	}
+
+	virtual ik_s32 getSize()
+	{
+		return File->getSize();
+	}
+
+	virtual ik_s32 getPos()
+	{
+		return File->getPos();
+	}
+
+	virtual const ik_c8* getFileName()
+	{
+		return File->getFileName();
+	}
+};
+
+class CIrrlichtFileFactory : public irrklang::IFileFactory
+{
+	io::IFileSystem* FileSystem;
+public:
+	CIrrlichtFileFactory(io::IFileSystem* aFileSystem)
+	{
+		FileSystem = aFileSystem;
+	}
+
+	virtual IFileReader* createFileReader(const ik_c8* filename)
+	{
+		return new CIrrlichtFileReader(FileSystem->createAndOpenFile(filename));
+	}
+};
+
+
 CEngine::CEngine(int argc, char* argv[])
 {
 	video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;
 	f32 Scale = 1.0;
 	bool fullscreen = false;
+	core::stringc baseDirectory;
 	
 	const struct option long_options[] =
 	{
@@ -106,6 +165,14 @@ CEngine::CEngine(int argc, char* argv[])
 	if (Device == 0)
 		return; // could not create selected Driver.
 
+	// Open Sound and link to irrlicht file system
+	Sound = createIrrKlangDevice();
+	if (Sound == 0)
+		return;
+	CIrrlichtFileFactory* fileFactory = new CIrrlichtFileFactory(Device->getFileSystem());
+	Sound->addFileFactory(fileFactory);
+	fileFactory->drop();
+
 	// Open ODE physics engine
 	dInitODE2(0);
 
@@ -147,11 +214,14 @@ CEngine::CEngine(int argc, char* argv[])
 	FileSystem->addFolderFileArchive("media");
 
 	// Add media zip files for prod phase
+	baseDirectory = FileSystem->getAbsolutePath(FileSystem->getFileDir(ArgV[0]));
 	bool mediaLoaded = FileSystem->addZipFileArchive("main.d3");
 	if (!mediaLoaded)	
-		mediaLoaded = FileSystem->addZipFileArchive(FileSystem->getAbsolutePath(FileSystem->getFileDir(ArgV[0]) + "/main.d3").c_str());
+		mediaLoaded = FileSystem->addZipFileArchive((baseDirectory + "/main.d3").c_str());
 	if (!mediaLoaded)
-		Device->getLogger()->log("No media found.", ELL_WARNING);
+		Device->getLogger()->log("No media file archive found.", ELL_WARNING);
+		
+//	FileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
 	
 	// NOTE: we can change "time speed" for replay action
 	//Timer->setSpeed(0.5);
@@ -165,6 +235,7 @@ CEngine::~CEngine()
 {
 	Device->closeDevice();
 	Device->drop();
+	Sound->drop();
 	fputs("\n", stdout);
 	fflush(stdout);
 }

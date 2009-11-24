@@ -13,12 +13,14 @@
 #define CENGINE_H_
 
 #include "irrlicht.h"
+#include "irrKlang.h"
 #include "ode/ode.h"
 
 #include "CLevel.h"
 
 using namespace irr;
 using namespace irr::core;
+using namespace irrklang;
 
 namespace d3 {
 
@@ -27,6 +29,7 @@ namespace d3 {
 class CEngine
 {
 	public:
+		ISoundEngine* Sound;
 		IrrlichtDevice *Device;
 		video::IVideoDriver* Driver;
 		scene::ISceneManager* Smgr;
