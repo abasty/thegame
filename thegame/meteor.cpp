@@ -133,7 +133,15 @@ void CMeteor::addExplodeEffect()
 
 	stateTime = Engine->Timer->getTime() + finalDuration;
 	
-	Engine->Sound->play2D("media/sound/explosion.wav");
+	irrklang::ISound* snd = Engine->Sound->play3D("media/sound/explosion.wav", node->getAbsolutePosition(), false, true);
+	if (snd)
+	{
+		snd->setMinDistance(100.0f);
+		snd->setIsPaused(false);
+		snd->drop();
+	}
+	
+	
 }
 
 void CMeteor::enter(SAutomataDelta* s) 

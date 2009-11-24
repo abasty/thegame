@@ -177,6 +177,7 @@ void CBarrelLevel::step(u32 t)
 	{
 		spacecraft->last_t = t;
 		spacecraft->node->setPosition(spacecraft->node->getPosition() + spacecraft->speed * spacecraft->dt / 1000.0);
+		Engine->Sound->setListenerPosition(spacecraft->node->getAbsolutePosition(), spacecraft->node->getTarget(), vector3df(0,0,0), spacecraft->node->getUpVector());
 	}
 	
 	// compute hilighted crate
