@@ -140,12 +140,21 @@ void CMeteor::addExplodeEffect()
 		snd->setIsPaused(false);
 		snd->drop();
 	}
-	
-	
 }
 
 void CMeteor::enter(SAutomataDelta* s) 
 {
+	if (s->delta == ET_COLLISION)
+	{
+		irrklang::ISound* snd = Engine->Sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
+		if (snd)
+		{
+			snd->setMinDistance(100.0f);
+			snd->setIsPaused(false);
+			snd->drop();
+		}
+	}
+	
 	switch (state)
 	{
 		case ES_FIRED:
