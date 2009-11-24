@@ -47,7 +47,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	
 	meteors->last_t = -12000;
 	
-	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.wav", true, false, true);
+	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)
 	{
 		snd->setVolume(0.1);
