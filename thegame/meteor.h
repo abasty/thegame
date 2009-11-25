@@ -61,7 +61,7 @@ public:
 	void addFireEffect();
 	void addExplodeEffect();
 	
-	void enter(SAutomataDelta* s); 
+	virtual void enter(SAutomataDelta* s);
 	void step(u32 t);
 };
 

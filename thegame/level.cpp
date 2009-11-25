@@ -180,12 +180,7 @@ void CBarrelLevel::step(u32 t)
 	}
 
 	// Move spacecraft
-	if (t - spacecraft->last_t > spacecraft->dt)
-	{
-		spacecraft->last_t = t;
-		spacecraft->node->setPosition(spacecraft->node->getPosition() + spacecraft->speed * spacecraft->dt / 1000.0);
-		Engine->Sound->setListenerPosition(spacecraft->node->getAbsolutePosition(), spacecraft->node->getTarget(), vector3df(0,0,0), spacecraft->node->getUpVector());
-	}
+	spacecraft->step(t);
 	
 	// compute hilighted crate
 	if (!meteors->selected)

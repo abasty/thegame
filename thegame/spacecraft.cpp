@@ -25,3 +25,14 @@ CSpacecraft::CSpacecraft() : dt(10), speed(vector3df(0.0, 0.0, -100.0))
 CSpacecraft::~CSpacecraft()
 {
 }
+
+void CSpacecraft::step(u32 t)
+{
+	if (t - last_t > dt)
+	{
+		last_t = t;
+		node->setPosition(node->getPosition() + speed * dt / 1000.0);
+		Engine->Sound->setListenerPosition(node->getAbsolutePosition(), node->getTarget(), vector3df(0,0,0), node->getUpVector());
+	}
+}
+

@@ -44,6 +44,8 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, factory->R.randomf() * PI / 4, factory->R.randomf() * PI / 4, factory->R.randomf() * PI / 4);
+	// add angular velocity		
+	//dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 	
 	final = ps = 0;
 	stateTime = -1;
