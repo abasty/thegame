@@ -31,6 +31,8 @@ public:
 	
 	CSpacecraft();
 	~CSpacecraft();
+
+	void step(u32 t);
 };
 
 #endif // SPACECRAFT_H
