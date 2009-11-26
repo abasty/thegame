@@ -14,12 +14,14 @@
 
 #include "irrlicht.h"
 #include "CEngine.h"
+#include "CEntity.h"
 
 using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
+using namespace d3;
 
-class CSpacecraft
+class CSpacecraft :  public CEntity
 {
 public:
 	
@@ -27,7 +29,7 @@ public:
 	u32 dt;
 	vector3df speed;
 	
-	ICameraSceneNode* node;
+	ICameraSceneNode* camera;
 	
 	CSpacecraft();
 	~CSpacecraft();

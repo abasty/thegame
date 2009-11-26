@@ -68,14 +68,14 @@ bool CBarrelLevel::event(const SEvent& event)
 	{
 		meteors->selected = meteors->hilighted;
 //			dBodySetAngularVel(meteors->selected->bodyID, 20, 0, 0);
-		vector3df v = (spacecraft->node->getPosition() - meteors->selected->node->getPosition()).normalize() * 3E5;  
+		vector3df v = (spacecraft->camera->getPosition() - meteors->selected->node->getPosition()).normalize() * 3E5;  
 		dBodyAddForce(meteors->selected->bodyID, v.X, v.Y, v.Z);
 		meteors->launched = 0;  
 		return true;
 	}
 	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP && meteors->selected))
 	{
-		vector3df v = (spacecraft->node->getTarget() - spacecraft->node->getPosition()).normalize() * 500;  
+		vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 500;  
 		dBodySetLinearVel(meteors->selected->bodyID, v.X, v.Y, v.Z);
 		meteors->selected->node->setVisible(true);
 		meteors->launched = meteors->selected;
@@ -137,13 +137,13 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 
 void CBarrelLevel::step(u32 t)
 {
-	vector3df spacecraftPosition = spacecraft->node->getPosition();
+	vector3df spacecraftPosition = spacecraft->camera->getPosition();
 
 	// create new crates when needed
 	if (t - meteors->last_t > 200)
 	{
 		meteors->last_t = t;
-		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, spacecraft->node->getPosition().Z - 1000));
+		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, spacecraft->camera->getPosition().Z - 1000));
 	}
 	
 	for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
@@ -187,8 +187,8 @@ void CBarrelLevel::step(u32 t)
 	{
 		dContactGeom contact;
 		dGeomID rayID = dCreateRay(0, 1000);
-		vector3df from = spacecraft->node->getPosition();
-		vector3df to = (spacecraft->node->getTarget() - from); //.normalize();
+		vector3df from = spacecraft->camera->getPosition();
+		vector3df to = (spacecraft->camera->getTarget() - from); //.normalize();
 		dGeomRaySet(rayID, (dReal) from.X, (dReal) from.Y, (dReal) from.Z, (dReal) to.X, (dReal) to.Y, (dReal) to.Z);
 		if (dCollide(rayID, (dGeomID) PhysicsSpaceID, 1, &contact, sizeof(dContactGeom)))
 			meteors->hilighted = (CMeteor*) dGeomGetData(contact.g2);
