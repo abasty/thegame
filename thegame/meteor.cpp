@@ -11,12 +11,13 @@
 //
 
 #include "meteor.h"
+#include "thegame.h"
 
 using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutomata(theFactory->G), factory(theFactory)
+CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutomata(theFactory->G), factory(theFactory), explosionLevel(0)
 {
 	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 	stringc texturePath;
@@ -144,7 +145,7 @@ void CMeteor::addExplodeEffect()
 	}
 }
 
-void CMeteor::enter(SAutomataDelta* s) 
+void CMeteor::enter(SAutomataDelta* s, void* data) 
 {
 	if (s->delta == ET_COLLISION)
 	{
@@ -155,6 +156,7 @@ void CMeteor::enter(SAutomataDelta* s)
 			snd->setIsPaused(false);
 			snd->drop();
 		}
+		explosionLevel = ((CMeteor*) data)->explosionLevel + 1;
 	}
 	
 	switch (state)
@@ -164,6 +166,7 @@ void CMeteor::enter(SAutomataDelta* s)
 			break;
 		
 		case ES_EXPLODED_BEGIN:
+			Game->score += 10 * explosionLevel;
 			addExplodeEffect();
 			break;
 			
@@ -186,7 +189,7 @@ void CMeteor::enter(SAutomataDelta* s)
 void CMeteor::step(u32 t)
 {
 	if (stateTime < t)
-		delta(ET_STATE_TIME);
+		delta(ET_STATE_TIME, 0);
 }	
 
 SAutomataDelta CMeteorFactory::GData[] =

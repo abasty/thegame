@@ -33,6 +33,7 @@ private:
 	video::ITexture* aim;
 	dJointGroupID PhysicsContactGroupID;
 	CRandomGenerator R;
+	gui::IGUIFont* ScoreFont;
 
 public:
 	CBarrelLevel();

@@ -11,22 +11,15 @@
 //
 
 #include "CEngine.h"
+#include "thegame.h"
 #include "level.h"
 
 using namespace d3;
+
+CGame* Game;
  
-class CGame : public CEngine
+CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv), stopGame(false), score(0)
 {
-public:
-	bool stopGame;
-
-	CGame(int argc, char* argv[]);
-	virtual bool event(const SEvent& event);
-};
-
-CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv)
-{
-	stopGame = false;
 	Device->setWindowCaption(L"The Game");	
 }
 
@@ -60,7 +53,7 @@ bool CGame::event(const SEvent& event)
 
 int main (int argc, char **argv)
 {
-	Engine = new CGame(argc, argv);
+	Engine = Game = new CGame(argc, argv);
 	
 	while (!(((CGame*) Engine)->stopGame))
 	{

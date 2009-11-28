@@ -1,0 +1,32 @@
+//
+// C++ class: CGame
+//
+// Description:
+//
+//
+// Author: Alain Basty <alain.basty@free.fr>, (C) 2009
+//
+// Copyright: See COPYING file that comes with this distribution
+//
+//
+
+#ifndef THEGAME_H_
+#define THEGAME_H_
+
+#include "CEngine.h"
+
+using namespace d3;
+
+class CGame : public CEngine
+{
+public:
+	bool stopGame;
+	u32 score;
+
+	CGame(int argc, char* argv[]);
+	virtual bool event(const SEvent& event);
+};
+
+extern CGame* Game;
+
+#endif /*THEGAME_H_*/

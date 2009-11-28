@@ -15,6 +15,7 @@
 #include "CLevel.h"
 
 #include "level.h"
+#include "thegame.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -52,7 +53,9 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	{
 		snd->setVolume(0.1);
 		snd->drop();
-	}		
+	}
+	
+	ScoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");		
 }
 
 CBarrelLevel::~CBarrelLevel()
@@ -124,13 +127,34 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 				dJointID c = dJointCreateContact(PhysicsWorldID, PhysicsContactGroupID, &contacts[i]);
 				dJointAttach(c, b1, b2);
 			}
+
 			CMeteor* m1 = (CMeteor*) dBodyGetData(b1);
 			CMeteor* m2 = (CMeteor*) dBodyGetData(b2);
 			if (num_contacts && (meteors->launched == m1 || meteors->launched == m2 || m1->ps || m2->ps))
 			{
-				m1->delta(CMeteor::ET_COLLISION); 
-				m2->delta(CMeteor::ET_COLLISION);
+				m1->delta(CMeteor::ET_COLLISION, m2); 
+				m2->delta(CMeteor::ET_COLLISION, m1);
 			}
+			
+/*			if (num_contacts)
+			{
+				CMeteor* m1 = (CMeteor*) dBodyGetData(b1);
+				CMeteor* m2 = (CMeteor*) dBodyGetData(b2);
+				
+				if (meteors->launched == m1 || m1->ps)
+				{
+					m2->explosionLevel = m1->explosionLevel + 1;
+					m1->delta(CMeteor::ET_COLLISION); 
+					m2->delta(CMeteor::ET_COLLISION);
+				}
+
+				if (meteors->launched == m2 || m2->ps)
+				{
+					m1->explosionLevel = m2->explosionLevel + 1;
+					m1->delta(CMeteor::ET_COLLISION); 
+					m2->delta(CMeteor::ET_COLLISION);
+				}
+			}*/
 		}
 	}
 }
@@ -199,8 +223,16 @@ void CBarrelLevel::step(u32 t)
 }	
 
 void CBarrelLevel::draw()
-{	
+{
 	CLevel::draw();
-	Engine->Driver->draw2DImage(aim, position2d<s32>(Engine->Driver->getScreenSize().Width / 2 - 16, Engine->Driver->getScreenSize().Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
+	core::dimension2d<s32> screenSize = Engine->Driver->getScreenSize();
+	 	
+	Engine->Driver->draw2DImage(aim, position2d<s32>(screenSize.Width / 2 - 16,screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
+	wchar_t scoreStr[64];
+	swprintf(scoreStr, 64, L"SCORE: %07u", Game->score);
+	core::dimension2d<s32> scoreSize = ScoreFont->getDimension(scoreStr);
+	
+//	ScoreFont->draw(scoreStr, core::rect<s32>((screenSize.Width - scoreSize.Width) / 2, 0, 300, 50), video::SColor(200,255,255,255));
+	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 300, 50), video::SColor(200,255,255,255));
 }
 

@@ -54,6 +54,7 @@ public:
 	IParticleSystemSceneNode* final;
 	u32 stateTime;
 	CMeteorFactory* factory;
+	u32 explosionLevel;
 	
 	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
 	~CMeteor();
@@ -61,7 +62,7 @@ public:
 	void addFireEffect();
 	void addExplodeEffect();
 	
-	virtual void enter(SAutomataDelta* s);
+	virtual void enter(SAutomataDelta* s, void* data);
 	void step(u32 t);
 };
 
