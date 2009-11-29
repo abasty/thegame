@@ -36,6 +36,8 @@ public:
 	
 	void addBody(const dMass *mass);
 	void updateFromBody();
+	
+	virtual void step(u32 t) = 0;	
 };
 
 }

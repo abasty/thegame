@@ -77,14 +77,13 @@ public:
 
 	CAutomata(CAutomataGraph* aG) : G(aG), state(0)
 	{
-		delta(0, 0);
 	}
 	
 	virtual ~CAutomata()
 	{
 	}
 	
-	void delta(s32 d, void* data)
+	virtual void delta(s32 d, void* data)
 	{
 		for (SAutomataDelta* s = G->I[state]; s->from == state; s++)
 		{
@@ -98,8 +97,8 @@ public:
 		}
 	}
 	
-	virtual void enter(SAutomataDelta* s, void* data) {};
-	virtual void exit(SAutomataDelta* s, void* data) {};
+	virtual void enter(SAutomataDelta* s, void* data) = 0;
+	virtual void exit(SAutomataDelta* s, void* data) = 0;
 };
 
 }

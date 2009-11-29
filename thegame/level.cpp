@@ -232,7 +232,6 @@ void CBarrelLevel::draw()
 	swprintf(scoreStr, 64, L"SCORE: %07u", Game->score);
 	core::dimension2d<s32> scoreSize = ScoreFont->getDimension(scoreStr);
 	
-//	ScoreFont->draw(scoreStr, core::rect<s32>((screenSize.Width - scoreSize.Width) / 2, 0, 300, 50), video::SColor(200,255,255,255));
-	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 300, 50), video::SColor(200,255,255,255));
+	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 }
 

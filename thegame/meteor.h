@@ -63,7 +63,8 @@ public:
 	void addExplodeEffect();
 	
 	virtual void enter(SAutomataDelta* s, void* data);
-	void step(u32 t);
+	virtual void exit(SAutomataDelta* s, void* data) {};
+	virtual void step(u32 t);
 };
 
 class CMeteorFactory
