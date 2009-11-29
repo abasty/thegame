@@ -57,6 +57,8 @@ CLevel::~CLevel()
 		dSpaceDestroy(PhysicsSpaceID);
 	if (PhysicsWorldID)
 		dWorldDestroy(PhysicsWorldID);
+		
+	Engine->Level = 0;
 }
 
 void CLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
