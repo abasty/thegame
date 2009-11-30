@@ -163,7 +163,7 @@ void CBarrelLevel::step(u32 t)
 {
 	vector3df spacecraftPosition = spacecraft->camera->getPosition();
 
-	// create new crates when needed
+	// create new crates when needed near the shuttle
 	if (t - meteors->last_t > 200)
 	{
 		meteors->last_t = t;
@@ -172,10 +172,11 @@ void CBarrelLevel::step(u32 t)
 	
 	for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
 	{
-		if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500)
+/*		if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500)
 			meteors->removeMeteor(*iter);
 		else
-			(*iter)->step(t);
+			(*iter)->step(t);*/
+		(*iter)->step(t);
 	}
 	
 	meteors->purge();

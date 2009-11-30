@@ -50,6 +50,7 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	
 	final = ps = 0;
 	stateTime = -1;
+	deathTime = Engine->Timer->getTime() + 60 * 1000; // time to death
 }
 
 CMeteor::~CMeteor()
@@ -188,6 +189,9 @@ void CMeteor::enter(SAutomataDelta* s, void* data)
 
 void CMeteor::step(u32 t)
 {
+	if (t >= deathTime)
+		factory->removeMeteor(this);
+		
 	if (stateTime < t)
 		delta(ET_STATE_TIME, 0);
 }	

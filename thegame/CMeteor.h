@@ -56,6 +56,7 @@ public:
 	u32 stateTime;
 	CMeteorFactory* factory;
 	u32 explosionLevel;
+	u32 deathTime;
 	
 	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
 	~CMeteor();

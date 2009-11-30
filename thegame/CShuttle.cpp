@@ -20,7 +20,7 @@ CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 	
 
 	node->setPosition(vector3df(0.0, 0.0, -1500.0));
-	node->setScale(vector3df(2, 2, 2));
+//	node->setScale(vector3df(2, 2, 2));
 //	node->setRotation(vector3df(0.0, 180.0, 0.0));
  	node->setMaterialFlag(video::EMF_LIGHTING, false);
 	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
