@@ -59,7 +59,8 @@ int main (int argc, char **argv)
 	while (!(((CGame*) Engine)->stopGame))
 	{
 		((CGame*) Engine)->stopGame = true;
-		Engine->start(new CBarrelLevel());
+		new CBarrelLevel();
+		Engine->start();
 		delete Engine->Level;
 	}
 	delete Engine;

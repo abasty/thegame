@@ -39,8 +39,8 @@ class CEngine
 		io::IFileSystem* FileSystem;
 		scene::IAnimationEndCallBack* AnimationEndCallBack;
 		u32 FrameNextTime;
-		u32 FrameDeltaTimeMs;
-		dReal FrameDeltaTimeS;
+		u32 dt_ms;
+		dReal dt_s;
 		scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
 		bool IntegratorHasRun;
 		int Width;
@@ -58,7 +58,7 @@ class CEngine
 		char** ArgV;
 		
 		virtual bool event(const SEvent& event);
-		void start(CLevel* aLevel);
+		void start();
 		void stop();
 		
 		void updateEntitiesFromBodies(void);

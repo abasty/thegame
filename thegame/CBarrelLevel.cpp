@@ -167,7 +167,7 @@ void CBarrelLevel::step(u32 t)
 	if (t - meteors->last_t > 200)
 	{
 		meteors->last_t = t;
-		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, spacecraft->camera->getPosition().Z - 1000));
+		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, shuttle->node->getPosition().Z + shuttle->node->getTransformedBoundingBox().getExtent().Z / 2));
 	}
 	
 	for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
@@ -191,9 +191,10 @@ void CBarrelLevel::step(u32 t)
 		}
 	}
 	 
-	// collide all crates together and move them
+	// collide all crates together and apply collision forces to them
 	dSpaceCollide (PhysicsSpaceID, 0, &staticNearCallback);
-	dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
+	// simulation step
+	dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 	dJointGroupEmpty(PhysicsContactGroupID);
 
 	// Update irr
@@ -202,6 +203,8 @@ void CBarrelLevel::step(u32 t)
 		(*iter)->updateFromBody();
 		(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == meteors->hilighted);
 	}
+	
+	shuttle->updateFromBody();
 
 	// Move spacecraft
 	spacecraft->step(t);
@@ -228,10 +231,10 @@ void CBarrelLevel::draw()
 	core::dimension2d<s32> screenSize = Engine->Driver->getScreenSize();
 	 	
 	Engine->Driver->draw2DImage(aim, position2d<s32>(screenSize.Width / 2 - 16,screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
+
 	wchar_t scoreStr[64];
 	swprintf(scoreStr, 64, L"SCORE: %07u", Game->score);
 	core::dimension2d<s32> scoreSize = ScoreFont->getDimension(scoreStr);
-	
 	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 }
 

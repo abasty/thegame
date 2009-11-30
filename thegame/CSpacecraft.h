@@ -24,9 +24,6 @@ using namespace d3;
 class CSpacecraft :  public CEntity
 {
 public:
-	
-	u32 last_t;
-	u32 dt;
 	vector3df speed;
 	
 	ICameraSceneNode* camera;

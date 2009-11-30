@@ -18,7 +18,9 @@ using namespace d3;
 int main (int argc, char **argv)
 {
 	Engine = new CEngine(argc, argv);
-	Engine->start(new CLevel());
+	new CLevel();
+	Engine->start();
+	delete Engine->Level;
 	delete Engine;
 
 	return EXIT_SUCCESS;

@@ -16,10 +16,11 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : dt(10), speed(vector3df(0.0, 0.0, -100.0))
+CSpacecraft::CSpacecraft() : speed(vector3df(0.0, 0.0, -30.0))
 {	
 	camera = Engine->Smgr->addCameraSceneNodeFPS();
 	camera->setTarget(vector3df(0.0, 0.0, -10000000.0));
+	camera->setFarValue(5000);
 
 	node = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter1.3ds"), camera);
 	
@@ -40,11 +41,7 @@ CSpacecraft::~CSpacecraft()
 
 void CSpacecraft::step(u32 t)
 {
-	if (t - last_t > dt)
-	{
-		last_t = t;
-		camera->setPosition(camera->getPosition() + speed * dt / 1000.0);
-		Engine->Sound->setListenerPosition(camera->getAbsolutePosition(), camera->getTarget(), vector3df(0,0,0), camera->getUpVector());
-	}
+	camera->setPosition(camera->getPosition() + speed * Engine->dt_s);
+	Engine->Sound->setListenerPosition(camera->getAbsolutePosition(), camera->getTarget(), vector3df(0,0,0), camera->getUpVector());
 }
 

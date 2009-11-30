@@ -25,6 +25,7 @@ namespace d3
 
 CLevel::CLevel()
 {
+	Engine->Level = this;
 	SkyBox = 0;
 	Background = video::SColor(255, 180, 180, 180);
 	PhysicsWorldID = 0;
@@ -81,7 +82,7 @@ void CLevel::step(u32 t)
 	
 	// Run ODE integrator (i.e. move ODE bodies) and update irrlicht nodes (+ associated ODE geometries or done in updateGeoms?)
 	if (PhysicsWorldID)
-		dWorldQuickStep(PhysicsWorldID, Engine->FrameDeltaTimeS * Engine->Timer->getSpeed());
+		dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 	// Update irrlicht nodes from bodies. Also update geometries associated with bodies
 	Engine->updateEntitiesFromBodies();
 	

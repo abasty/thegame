@@ -32,6 +32,8 @@ void CEntity::addBody(const dMass *mass)
 {
 	// create the ODE body
 	bodyID = dBodyCreate(Engine->Level->PhysicsWorldID);
+	
+	// if the body has a geometry, link the geometry with the body (this will enable collision detection)
 	if (geomID)
 	{
 		dGeomSetBody(geomID, bodyID);

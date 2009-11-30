@@ -123,8 +123,8 @@ CEngine::CEngine(int argc, char* argv[])
 	ArgC = argc;
 	ArgV = argv;
 	AnimationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
-	FrameDeltaTimeMs = 30;		// update physics each 30ms
-	FrameDeltaTimeS = (dReal) FrameDeltaTimeMs / (dReal) 1000.0; //  (i.e. 0.1s)
+	dt_ms = 1000 / 25;		// Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
+	dt_s = (dReal) dt_ms / (dReal) 1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
 	Level = 0;
 
 	Width = 800;
@@ -377,9 +377,8 @@ void CEngine::stop()
 	isRunning = false;
 }
 
-void CEngine::start(CLevel* aLevel)
+void CEngine::start()
 {
-	Level = aLevel;
 	isRunning = true;
 	while(isRunning)
 	{
@@ -391,8 +390,11 @@ void CEngine::start(CLevel* aLevel)
 			Device->sleep(2, false);
 			continue;
 		}
-		FrameNextTime += FrameDeltaTimeMs;
+		FrameNextTime = Timer->getRealTime() + dt_ms;
+		
 		Level->step(Timer->getTime());
+		
+		// TODO: here we can jump over frames if needed
 		if (!isRunning)
 			break;
 		Driver->beginScene(true, true, Level->Background);

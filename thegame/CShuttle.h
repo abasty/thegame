@@ -24,8 +24,7 @@ public:
 
 	virtual void enter(SAutomataDelta* s, void* data) {};
 	virtual void exit(SAutomataDelta* s, void* data) {};
-	virtual void step(u32 t) {};
-
+	virtual void step(u32 t);
 };
 
 #endif /*CSHUTTLE_H_*/
