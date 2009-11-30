@@ -45,6 +45,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 		
 	meteors = new CMeteorFactory();
 	spacecraft = new CSpacecraft();
+	shuttle = new CShuttle();
 	
 	meteors->last_t = -12000;
 	
@@ -63,6 +64,7 @@ CBarrelLevel::~CBarrelLevel()
 	dJointGroupDestroy(PhysicsContactGroupID);
 	delete spacecraft;
 	delete meteors;
+	delete shuttle;
 }
 
 bool CBarrelLevel::event(const SEvent& event)

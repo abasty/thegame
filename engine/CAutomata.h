@@ -71,16 +71,24 @@ class CAutomata
 {
 private:
 	CAutomataGraph* G;
+	bool privateG;
 
 public:
 	s32 state;
 
-	CAutomata(CAutomataGraph* aG) : G(aG), state(0)
+	CAutomata(CAutomataGraph* aG) : G(aG), privateG(false), state(0)
 	{
+	}
+	
+	CAutomata(SAutomataDelta* aG) : privateG(true), state(0) 
+	{
+		G = new CAutomataGraph(aG);
 	}
 	
 	virtual ~CAutomata()
 	{
+		if (privateG)
+			delete G;
 	}
 	
 	virtual void delta(s32 d, void* data)

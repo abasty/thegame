@@ -1,0 +1,31 @@
+#ifndef CSHUTTLE_H_
+#define CSHUTTLE_H_
+
+#include "CEntity.h"
+#include "CAutomata.h"
+
+using namespace d3;
+
+class CShuttle : public CEntity, public CAutomata
+{
+public:
+	enum E_TRANSITION {
+		ET_START
+	};
+	
+	enum E_STATE {
+		ES_START
+	};
+	
+	CAutomataGraph* G;
+	
+	CShuttle();
+	virtual ~CShuttle();
+
+	virtual void enter(SAutomataDelta* s, void* data) {};
+	virtual void exit(SAutomataDelta* s, void* data) {};
+	virtual void step(u32 t) {};
+
+};
+
+#endif /*CSHUTTLE_H_*/

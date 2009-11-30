@@ -16,6 +16,7 @@
 
 #include "meteor.h"
 #include "spacecraft.h"
+#include "CShuttle.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -30,6 +31,7 @@ class CBarrelLevel : public CLevel
 private:
 	CMeteorFactory* meteors;
 	CSpacecraft* spacecraft;
+	CShuttle* shuttle;
 	video::ITexture* aim;
 	dJointGroupID PhysicsContactGroupID;
 	CRandomGenerator R;

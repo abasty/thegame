@@ -1,3 +1,8 @@
+TODO
+
+* Rajouter un vaisseau spacial qui largue les bidons et qui avance (d abord trajectoire rectiligne puis plus complexe)
+* Rajouter contrôle sur le vaisseau spacial initial, d'abord touches puis (4dir + accelerer/ralentir) 
+
 = Minimal game =
 On se déplace dans des déchets spaciaux (des bidons). On sélectionne un bidon en appuyant sur le bouton de la souris
 et en le relachant on lui imprime une force vers qui le projette vers l avant du vaisseau. Soit il rencontre une bidon

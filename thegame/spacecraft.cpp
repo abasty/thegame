@@ -17,13 +17,12 @@ using namespace irr::core;
 using namespace d3;
 
 CSpacecraft::CSpacecraft() : dt(10), speed(vector3df(0.0, 0.0, -100.0))
-{
-//	node->setScale(vector3df(0.2, 0.2, 0.2));
-	
+{	
 	camera = Engine->Smgr->addCameraSceneNodeFPS();
 	camera->setTarget(vector3df(0.0, 0.0, -10000000.0));
 
 	node = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter1.3ds"), camera);
+	
 	node->setPosition(vector3df(0.0, -25.0, 80.0));
 	node->setRotation(vector3df(0.0, 90.0, 0.0));
 	node->setScale(vector3df(2, 2, 2));

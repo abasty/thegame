@@ -222,6 +222,8 @@ CMeteorFactory::~CMeteorFactory()
 {
 	for(list<CMeteor*>::Iterator iter = objects.begin(); iter != objects.end(); iter++)
 		delete (*iter);
+		
+	delete G;
 }
 
 CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
