@@ -32,8 +32,8 @@ $(BINARY_DIR)/libIrrKlang.so : linux/irrklang/lib/libIrrKlang.so
 
 $(BINARY_DIR)/$(GAME_NAME).sh :
 	@echo Generating $@
-	@echo "#!/bin/sh" >$@
-	@echo "LD_LIBRARY_PATH=. ./$(GAME_NAME)" >>$@
+	cp $(SOURCE_DIR)/run.sh $@
+	@echo 'LD_LIBRARY_PATH=$$DIR $$DIR/$(GAME_NAME) $$*' >>$@
 	chmod +x $@
 
 # Rule to build .o files from C++ source files
