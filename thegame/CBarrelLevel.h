@@ -14,8 +14,8 @@
 #include "CEngine.h"
 #include "CLevel.h"
 
-#include "meteor.h"
-#include "spacecraft.h"
+#include "CMeteor.h"
+#include "CSpacecraft.h"
 #include "CShuttle.h"
 
 using namespace irr;

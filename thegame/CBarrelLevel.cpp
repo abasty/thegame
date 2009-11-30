@@ -12,10 +12,8 @@
 
 #include "irrlicht.h"
 #include "CEngine.h"
-#include "CLevel.h"
-
-#include "level.h"
-#include "thegame.h"
+#include "CGame.h"
+#include "CBarrelLevel.h"
 
 using namespace irr;
 using namespace irr::core;

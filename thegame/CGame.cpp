@@ -11,8 +11,9 @@
 //
 
 #include "CEngine.h"
-#include "thegame.h"
-#include "level.h"
+
+#include "CGame.h"
+#include "CBarrelLevel.h"
 
 using namespace d3;
 

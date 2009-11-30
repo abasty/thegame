@@ -19,13 +19,13 @@ export D3_PATH = ../engine
 export GAME_DIR = $(CURDIR)
 
 # Game CPP sources files except main file. Use ${GAME_DIR}/myfile.cpp to aff a file (used to compile the software, do not put the main cpp file here, see GAME_MAIN var. Change it!)
-export GAME_SOURCES = meteor.cpp level.cpp spacecraft.cpp CShuttle.cpp
+export GAME_SOURCES = CMeteor.cpp CBarrelLevel.cpp CSpacecraft.cpp CShuttle.cpp
 
 # Game name (used to package the software (distrib target), change it!)
 export GAME_NAME = thegame
 
 # CPP Main file (Main cpp file, change it!)
-export GAME_MAIN = $(CURDIR)/thegame.cpp
+export GAME_MAIN = $(CURDIR)/CGame.cpp
 
 # Tools (Do not change them! But still possible :). You need to have these tools installed to build release and distrib targets)
 LUAC = luac

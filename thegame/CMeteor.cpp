@@ -10,8 +10,8 @@
 //
 //
 
-#include "meteor.h"
-#include "thegame.h"
+#include "CGame.h"
+#include "CMeteor.h"
 
 using namespace irr;
 using namespace irr::core;

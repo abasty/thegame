@@ -10,7 +10,7 @@
 //
 //
 
-#include "spacecraft.h"
+#include "CSpacecraft.h"
 
 using namespace irr;
 using namespace irr::core;
