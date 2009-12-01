@@ -24,7 +24,7 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	dMass mass;
 	
 //		node = Engine->Smgr->addCubeSceneNode(30);
-	node = Engine->Smgr->addAnimatedMeshSceneNode(factory->mesh); //Engine->Smgr->getMesh("media/crates/barrel01.3ds"));
+	node = Engine->Smgr->addMeshSceneNode(factory->mesh);
 	node->setPosition(position);
 	node->setScale(vector3df(0.2, 0.2, 0.2));
 	

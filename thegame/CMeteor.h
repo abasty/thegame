@@ -83,7 +83,7 @@ public:
 	u32 last_t;
 	list<CMeteor*> objects;
 	dSpaceID MeteorsSpaceID;
-	IAnimatedMesh* mesh;
+	IMesh* mesh;
 	CRandomGenerator R;
 	CAutomataGraph* G;
 	static SAutomataDelta GData[];
