@@ -16,6 +16,8 @@
 #include "CEngine.h"
 #include "CEntity.h"
 
+#include "thegame.h"
+
 using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
@@ -32,6 +34,8 @@ public:
 	~CSpacecraft();
 
 	virtual void step(u32 t);
+	virtual void collision(CEntity* e);	
+	virtual u32 getType() { return CGame::EET_SPACECRAFT; };
 };
 
 #endif // SPACECRAFT_H

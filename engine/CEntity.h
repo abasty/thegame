@@ -37,7 +37,9 @@ public:
 	void addBody(const dMass *mass);
 	void updateFromBody();
 	
+	virtual u32 getType() = 0;	
 	virtual void step(u32 t) = 0;	
+	virtual void collision(CEntity* e) = 0;	
 };
 
 }

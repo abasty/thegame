@@ -45,3 +45,8 @@ void CSpacecraft::step(u32 t)
 	Engine->Sound->setListenerPosition(camera->getAbsolutePosition(), camera->getTarget(), vector3df(0,0,0), camera->getUpVector());
 }
 
+void CSpacecraft::collision(CEntity* e)
+{
+	
+}
+

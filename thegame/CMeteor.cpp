@@ -194,7 +194,26 @@ void CMeteor::step(u32 t)
 		
 	if (stateTime < t)
 		delta(ET_STATE_TIME, 0);
-}	
+}
+
+void CMeteor::collision(CEntity* e)
+{
+	CGame::E_ENTITY_TYPE type = e ? (CGame::E_ENTITY_TYPE) e->getType() : CGame::EET_UNKNOWN;
+	
+	switch (type)
+	{
+		case CGame::EET_METEOR:
+		{
+			CMeteor* m = (CMeteor*) e;
+			if (factory->launched == this || m->ps)	// TODO test with m->state once #29 implemented
+				delta(ET_COLLISION, e); 
+			break;
+		}
+			
+		default:			
+			break;
+	}
+}
 
 SAutomataDelta CMeteorFactory::GData[] =
 {

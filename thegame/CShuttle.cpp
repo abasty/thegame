@@ -49,3 +49,7 @@ void CShuttle::step(u32 t)
 {
 }
 
+void CShuttle::collision(CEntity* e)
+{
+	
+}

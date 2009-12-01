@@ -4,6 +4,8 @@
 #include "CEntity.h"
 #include "CAutomata.h"
 
+#include "thegame.h"
+
 using namespace d3;
 
 class CShuttle : public CEntity, public CAutomata
@@ -25,6 +27,8 @@ public:
 	virtual void enter(SAutomataDelta* s, void* data) {};
 	virtual void exit(SAutomataDelta* s, void* data) {};
 	virtual void step(u32 t);
+	virtual void collision(CEntity* e);	
+	virtual u32 getType() { return CGame::EET_SHUTTLE; };
 };
 
 #endif /*CSHUTTLE_H_*/

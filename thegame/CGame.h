@@ -20,6 +20,13 @@ using namespace d3;
 class CGame : public CEngine
 {
 public:
+	enum E_ENTITY_TYPE {
+		EET_UNKNOWN,
+		EET_METEOR,
+		EET_SPACECRAFT,
+		EET_SHUTTLE
+	};
+	
 	bool stopGame;
 	u32 score;
 

@@ -128,33 +128,16 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 				dJointAttach(c, b1, b2);
 			}
 
-			CMeteor* m1 = (CMeteor*) dBodyGetData(b1);
-			CMeteor* m2 = (CMeteor*) dBodyGetData(b2);
-			if (num_contacts && (meteors->launched == m1 || meteors->launched == m2 || m1->ps || m2->ps))
+			// TODO: Maybe call collision() for each contact point ? Pass the contacts array to the collision method. 
+			if (num_contacts)
 			{
-				m1->delta(CMeteor::ET_COLLISION, m2); 
-				m2->delta(CMeteor::ET_COLLISION, m1);
+				CEntity* m1 = (CEntity*) dBodyGetData(b1);
+				CEntity* m2 = (CEntity*) dBodyGetData(b2);
+				if (m1)
+					m1->collision(m2);
+				if (m2)
+					m2->collision(m1);
 			}
-			
-/*			if (num_contacts)
-			{
-				CMeteor* m1 = (CMeteor*) dBodyGetData(b1);
-				CMeteor* m2 = (CMeteor*) dBodyGetData(b2);
-				
-				if (meteors->launched == m1 || m1->ps)
-				{
-					m2->explosionLevel = m1->explosionLevel + 1;
-					m1->delta(CMeteor::ET_COLLISION); 
-					m2->delta(CMeteor::ET_COLLISION);
-				}
-
-				if (meteors->launched == m2 || m2->ps)
-				{
-					m1->explosionLevel = m2->explosionLevel + 1;
-					m1->delta(CMeteor::ET_COLLISION); 
-					m2->delta(CMeteor::ET_COLLISION);
-				}
-			}*/
 		}
 	}
 }
@@ -163,25 +146,24 @@ void CBarrelLevel::step(u32 t)
 {
 	vector3df spacecraftPosition = spacecraft->camera->getPosition();
 
-	// create new crates when needed near the shuttle
+	// create new crates when needed near the shuttle // TODO call step() on meteor factory ?
 	if (t - meteors->last_t > 200)
 	{
 		meteors->last_t = t;
 		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, shuttle->node->getPosition().Z + shuttle->node->getTransformedBoundingBox().getExtent().Z / 2));
 	}
 	
-	for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
-	{
-/*		if ((*iter)->node->getPosition().getDistanceFrom(spacecraftPosition) > 1500)
-			meteors->removeMeteor(*iter);
-		else
-			(*iter)->step(t);*/
-		(*iter)->step(t);
-	}
+	// TODO Move spacecraft
+	spacecraft->step(t);
 	
+	// TODO: call step for all entities, move to engine
+	for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
+		(*iter)->step(t);
+	
+	// TODO: Create an entity factory in the level and purge it after step()
 	meteors->purge();
 			
-	// stop meteors->selected if near spacecraft
+	// stop meteors->selected if near spacecraft TODO: move to CMeteor step
 	if (meteors->selected)
 	{
 		if (meteors->selected->node->getPosition().getDistanceFrom(spacecraftPosition) < 50)
@@ -192,24 +174,24 @@ void CBarrelLevel::step(u32 t)
 		}
 	}
 	 
+	//  
 	// collide all crates together and apply collision forces to them
+	// TODO: move standard collision code to engine
 	dSpaceCollide (PhysicsSpaceID, 0, &staticNearCallback);
-	// simulation step
+	// simulation step TODO: move to engine
 	dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 	dJointGroupEmpty(PhysicsContactGroupID);
 
-	// Update irr
+	// TODO Update irr (all entities that have a body) => Engine->updateEntitiesFromBodies()
 	for(core::list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
 	{
 		(*iter)->updateFromBody();
-		(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == meteors->hilighted);
+		(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == meteors->hilighted); // TODO move to CMeteor automata code
 	}
 	
+	// TODO: see above comment 
 	shuttle->updateFromBody();
 
-	// Move spacecraft
-	spacecraft->step(t);
-	
 	// compute hilighted crate
 	if (!meteors->selected)
 	{
