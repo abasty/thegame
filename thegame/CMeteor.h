@@ -72,6 +72,9 @@ public:
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e);
 	virtual u32 getType() { return CGame::EET_METEOR; };
+	
+private:
+	video::ITexture* getFireTexture();
 };
 
 class CMeteorFactory

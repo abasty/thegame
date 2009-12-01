@@ -51,6 +51,8 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	final = ps = 0;
 	stateTime = -1;
 	deathTime = Engine->Timer->getTime() + 60 * 1000; // time to death
+	
+	fireTexture = 0;
 }
 
 CMeteor::~CMeteor()
@@ -59,14 +61,25 @@ CMeteor::~CMeteor()
 		final->remove();
 }
 
+video::ITexture* CMeteor::getFireTexture()
+{
+	static const char* images[] = { "particlered", "particlewhite", "particlegreen", "particlemagenta", "particlecyan" };
+
+	if (!fireTexture)
+	{
+		stringc texturePath = stringc("media/particles/") + stringc(images[factory->R.random() % 5]) + stringc(".bmp");
+		fireTexture = Engine->Driver->getTexture(texturePath.c_str());
+	}
+	
+	return fireTexture;
+}
+
 void CMeteor::addFireEffect()
 {
-	u32 duration = factory->R.random(1000) + 750;
-
 	if (ps)
 		return;
 
-	static const char* images[] = { "particlered", "particlewhite", "particlegreen", "particlemagenta", "particlecyan" };
+	u32 duration = factory->R.random(1000) + 750;
 
 	ps = Engine->Smgr->addParticleSystemSceneNode(false, node);
 
@@ -92,9 +105,7 @@ void CMeteor::addFireEffect()
 //		ps->setScale(core::vector3df(2,2,2));
 	ps->setMaterialFlag(video::EMF_LIGHTING, false);
 	ps->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
-	stringc texturePath = stringc("media/particles/") + stringc(images[factory->R.random() % 5]) + stringc(".bmp");
-	fireTexture = Engine->Driver->getTexture(texturePath.c_str());
-	ps->setMaterialTexture(0, Engine->Driver->getTexture(texturePath));
+	ps->setMaterialTexture(0, getFireTexture());
 	ps->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 
 	stateTime = Engine->Timer->getTime() + duration;
@@ -132,7 +143,7 @@ void CMeteor::addExplodeEffect()
 	
 	final->setMaterialFlag(video::EMF_LIGHTING, false);
 	final->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
-	final->setMaterialTexture(0, fireTexture);
+	final->setMaterialTexture(0, getFireTexture());
 	final->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 
 	stateTime = Engine->Timer->getTime() + finalDuration;
@@ -212,7 +223,7 @@ void CMeteor::collision(CEntity* e)
 		}
 		
 		case CGame::EET_SHUTTLE:
-			delta(ET_COLLISION, e);
+			delta(ET_BIG_THING_COLLISION, e);
 			break;
 			
 		default:			
