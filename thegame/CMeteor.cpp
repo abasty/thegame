@@ -39,7 +39,7 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	// add a body and geom
 	node->updateAbsolutePosition();
 	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
-	geomID = dCreateBox(Engine->Level->PhysicsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+	geomID = dCreateBox(factory->MeteorsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 	dMassSetBoxTotal(&mass, (dReal) 10, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 	addBody(&mass);
 
@@ -157,7 +157,8 @@ void CMeteor::enter(SAutomataDelta* s, void* data)
 			snd->setIsPaused(false);
 			snd->drop();
 		}
-		explosionLevel = ((CMeteor*) data)->explosionLevel + 1;
+		if (((CEntity*) data)->getType() == CGame::EET_METEOR)
+			explosionLevel = ((CMeteor*) data)->explosionLevel + 1;
 	}
 	
 	switch (state)
@@ -174,7 +175,7 @@ void CMeteor::enter(SAutomataDelta* s, void* data)
 		case ES_EXPLODED_END:
 			final->getEmitter()->setMaxParticlesPerSecond(0);
 			final->getEmitter()->setMinParticlesPerSecond(0);
-			state = 3;
+//			state = 3;
 			stateTime = Engine->Timer->getTime() + finalDuration;
 			break;
 			
@@ -209,6 +210,10 @@ void CMeteor::collision(CEntity* e)
 				delta(ET_COLLISION, e); 
 			break;
 		}
+		
+		case CGame::EET_SHUTTLE:
+			delta(ET_COLLISION, e);
+			break;
 			
 		default:			
 			break;
@@ -219,6 +224,7 @@ SAutomataDelta CMeteorFactory::GData[] =
 {
 	{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
 	{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
+	{ CMeteor::ES_START, CMeteor::ET_BIG_THING_COLLISION, CMeteor::ES_EXPLODED_BEGIN },
 	
 	{ CMeteor::ES_FIRED, CMeteor::ET_STATE_TIME, CMeteor::ES_EXPLODED_BEGIN },
 	
@@ -239,6 +245,7 @@ CMeteorFactory::CMeteorFactory() : last_t(0)
 	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
 	G = new CAutomataGraph(GData);
 	selected = hilighted = launched = 0;
+	MeteorsSpaceID = dHashSpaceCreate(Engine->Level->PhysicsSpaceID);
 }
 
 CMeteorFactory::~CMeteorFactory()

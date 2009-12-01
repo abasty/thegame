@@ -38,7 +38,8 @@ public:
 		ET_START,
 		ET_COLLISION,
 		ET_STATE_TIME,
-		ET_STOP
+		ET_STOP,
+		ET_BIG_THING_COLLISION,
 	};
 	
 	enum E_STATE {
@@ -78,6 +79,7 @@ class CMeteorFactory
 public:	
 	u32 last_t;
 	list<CMeteor*> objects;
+	dSpaceID MeteorsSpaceID;
 	IAnimatedMesh* mesh;
 	CRandomGenerator R;
 	CAutomataGraph* G;

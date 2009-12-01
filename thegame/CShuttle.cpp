@@ -17,6 +17,8 @@ CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 	m.setTranslation(-v);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
 //	mesh->setDirty();
+
+//	node = Engine->Smgr->addCubeSceneNode(200); 
 	
 
 	node->setPosition(vector3df(0.0, 0.0, -1500.0));
@@ -30,9 +32,9 @@ CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 	// add a body and geom
 	node->updateAbsolutePosition();
 	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
-//	geomID = dCreateBox(Engine->Level->PhysicsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+	geomID = dCreateBox(Engine->Level->PhysicsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 	dMass mass;
-	dMassSetBoxTotal(&mass, (dReal) 10, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+	dMassSetBoxTotal(&mass, (dReal) 100000, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 	addBody(&mass);
 
 	// add angular velocity		

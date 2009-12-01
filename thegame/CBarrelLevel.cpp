@@ -29,7 +29,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));
 	
 	PhysicsWorldID = dWorldCreate();
-	PhysicsSpaceID = dHashSpaceCreate(0);
+	PhysicsSpaceID = dSimpleSpaceCreate(0);
 	PhysicsContactGroupID = dJointGroupCreate(0);
 
 	SkyBox = Engine->Smgr->addSkyBoxSceneNode(
@@ -114,11 +114,10 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 			// points between o1 and o2
 			for(int i = 0; i < MaxContacts; i++)
 			{		
-				contacts[i].surface.mode = dContactBounce | dContactSoftCFM;
+				contacts[i].surface.mode = dContactBounce;
 				contacts[i].surface.mu = dInfinity;
-				contacts[i].surface.bounce = 0;
+				contacts[i].surface.bounce = 0.1;
 				contacts[i].surface.bounce_vel = 0.1;
-				contacts[i].surface.soft_cfm = 1;
 			}
 			int num_contacts = dCollide (o1, o2, MaxContacts, &contacts[0].geom, sizeof(contacts[0]));
 			// add these contacts points to the simulation
@@ -150,7 +149,7 @@ void CBarrelLevel::step(u32 t)
 	if (t - meteors->last_t > 200)
 	{
 		meteors->last_t = t;
-		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, shuttle->node->getPosition().Z + shuttle->node->getTransformedBoundingBox().getExtent().Z / 2));
+		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, shuttle->node->getPosition().Z + shuttle->node->getTransformedBoundingBox().getExtent().Z / 2 + 10));
 	}
 	
 	// TODO Move spacecraft
@@ -200,7 +199,7 @@ void CBarrelLevel::step(u32 t)
 		vector3df from = spacecraft->camera->getPosition();
 		vector3df to = (spacecraft->camera->getTarget() - from); //.normalize();
 		dGeomRaySet(rayID, (dReal) from.X, (dReal) from.Y, (dReal) from.Z, (dReal) to.X, (dReal) to.Y, (dReal) to.Z);
-		if (dCollide(rayID, (dGeomID) PhysicsSpaceID, 1, &contact, sizeof(dContactGeom)))
+		if (dCollide(rayID, (dGeomID) meteors->MeteorsSpaceID, 1, &contact, sizeof(dContactGeom)))
 			meteors->hilighted = (CMeteor*) dGeomGetData(contact.g2);
 		else
 			meteors->hilighted = 0;
