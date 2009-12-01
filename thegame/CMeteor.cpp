@@ -256,7 +256,7 @@ CMeteorFactory::CMeteorFactory() : last_t(0)
 	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
 	G = new CAutomataGraph(GData);
 	selected = hilighted = launched = 0;
-	MeteorsSpaceID = dHashSpaceCreate(Engine->Level->PhysicsSpaceID);
+	MeteorsSpaceID = dHashSpaceCreate(0);
 }
 
 CMeteorFactory::~CMeteorFactory()
