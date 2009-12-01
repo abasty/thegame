@@ -20,7 +20,7 @@
 #include "CAutomata.h"
 #include "CRandomGenerator.h"
 
-#include "thegame.h"
+#include "CGame.h"
 
 using namespace irr;
 using namespace irr::core;

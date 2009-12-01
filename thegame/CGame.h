@@ -10,8 +10,8 @@
 //
 //
 
-#ifndef THEGAME_H_
-#define THEGAME_H_
+#ifndef GAME_H_
+#define GAME_H_
 
 #include "CEngine.h"
 
@@ -36,4 +36,4 @@ public:
 
 extern CGame* Game;
 
-#endif /*THEGAME_H_*/
+#endif /*GAME_H_*/

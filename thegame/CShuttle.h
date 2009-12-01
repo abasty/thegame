@@ -4,7 +4,7 @@
 #include "CEntity.h"
 #include "CAutomata.h"
 
-#include "thegame.h"
+#include "CGame.h"
 
 using namespace d3;
 

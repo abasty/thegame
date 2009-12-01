@@ -220,4 +220,3 @@ void CBarrelLevel::draw()
 	core::dimension2d<s32> scoreSize = ScoreFont->getDimension(scoreStr);
 	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 }
-

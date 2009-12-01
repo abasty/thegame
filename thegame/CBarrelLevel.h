@@ -10,6 +10,9 @@
 //
 //
 
+#ifndef BARRELLEVEL_H_
+#define BARRELLEVEL_H_
+
 #include "irrlicht.h"
 #include "CEngine.h"
 #include "CLevel.h"
@@ -23,8 +26,6 @@ using namespace irr::core;
 using namespace irr::scene;
 
 using namespace d3;
-
-
 
 class CBarrelLevel : public CLevel
 {
@@ -47,4 +48,5 @@ public:
 	virtual void draw();
 };
 
+#endif // BARRELLEVEL_H_
 

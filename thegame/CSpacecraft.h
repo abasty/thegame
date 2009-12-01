@@ -16,7 +16,7 @@
 #include "CEngine.h"
 #include "CEntity.h"
 
-#include "thegame.h"
+#include "CGame.h"
 
 using namespace irr;
 using namespace irr::core;
