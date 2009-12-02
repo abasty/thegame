@@ -248,12 +248,7 @@ SAutomataDelta CMeteorFactory::GData[] =
 
 CMeteorFactory::CMeteorFactory() : last_t(0)
 {
-	matrix4 m;
 	mesh = Engine->Smgr->getMesh("media/crates/barrel01.3ds");
-	aabbox3df bbox = mesh->getBoundingBox();
-	vector3df v = (bbox.MaxEdge + bbox.MinEdge) / 2;
-	m.setTranslation(-v);
-	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
 	G = new CAutomataGraph(GData);
 	selected = hilighted = launched = 0;
 	MeteorsSpaceID = dHashSpaceCreate(0);

@@ -9,16 +9,8 @@ SAutomataDelta gShuttleAutomata[] =
 
 CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 {
-	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/Shuttle01.3DS");
+	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
 	node = Engine->Smgr->addMeshSceneNode(mesh);
-	aabbox3df bbox = mesh->getBoundingBox();
-	vector3df v = (bbox.MaxEdge + bbox.MinEdge) / 2;
-	matrix4 m;
-	m.setTranslation(-v);
-	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
-
-//	node = Engine->Smgr->addCubeSceneNode(200); 
-	
 
 	node->setPosition(vector3df(0.0, 0.0, -1500.0));
 //	node->setScale(vector3df(2, 2, 2));
