@@ -23,15 +23,11 @@ CSpacecraft::CSpacecraft() : speed(vector3df(0.0, 0.0, -30.0))
 	camera->setFarValue(5000);
 
 	node = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter1.3ds"), camera);
-	
 	node->setPosition(vector3df(0.0, -25.0, 80.0));
 	node->setRotation(vector3df(0.0, 90.0, 0.0));
 	node->setScale(vector3df(2, 2, 2));
 	
  	node->setMaterialFlag(video::EMF_LIGHTING, false);
-/*	texturePath = stringc("media/crates/") + stringc(images[factory->R.random() % 8]) + stringc(".jpg");
-	texture = Engine->Driver->getTexture(texturePath.c_str());
-	node->getMaterial(0).setTexture(0, texture);*/
 	node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
 }
 
