@@ -179,7 +179,7 @@ void CMeteor::enter(SAutomataDelta* s, void* data)
 			break;
 		
 		case ES_EXPLODED_BEGIN:
-			Game->score += 10 * explosionLevel;
+			Game->addScore(10 * explosionLevel);
 			addExplodeEffect();
 			break;
 			

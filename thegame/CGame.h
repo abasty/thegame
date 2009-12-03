@@ -29,9 +29,12 @@ public:
 	
 	bool stopGame;
 	u32 score;
+	u32 record;
 
 	CGame(int argc, char* argv[]);
 	virtual bool event(const SEvent& event);
+	
+	void addScore(u32 points);
 };
 
 extern CGame* Game;

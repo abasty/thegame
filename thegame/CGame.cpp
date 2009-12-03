@@ -19,7 +19,7 @@ using namespace d3;
 
 CGame* Game;
  
-CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv), stopGame(false), score(0)
+CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv), stopGame(false), score(0), record(5000)
 {
 	Device->setWindowCaption(L"The Game");	
 }
@@ -50,6 +50,13 @@ bool CGame::event(const SEvent& event)
 	}
 	
 	return false;
+}
+
+void CGame::addScore(u32 points)
+{
+	score += points;
+	if (score > record)
+		record = score;
 }
 
 int main (int argc, char **argv)
