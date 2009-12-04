@@ -44,6 +44,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	meteors = new CMeteorFactory();
 	spacecraft = new CSpacecraft();
 	shuttle = new CShuttle();
+	laser = 0;
 	
 	meteors->last_t = -12000;
 	
@@ -63,6 +64,7 @@ CBarrelLevel::~CBarrelLevel()
 	delete spacecraft;
 	delete meteors;
 	delete shuttle;
+	delete laser;
 }
 
 bool CBarrelLevel::event(const SEvent& event)
@@ -83,6 +85,13 @@ bool CBarrelLevel::event(const SEvent& event)
 		meteors->selected->node->setVisible(true);
 		meteors->launched = meteors->selected;
 		meteors->selected = 0;
+		return true;	
+	}
+	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && !laser))
+	{
+		laser = new CLaser(spacecraft->camera->getPosition());// + spacecraft->node->getPosition());
+		vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 2000;
+		dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);
 		return true;	
 	}
 	else
@@ -148,6 +157,16 @@ void CBarrelLevel::step(u32 t)
 	
 	// TODO: Create an entity factory in the level and purge it after step()
 	meteors->purge();
+	
+	if (laser)
+	{
+		laser->step(t);
+		if (laser->removeFlag)
+		{
+			delete laser;
+			laser = 0;
+		}
+	}
 			
 	// stop meteors->selected if near spacecraft TODO: move to CMeteor step
 	if (meteors->selected)
@@ -178,6 +197,9 @@ void CBarrelLevel::step(u32 t)
 	
 	// TODO: see above comment 
 	shuttle->updateFromBody();
+
+	if (laser)
+		laser->updateFromBody();	
 
 	// compute hilighted crate
 	if (!meteors->selected)

@@ -21,12 +21,7 @@ CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 //	node->setDebugDataVisible(EDS_BBOX);
 
 	// add a body and geom
-	node->updateAbsolutePosition();
-	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
-	geomID = dCreateBox(Engine->Level->PhysicsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-	dMass mass;
-	dMassSetBoxTotal(&mass, (dReal) 100000, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-	addBody(&mass);
+	addBBoxBody(Engine->Level->PhysicsSpaceID, (dReal) 100000);
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, 0, 0, 0.02);

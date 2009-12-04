@@ -60,6 +60,19 @@ void CEntity::addBody(const dMass *mass)
 	//Engine->Level->EntitiesWithBodies.push_back(this);
 }
 
+void CEntity::addBBoxBody(dSpaceID space, dReal total_mass)
+{
+	node->updateAbsolutePosition();
+	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
+
+	if (space)
+		geomID = dCreateBox(space, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+		
+	dMass mass;
+	dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+	addBody(&mass);
+}
+
 void CEntity::updateFromBody()
 {
 	const dReal* odeVector;

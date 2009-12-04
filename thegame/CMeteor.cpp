@@ -37,11 +37,7 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	//node->setDebugDataVisible(EDS_BBOX);
 	
 	// add a body and geom
-	node->updateAbsolutePosition();
-	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
-	geomID = dCreateBox(factory->MeteorsSpaceID, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-	dMassSetBoxTotal(&mass, (dReal) 10, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-	addBody(&mass);
+	addBBoxBody(factory->MeteorsSpaceID, (dReal) 10);
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, factory->R.randomf() * PI / 4, factory->R.randomf() * PI / 4, factory->R.randomf() * PI / 4);

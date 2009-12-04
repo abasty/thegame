@@ -35,6 +35,7 @@ public:
 	virtual ~CEntity();
 	
 	void addBody(const dMass *mass);
+	void addBBoxBody(dSpaceID space, dReal total_mass);
 	void updateFromBody();
 	
 	virtual u32 getType() = 0;	

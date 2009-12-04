@@ -24,7 +24,8 @@ public:
 		EET_UNKNOWN,
 		EET_METEOR,
 		EET_SPACECRAFT,
-		EET_SHUTTLE
+		EET_SHUTTLE,
+		EET_LASER
 	};
 	
 	bool stopGame;

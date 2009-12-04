@@ -20,6 +20,7 @@
 #include "CMeteor.h"
 #include "CSpacecraft.h"
 #include "CShuttle.h"
+#include "CLaser.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -30,15 +31,17 @@ using namespace d3;
 class CBarrelLevel : public CLevel
 {
 private:
-	CMeteorFactory* meteors;
 	CSpacecraft* spacecraft;
 	CShuttle* shuttle;
+	CLaser* laser;
 	video::ITexture* aim;
 	dJointGroupID PhysicsContactGroupID;
 	CRandomGenerator R;
 	gui::IGUIFont* ScoreFont;
 
 public:
+	CMeteorFactory* meteors;
+
 	CBarrelLevel();
 	~CBarrelLevel();
 	virtual bool event(const SEvent& event);
