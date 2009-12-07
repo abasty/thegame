@@ -28,7 +28,7 @@ CSpacecraft::CSpacecraft() : speed(vector3df(0.0, 0.0, -30.0))
 	node->setScale(vector3df(2, 2, 2));
 	
  	node->setMaterialFlag(video::EMF_LIGHTING, false);
-	node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
+//	node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
 }
 
 CSpacecraft::~CSpacecraft()

@@ -27,27 +27,16 @@ CLaser::CLaser(const vector3df& position)
 	node->setPosition(position);
 
 	heart = Engine->Smgr->addMeshSceneNode(mesh, node);
-//	heart->setRotation(vector3df(90, 0, 0));
 	heart->setScale(vector3df(0.3, 0.9, 0.3));
-	
-/*	node = Engine->Smgr->addCubeSceneNode(1);
-	node->setScale(vector3df(1, 1, 10));*/
 
-
- 	node->setMaterialFlag(video::EMF_LIGHTING, true);
  	node->setMaterialType(video::EMT_TRANSPARENT_ADD_COLOR);
 	node->getMaterial(0).setTexture(0, 0);
-	node->getMaterial(0).EmissiveColor = video::SColor(255, 255, 0, 0);
+	node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
+	node->getMaterial(0).AmbientColor = video::SColor(255, 255, 0, 0);
+	node->getMaterial(0).DiffuseColor = video::SColor(0, 0, 0, 0);
 
-// 	node->setMaterialType(video::EMT_TRANSPARENT_ADD_COLOR);
-//	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/crates/laser.jpg"));
-//	node->getMaterial(0).setTexture(0, 0);
-//	node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
-//	node->getMaterial(0).EmissiveColor = video::SColor(255, 255, 0, 0);
-
-
- 	heart->setMaterialFlag(video::EMF_LIGHTING, true);
 	heart->getMaterial(0).setTexture(0, 0);
+	heart->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
 	heart->getMaterial(0).AmbientColor = video::SColor(255, 255, 255, 255);
 	heart->getMaterial(0).DiffuseColor = video::SColor(255, 255, 255, 255);
 	heart->getMaterial(0).EmissiveColor = video::SColor(255, 255, 200, 200);

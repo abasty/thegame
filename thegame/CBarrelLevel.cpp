@@ -36,10 +36,17 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
-		Engine->Driver->getTexture("media/skybox/sky.jpg"),
 		Engine->Driver->getTexture("media/skybox/sky_front.jpg"),
+		Engine->Driver->getTexture("media/skybox/sky.jpg"),
 		Engine->Driver->getTexture("media/skybox/sky.jpg")
 	);
+	
+	Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
+	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000);
+	lightNode->setLightType(video::ELT_DIRECTIONAL);
+	lightNode->setRotation(vector3df(0, 120, 0));
+	
+//	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000)); 
 		
 	meteors = new CMeteorFactory();
 	spacecraft = new CSpacecraft();
@@ -192,7 +199,7 @@ void CBarrelLevel::step(u32 t)
 	for(core::list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
 	{
 		(*iter)->updateFromBody();
-		(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == meteors->hilighted); // TODO move to CMeteor automata code
+//		(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == meteors->hilighted); // TODO move to CMeteor automata code
 	}
 	
 	// TODO: see above comment 
