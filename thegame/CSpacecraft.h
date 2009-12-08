@@ -29,6 +29,7 @@ public:
 	vector3df speed;
 	
 	ICameraSceneNode* camera;
+	ILightSceneNode* light;
 	
 	CSpacecraft();
 	~CSpacecraft();

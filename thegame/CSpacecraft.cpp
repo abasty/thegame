@@ -29,6 +29,11 @@ CSpacecraft::CSpacecraft() : speed(vector3df(0.0, 0.0, -30.0))
 	
  	node->setMaterialFlag(video::EMF_LIGHTING, false);
 //	node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
+
+	light = Engine->Smgr->addLightSceneNode(node);
+	light->setLightType(video::ELT_SPOT);
+//	light->getLightData().Attenuation = vector3df(0, 0.1, 0); 
+	light->setRotation(vector3df(0.0, -90.0, 0.0));
 }
 
 CSpacecraft::~CSpacecraft()

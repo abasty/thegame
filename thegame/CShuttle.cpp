@@ -10,13 +10,22 @@ SAutomataDelta gShuttleAutomata[] =
 CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 {
 	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
+	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
 	node = Engine->Smgr->addMeshSceneNode(mesh);
+	
+//	node = Engine->Smgr->addSphereSceneNode(10, 32);
 
 	node->setPosition(vector3df(0.0, 0.0, -1500.0));
 //	node->setScale(vector3df(2, 2, 2));
 //	node->setRotation(vector3df(0.0, 180.0, 0.0));
- 	node->setMaterialFlag(video::EMF_LIGHTING, false);
+// 	node->setMaterialFlag(video::EMF_LIGHTING, true);
+// 	node->setMaterialFlag(video::EMF_GOURAUD_SHADING, false);
+ 	node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
 	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
+	node->getMaterial(0).AmbientColor = video::SColorf(0.0, 0.0, 0.0).toSColor();
+	node->getMaterial(0).DiffuseColor = video::SColorf(1.0, 1.0, 1.0).toSColor();
+//	node->getMaterial(0).SpecularColor = video::SColor(255, 128, 128, 128);
+//	node->getMaterial(0).Shininess = 20.0;
 	
 //	node->setDebugDataVisible(EDS_BBOX);
 
