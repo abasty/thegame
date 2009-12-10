@@ -66,11 +66,17 @@ void CEntity::addBBoxBody(dSpaceID space, dReal total_mass)
 	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
 
 	if (space)
+	{
 		geomID = dCreateBox(space, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+		dGeomSetData(geomID, (void*) this);
+	}
 		
-	dMass mass;
-	dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-	addBody(&mass);
+	if (total_mass)
+	{
+		dMass mass;
+		dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+		addBody(&mass);
+	}
 }
 
 void CEntity::updateFromBody()

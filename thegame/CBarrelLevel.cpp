@@ -111,36 +111,33 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 {
 	dBodyID b1 = dGeomGetBody(o1);
 	dBodyID b2 = dGeomGetBody(o2);
-	if (b1 && b2) // && dAreConnectedExcluding(b1, b2, dJointTypeContact))
+	dContact contacts[MaxContacts];
+	// colliding two non-space geoms, so generate contact
+	// points between o1 and o2
+	for(int i = 0; i < MaxContacts; i++)
+	{		
+		contacts[i].surface.mode = dContactBounce;
+		contacts[i].surface.mu = dInfinity;
+		contacts[i].surface.bounce = 0.1;
+		contacts[i].surface.bounce_vel = 0.1;
+	}
+	int num_contacts = dCollide (o1, o2, MaxContacts, &contacts[0].geom, sizeof(contacts[0]));
+	// add these contacts points to the simulation
+	for(int i = 0; i < num_contacts; i++)
 	{
-		dContact contacts[MaxContacts];
-		// colliding two non-space geoms, so generate contact
-		// points between o1 and o2
-		for(int i = 0; i < MaxContacts; i++)
-		{		
-			contacts[i].surface.mode = dContactBounce;
-			contacts[i].surface.mu = dInfinity;
-			contacts[i].surface.bounce = 0.1;
-			contacts[i].surface.bounce_vel = 0.1;
-		}
-		int num_contacts = dCollide (o1, o2, MaxContacts, &contacts[0].geom, sizeof(contacts[0]));
-		// add these contacts points to the simulation
-		for(int i = 0; i < num_contacts; i++)
-		{
-			dJointID c = dJointCreateContact(PhysicsWorldID, PhysicsContactGroupID, &contacts[i]);
-			dJointAttach(c, b1, b2);
-		}
+		dJointID c = dJointCreateContact(PhysicsWorldID, PhysicsContactGroupID, &contacts[i]);
+		dJointAttach(c, b1, b2);
+	}
 
-		// TODO: Maybe call collision() for each contact point ? Pass the contacts array to the collision method. 
-		if (num_contacts)
-		{
-			CEntity* m1 = (CEntity*) dBodyGetData(b1);
-			CEntity* m2 = (CEntity*) dBodyGetData(b2);
-			if (m1)
-				m1->collision(m2);
-			if (m2)
-				m2->collision(m1);
-		}
+	// TODO: Maybe call collision() for each contact point ? Pass the contacts array to the collision method. 
+	if (num_contacts)
+	{
+		CEntity* m1 = (CEntity*) dGeomGetData(o1);
+		CEntity* m2 = (CEntity*) dGeomGetData(o2);
+		if (m1)
+			m1->collision(m2);
+		if (m2)
+			m2->collision(m1);
 	}
 }
 
@@ -174,6 +171,8 @@ void CBarrelLevel::step(u32 t)
 			laser = 0;
 		}
 	}
+	
+	shuttle->step(t);
 			
 	// stop meteors->selected if near spacecraft TODO: move to CMeteor step
 	if (meteors->selected)

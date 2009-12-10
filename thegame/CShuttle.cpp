@@ -29,8 +29,9 @@ CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 	
 //	node->setDebugDataVisible(EDS_BBOX);
 
-	// add a body and geom
-	addBBoxBody(Engine->Level->PhysicsSpaceID, (dReal) 100000);
+	// Create indepedent body and geom because we do not want the shuttle to be influenced by collision 
+	addBBoxBody(0, (dReal) 100000);
+	addBBoxBody(Engine->Level->PhysicsSpaceID, 0);	// Used for collision detection 
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, 0, 0, 0.02);
@@ -44,6 +45,11 @@ CShuttle::~CShuttle()
 
 void CShuttle::step(u32 t)
 {
+	// As the body and the geom are independent, we must update the geom object by hand
+	const dReal* bp = dBodyGetPosition(bodyID); 
+	dGeomSetPosition(geomID, bp[0], bp[1], bp[2]);
+	const dReal* br = dBodyGetRotation(bodyID);
+	dGeomSetRotation(geomID, br);
 }
 
 void CShuttle::collision(CEntity* e)
