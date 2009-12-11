@@ -25,16 +25,18 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	
 	node = Engine->Smgr->addMeshSceneNode(factory->mesh);
 	node->setPosition(position);
-	node->setScale(vector3df(0.2, 0.2, 0.2));
+//	node->setScale(vector3df(0.2, 0.2, 0.2));
+	node->setScale(vector3df(8, 8, 8));
 	
 	texturePath = stringc("media/crates/") + stringc(images[factory->R.random() % 8]) + stringc(".jpg");
 	texture = Engine->Driver->getTexture(texturePath.c_str());
 	node->getMaterial(0).setTexture(0, texture);
+//	node->setMaterialFlag(video::EMF_LIGHTING, false);
 	node->setMaterialFlag(video::EMF_GOURAUD_SHADING, true);
 	node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
-	node->getMaterial(0).AmbientColor = video::SColorf(0.2, 0.2, 0.2).toSColor();
-	node->getMaterial(0).DiffuseColor = video::SColorf(0.8, 0.8, 0.8).toSColor();
-	node->getMaterial(0).SpecularColor = video::SColor(255, 128, 128, 128);
+	node->getMaterial(0).AmbientColor = video::SColor(0, 0, 0, 0);
+	node->getMaterial(0).DiffuseColor = video::SColor(255, 255, 255, 255);
+	node->getMaterial(0).SpecularColor = video::SColor(255, 255, 255, 255);
 	node->getMaterial(0).Shininess = 20.0;
 	//node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
 	
@@ -248,7 +250,8 @@ SAutomataDelta CMeteorFactory::GData[] =
 
 CMeteorFactory::CMeteorFactory() : last_t(0)
 {
-	mesh = Engine->Smgr->getMesh("media/crates/barrel01.3ds");
+//	mesh = Engine->Smgr->getMesh("media/crates/barrel01.3ds");
+	mesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
 /*	IMeshManipulator* mm = Engine->Smgr->getMeshManipulator();
 	mm->recalculateNormals(mesh);*/
 	
