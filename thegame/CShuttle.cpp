@@ -7,7 +7,7 @@ SAutomataDelta gShuttleAutomata[] =
 	{ -1, -1, -1 },	
 };
 
-CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
+CShuttle::CShuttle() : IAutomata(gShuttleAutomata)
 {
 	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
 	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);

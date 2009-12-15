@@ -30,7 +30,7 @@ using namespace d3;
 
 class CMeteorFactory;
 
-class CMeteor : public CEntity, public CAutomata
+class CMeteor : public CEntity, public IAutomata
 {
 public:
 

@@ -1,5 +1,5 @@
 ### List of source files
-export SOURCES = CEngine.cpp CLevel.cpp CEntity.cpp CRandomGenerator.cpp CAutomata.cpp
+export SOURCES = CEngine.cpp CLevel.cpp CEntity.cpp CRandomGenerator.cpp CAutomata.cpp IEventSensible.cpp
  
 ### Main source file
 ifdef GAME_MAIN

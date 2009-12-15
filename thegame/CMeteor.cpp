@@ -17,7 +17,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutomata(theFactory->G), factory(theFactory), explosionLevel(0)
+CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : IAutomata(theFactory->G), factory(theFactory), explosionLevel(0)
 {
 	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 	stringc texturePath;

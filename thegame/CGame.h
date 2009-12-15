@@ -17,7 +17,7 @@
 
 using namespace d3;
 
-class CGame : public CEngine
+class CGame : public CEngine, public IEventSensible
 {
 public:
 	enum E_ENTITY_TYPE {

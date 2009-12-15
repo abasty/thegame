@@ -17,6 +17,7 @@
 #include "ode/ode.h"
 
 #include "CLevel.h"
+#include "IEventSensible.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -28,7 +29,10 @@ namespace d3 {
 
 class CEngine
 {
+	private:
+		  
 	public:
+		list<IEventSensible*> EventSensibleList;
 		ISoundEngine* Sound;
 		IrrlichtDevice *Device;
 		video::IVideoDriver* Driver;

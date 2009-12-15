@@ -23,7 +23,7 @@ using namespace irr::core;
 using namespace irr::scene;
 using namespace d3;
 
-class CSpacecraft :  public CEntity
+class CSpacecraft :  public CEntity, public IEventSensible
 {
 public:
 	f32 speed;
@@ -34,9 +34,13 @@ public:
 	CSpacecraft();
 	~CSpacecraft();
 
+	virtual bool event(const SEvent& event);
+
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e);	
 	virtual u32 getType() { return CGame::EET_SPACECRAFT; };
+	
+	void updateCamera();
 };
 
 #endif // SPACECRAFT_H

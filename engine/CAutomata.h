@@ -21,7 +21,7 @@ using namespace irr::core;
 namespace d3
 {
 	
-class CAutomata;
+class IAutomata;
 	
 struct SAutomataDelta
 {
@@ -35,7 +35,7 @@ class CAutomataGraph
 private:
 	SAutomataDelta* G;
 	SAutomataDelta** I;
-	friend class CAutomata;
+	friend class IAutomata;
 
 public:
 	CAutomataGraph(SAutomataDelta* aG) : G(aG)
@@ -67,7 +67,7 @@ public:
 	}
 };
 
-class CAutomata
+class IAutomata
 {
 private:
 	CAutomataGraph* G;
@@ -76,16 +76,16 @@ private:
 public:
 	s32 state;
 
-	CAutomata(CAutomataGraph* aG) : G(aG), privateG(false), state(0)
+	IAutomata(CAutomataGraph* aG) : G(aG), privateG(false), state(0)
 	{
 	}
 	
-	CAutomata(SAutomataDelta* aG) : privateG(true), state(0) 
+	IAutomata(SAutomataDelta* aG) : privateG(true), state(0) 
 	{
 		G = new CAutomataGraph(aG);
 	}
 	
-	virtual ~CAutomata()
+	virtual ~IAutomata()
 	{
 		if (privateG)
 			delete G;

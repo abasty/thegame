@@ -28,7 +28,7 @@ using namespace irr::scene;
 
 using namespace d3;
 
-class CBarrelLevel : public CLevel
+class CBarrelLevel : public CLevel, public IEventSensible
 {
 private:
 	CSpacecraft* spacecraft;

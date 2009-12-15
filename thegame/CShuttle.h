@@ -8,7 +8,7 @@
 
 using namespace d3;
 
-class CShuttle : public CEntity, public CAutomata
+class CShuttle : public CEntity, public IAutomata
 {
 public:
 	enum E_TRANSITION {

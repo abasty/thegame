@@ -32,9 +32,11 @@ class CCoreEventReceiver : public IEventReceiver
 
  		virtual bool OnEvent(const SEvent& event)
  		{
- 			bool handled = Engine->event(event); 
- 			if (!handled && Engine->Level)
- 				handled = Engine->Level->event(event);
+ 			bool handled; 
+			for(list<IEventSensible*>::Iterator i = Engine->EventSensibleList.begin(); i != Engine->EventSensibleList.end(); i++)
+				if ((handled = (*i)->event(event)))
+					break;
+ 			
  			return handled;
  		};
 };
