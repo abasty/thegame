@@ -42,9 +42,9 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	);
 	
 	Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
-//	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000);
-//	lightNode->setLightType(video::ELT_DIRECTIONAL);
-//	lightNode->setRotation(vector3df(0, 120, 0));
+	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000);
+	lightNode->setLightType(video::ELT_DIRECTIONAL);
+	lightNode->setRotation(vector3df(0, 120, 0));
 	
 //	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000)); 
 		

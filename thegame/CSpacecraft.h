@@ -25,6 +25,10 @@ using namespace d3;
 
 class CSpacecraft :  public CEntity, public IEventSensible
 {
+private:
+	position2d<f32> CenterCursor, CursorPos;
+	gui::ICursorControl *CursorControl;
+
 public:
 	f32 speed;
 	

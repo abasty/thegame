@@ -188,7 +188,6 @@ void CMeteor::enter(SAutomataDelta* s, void* data)
 		case ES_EXPLODED_END:
 			final->getEmitter()->setMaxParticlesPerSecond(0);
 			final->getEmitter()->setMinParticlesPerSecond(0);
-//			state = 3;
 			stateTime = Engine->Timer->getTime() + finalDuration;
 			break;
 			
