@@ -22,7 +22,11 @@ CSpacecraft::CSpacecraft() : speed(60)
 	CursorControl->setPosition(0.5f, 0.5f);
 	CursorPos = CenterCursor = CursorControl->getRelativePosition();
 	 	
-	node = Engine->Smgr->addEmptySceneNode();
+//	node = Engine->Smgr->addEmptySceneNode();
+	node = Engine->Smgr->addCubeSceneNode(5);
+	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
+
+	node->setMaterialFlag(video::EMF_LIGHTING, false);
 	light = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
 	light->setLightType(video::ELT_SPOT);
 	video::SLight& ligthData = light->getLightData(); 
@@ -50,12 +54,12 @@ bool CSpacecraft::event(const SEvent& event)
 		{
 			if (event.KeyInput.Key == 'A' && event.KeyInput.PressedDown)
 			{
-				node->setRotation(node->getRotation() + vector3df(0, -10, 0));
+				node->setRotation(node->getRotation() + vector3df(0, 0, -5));
 				return true;
 			}
 			else if (event.KeyInput.Key == 'Z' && event.KeyInput.PressedDown)
 			{
-				node->setRotation(node->getRotation() + vector3df(0, 10, 0));
+				node->setRotation(node->getRotation() + vector3df(0, 0, 5));
 				return true;
 			}
 			return false;
@@ -108,9 +112,12 @@ void CSpacecraft::step(u32 t)
 	up = up.normalize();
 
 	node->setPosition(position + target * speed * Engine->dt_s);
-	camera->setPosition(node->getPosition());
-	camera->setTarget(target * 10 + position);
+	camera->setPosition(node->getPosition() + vector3df(0, 10, 20));
+//	camera->setUpVector(up);
+	camera->setTarget(node->getPosition());
+/*	camera->setPosition(node->getPosition());
 	camera->setUpVector(up);
+	camera->setTarget(target * 10 + position);*/
 
 	Engine->Sound->setListenerPosition(camera->getAbsolutePosition(), camera->getTarget(), vector3df(0,0,0), camera->getUpVector());
 }

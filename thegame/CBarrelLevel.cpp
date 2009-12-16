@@ -238,4 +238,23 @@ void CBarrelLevel::draw()
 	swprintf(scoreStr, 64, L"RECORD: %07u", Game->record);
 	scoreSize = ScoreFont->getDimension(scoreStr);
 	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	
+	matrix4 m;
+	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
+	vector3df position = spacecraft->node->getPosition();
+	     
+	vector3df target = vector3df(0, 0, 1);			// look forward node relative
+	vector3df up = vector3df(0, 1, 0);			// look forward node relative
+	m.transformVect(target);						// look forward after applying the node rotation matrix
+	target = target.normalize();
+	m.transformVect(up);
+	up = up.normalize();
+	
+   video::SMaterial mat;
+   mat.Lighting=false;
+   Engine->Driver->setMaterial(mat);
+   Engine->Driver->setTransform(video::ETS_WORLD, core::matrix4());
+
+   Engine->Driver->draw3DLine(position,position + target * 100); 	
+   Engine->Driver->draw3DLine(position,position + up * 10, video::SColor(255, 255, 0, 0)); 	
 }
