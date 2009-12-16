@@ -46,6 +46,41 @@ CSpacecraft::~CSpacecraft()
 {
 }
 
+void rotateAround2(scene::ISceneNode *node, const core::vector3df &origin,
+   const core::vector3df &angle)
+{
+   // current relative position of node against origin
+   core::vector3df pos = node->getPosition() - origin;
+
+   // current rotation of node
+   core::vector3df rot = node->getRotation();
+
+   // position were node is when unrotated
+   f32 distance = pos.getLength();
+   core::vector3df newPos(0,0,distance); // this assumes Z axis points "forward"
+
+   // to calculate new rotation, we need to use 2 matrices
+   core::matrix4 m, n;
+   m.setRotationDegrees(rot); // current rotation
+   n.setRotationDegrees(angle); // rotation to add
+   m *= n;
+   // find out new position
+   m.rotateVect(newPos);
+   // get it absolute
+   newPos += origin;
+
+   // get new rotation of node
+   core::vector3df newRot = m.getRotationDegrees();
+
+   // set position
+   node->setPosition(newPos);
+
+   // set rotation
+   node->setRotation(newRot);
+
+//   cout << "X: " << newRot.X << ", Y: " << newRot.Y << ", Z: " << newRot.Z       <<endl;
+}
+
 bool CSpacecraft::event(const SEvent& event)
 {
 	switch (event.EventType)
@@ -54,12 +89,14 @@ bool CSpacecraft::event(const SEvent& event)
 		{
 			if (event.KeyInput.Key == 'A' && event.KeyInput.PressedDown)
 			{
-				node->setRotation(node->getRotation() + vector3df(0, 0, -5));
+//				node->setRotation(node->getRotation() + vector3df(0, 0, -5));
+				rotateAround2(node, node->getPosition(), vector3df(0, 0, 5));
 				return true;
 			}
 			else if (event.KeyInput.Key == 'Z' && event.KeyInput.PressedDown)
 			{
-				node->setRotation(node->getRotation() + vector3df(0, 0, 5));
+//				node->setRotation(node->getRotation() + vector3df(0, 0, 5));
+				rotateAround2(node, node->getPosition(), vector3df(0, 0, -5));
 				return true;
 			}
 			return false;
@@ -85,18 +122,19 @@ void CSpacecraft::step(u32 t)
 {
 	if (CursorPos != CenterCursor)
 	{
-		f32 RotateSpeed = 30;
+		f32 RotateSpeed = 10;
 		vector3df relativeRotation;
 		
-		relativeRotation.Y -= (0.5f - CursorPos.X) * RotateSpeed;
-		relativeRotation.X -= (0.5f - CursorPos.Y) * RotateSpeed;
+		relativeRotation.Z += (0.5f - CursorPos.X) * RotateSpeed;
+		relativeRotation.X += (0.5f - CursorPos.Y) * RotateSpeed;
 
 		// reset cursor position
-		CursorControl->setPosition(0.5f, 0.5f);
-		CenterCursor = CursorControl->getRelativePosition();
-		CursorPos = CenterCursor;
+//		CursorControl->setPosition(0.5f, 0.5f);
+//		CenterCursor = CursorControl->getRelativePosition();
+//		CursorPos = CenterCursor;
 		
-		node->setRotation(node->getRotation() + relativeRotation);
+		rotateAround2(node, node->getPosition(), relativeRotation);
+//		node->setRotation(node->getRotation() + relativeRotation);
 	}
 
 	matrix4 m;
@@ -112,12 +150,12 @@ void CSpacecraft::step(u32 t)
 	up = up.normalize();
 
 	node->setPosition(position + target * speed * Engine->dt_s);
-	camera->setPosition(node->getPosition() + vector3df(0, 10, 20));
+	camera->setPosition(node->getPosition() + target * -20); //vector3df(0, 10, 20));
 //	camera->setUpVector(up);
-	camera->setTarget(node->getPosition());
-/*	camera->setPosition(node->getPosition());
+//	camera->setTarget(node->getPosition());
+	camera->setPosition(node->getPosition());
 	camera->setUpVector(up);
-	camera->setTarget(target * 10 + position);*/
+	camera->setTarget(target * 10 + position);
 
 	Engine->Sound->setListenerPosition(camera->getAbsolutePosition(), camera->getTarget(), vector3df(0,0,0), camera->getUpVector());
 }
