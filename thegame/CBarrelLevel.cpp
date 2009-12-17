@@ -212,8 +212,17 @@ void CBarrelLevel::step(u32 t)
 	{
 		dContactGeom contact;
 		dGeomID rayID = dCreateRay(0, 1000);
-		vector3df from = spacecraft->camera->getPosition();
-		vector3df to = (spacecraft->camera->getTarget() - from); //.normalize();
+		vector3df from = spacecraft->node->getPosition();
+
+		matrix4 m;
+		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
+		     
+		vector3df target = vector3df(0, 0, 1);			// look forward node relative
+		m.transformVect(target);						// look forward after applying the node rotation matrix
+		target = target.normalize();
+
+//		vector3df to = (spacecraft->camera->getTarget() - from); //.normalize();
+		vector3df to = from + target * 1000000;
 		dGeomRaySet(rayID, (dReal) from.X, (dReal) from.Y, (dReal) from.Z, (dReal) to.X, (dReal) to.Y, (dReal) to.Z);
 		if (dCollide(rayID, (dGeomID) meteors->MeteorsSpaceID, 1, &contact, sizeof(dContactGeom)))
 			meteors->hilighted = (CMeteor*) dGeomGetData(contact.g2);
@@ -238,8 +247,8 @@ void CBarrelLevel::draw()
 	swprintf(scoreStr, 64, L"RECORD: %07u", Game->record);
 	scoreSize = ScoreFont->getDimension(scoreStr);
 	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
-	
-/*	matrix4 m;
+/*	
+	matrix4 m;
 	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
 	vector3df position = spacecraft->node->getPosition();
 	     
@@ -253,17 +262,18 @@ void CBarrelLevel::draw()
 	m.transformVect(toX);
 	toX = toX.normalize(); 
 	
-   video::SMaterial mat;
-   mat.Lighting=false;
-   Engine->Driver->setMaterial(mat);
-   Engine->Driver->setTransform(video::ETS_WORLD, core::matrix4());
+	video::SMaterial mat;
+	mat.Lighting=false;
+	Engine->Driver->setMaterial(mat);
+	Engine->Driver->setTransform(video::ETS_WORLD, core::matrix4());
+	
+	Engine->Driver->draw3DLine(position,position + toZ * 100, video::SColor(255, 0, 0, 255)); 	
+	Engine->Driver->draw3DLine(position,position + toY * 10, video::SColor(255, 0, 255, 0)); 	
+	Engine->Driver->draw3DLine(position,position + toX * 10, video::SColor(255, 255, 0, 0));
+    	
+*/
+	video::SColor moveHudColor(0xff7a69b8);
+	Engine->Driver->draw2DPolygon(position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
+	Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
 
-   Engine->Driver->draw3DLine(position,position + toZ * 100, video::SColor(255, 0, 0, 255)); 	
-   Engine->Driver->draw3DLine(position,position + toY * 10, video::SColor(255, 0, 255, 0)); 	
-   Engine->Driver->draw3DLine(position,position + toX * 10, video::SColor(255, 255, 0, 0));
-   */ 	
-
-   Engine->Driver->draw2DPolygon(position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), 5, video::SColor(255, 255, 0, 0), 6);
-   Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), 
-   position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), video::SColor(255, 255, 0, 0));
 }

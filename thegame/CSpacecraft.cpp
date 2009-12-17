@@ -16,17 +16,24 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : speed(60)
+CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 {
 	CursorControl = Engine->Device->getCursorControl();
 	CursorControl->setPosition(0.5f, 0.5f);
 	CursorPos = CenterCursor = CursorControl->getRelativePosition();
 	 	
-//	node = Engine->Smgr->addEmptySceneNode();
-	node = Engine->Smgr->addCubeSceneNode(5);
-	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
+	node = Engine->Smgr->addEmptySceneNode();
 
-	node->setMaterialFlag(video::EMF_LIGHTING, false);
+	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter2.3ds"), node);
+//	ship->setPosition(vector3df(0.0, -25.0, 80.0));
+//	ship->setRotation(vector3df(0.0, 90.0, 0.0));
+//	ship->setScale(vector3df(2, 2, 2));
+	ship->setMaterialFlag(video::EMF_LIGHTING, false);
+
+/*	ship = Engine->Smgr->addCubeSceneNode(5, node);
+	ship->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
+	ship->setMaterialFlag(video::EMF_LIGHTING, false);*/
+
 	light = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
 	light->setLightType(video::ELT_SPOT);
 	video::SLight& ligthData = light->getLightData(); 
@@ -38,6 +45,7 @@ CSpacecraft::CSpacecraft() : speed(60)
 	ligthData.OuterCone = 10;
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 	node->setRotation(vector3df(0, 180, 0));
+	
 	camera = Engine->Smgr->addCameraSceneNode(0);
 	camera->setFarValue(5000);
 }
@@ -89,14 +97,21 @@ bool CSpacecraft::event(const SEvent& event)
 		{
 			if (event.KeyInput.Key == 'A' && event.KeyInput.PressedDown)
 			{
+				// en prolongation de l'axe X
 //				node->setRotation(node->getRotation() + vector3df(0, 0, -5));
-				rotateAround2(node, node->getPosition(), vector3df(0, 0, 5));
+				rotateAround2(ship, ship->getPosition(), vector3df(0, 0, 5));
+//				ship->setRotation(ship->getRotation() + vector3df(0, 0, 5));
 				return true;
 			}
 			else if (event.KeyInput.Key == 'Z' && event.KeyInput.PressedDown)
 			{
 //				node->setRotation(node->getRotation() + vector3df(0, 0, 5));
-				rotateAround2(node, node->getPosition(), vector3df(0, 0, -5));
+				rotateAround2(ship, ship->getPosition(), vector3df(0, 0, -5));
+				return true;
+			}
+			else if (event.KeyInput.Key == 'C' && event.KeyInput.PressedDown)
+			{
+				cameraInMode = !cameraInMode;
 				return true;
 			}
 			return false;
@@ -125,16 +140,18 @@ void CSpacecraft::step(u32 t)
 		f32 RotateSpeed = 10;
 		vector3df relativeRotation;
 		
-		relativeRotation.Z += (0.5f - CursorPos.X) * RotateSpeed;
-		relativeRotation.X += (0.5f - CursorPos.Y) * RotateSpeed;
+		relativeRotation.Y -= (0.5f - CursorPos.X) * RotateSpeed;
+		relativeRotation.X -= (0.5f - CursorPos.Y) * RotateSpeed;
+
+//		relativeRotation.Z -= relativeRotation.Y;
 
 		// reset cursor position
 //		CursorControl->setPosition(0.5f, 0.5f);
 //		CenterCursor = CursorControl->getRelativePosition();
 //		CursorPos = CenterCursor;
 		
-		rotateAround2(node, node->getPosition(), relativeRotation);
-//		node->setRotation(node->getRotation() + relativeRotation);
+		//rotateAround2(node, node->getPosition(), relativeRotation);
+		node->setRotation(node->getRotation() + relativeRotation);
 	}
 
 	matrix4 m;
@@ -145,17 +162,28 @@ void CSpacecraft::step(u32 t)
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize();
 	
+	m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
 	vector3df up = vector3df(0, 1, 0);				// same thing for the up vector
 	m.transformVect(up);
 	up = up.normalize();
 
 	node->setPosition(position + target * speed * Engine->dt_s);
-	camera->setPosition(node->getPosition() + target * -20); //vector3df(0, 10, 20));
-//	camera->setUpVector(up);
-//	camera->setTarget(node->getPosition());
-	camera->setPosition(node->getPosition());
-	camera->setUpVector(up);
-	camera->setTarget(target * 10 + position);
+	
+	if (!cameraInMode)
+	{
+		camera->setPosition(node->getPosition() + target * -50 + vector3df(0, 10, 10));
+//		camera->setPosition(node->getPosition() + vector3df(0, 20, 50));
+//		camera->setUpVector(vector3df(0, 1, 0));
+		camera->setUpVector(up);
+		camera->setTarget(node->getPosition()); 
+	}
+	else
+	{
+		camera->setPosition(node->getPosition());
+//		camera->setUpVector(vector3df(0, 1, 0));
+		camera->setUpVector(up);
+		camera->setTarget(target * 10 + position);
+	}
 
 	Engine->Sound->setListenerPosition(camera->getAbsolutePosition(), camera->getTarget(), vector3df(0,0,0), camera->getUpVector());
 }
