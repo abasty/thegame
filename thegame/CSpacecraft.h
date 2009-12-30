@@ -36,6 +36,8 @@ public:
 	ICameraSceneNode* camera;
 	ILightSceneNode* light;
 	ISceneNode* ship;
+	ISceneNode* laser;
+	
 	bool cameraInMode;
 	
 	CSpacecraft();

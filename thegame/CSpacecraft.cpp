@@ -24,10 +24,11 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	 	
 	node = Engine->Smgr->addEmptySceneNode();
 
-	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter2.3ds"), node);
+//	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter2.3ds"), node);
+	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/sbird/essai.obj"), node);
 //	ship->setPosition(vector3df(0.0, -25.0, 80.0));
-//	ship->setRotation(vector3df(0.0, 90.0, 0.0));
-//	ship->setScale(vector3df(2, 2, 2));
+	ship->setRotation(vector3df(0.0, -90.0, 0.0));
+	ship->setScale(vector3df(4, 4, 4));
 	ship->setMaterialFlag(video::EMF_LIGHTING, false);
 
 /*	ship = Engine->Smgr->addCubeSceneNode(5, node);
@@ -37,10 +38,12 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	light = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
 	light->setLightType(video::ELT_SPOT);
 	video::SLight& ligthData = light->getLightData(); 
-	ligthData.AmbientColor = video::SColor(0, 0, 0, 0);
-	ligthData.DiffuseColor = video::SColor(255, 255, 255, 255);
-	ligthData.SpecularColor = video::SColor(255, 255, 255, 255);
-	ligthData.SpecularColor = video::SColor(0, 0, 0, 0);
+	ligthData.AmbientColor = video::SColor(0);
+//	ligthData.DiffuseColor = video::SColor(255, 255, 255, 255);
+//	ligthData.SpecularColor = video::SColor(255, 255, 255, 255);
+	ligthData.DiffuseColor = video::SColor(0xFF8080FF);
+	ligthData.SpecularColor = video::SColor(0xFF8080FF);
+	ligthData.SpecularColor = video::SColor(0);
 	ligthData.InnerCone = 0;
 	ligthData.OuterCone = 10;
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
@@ -48,6 +51,14 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	
 	camera = Engine->Smgr->addCameraSceneNode(0);
 	camera->setFarValue(5000);
+	
+	laser = Engine->Smgr->addCubeSceneNode(1, ship);
+	laser->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-red.png"));
+//	laser->getMaterial(0).MaterialTypeParam = 0.1;
+	laser->setPosition(vector3df(250.0, -1, 0.0));
+	laser->setScale(vector3df(500, 0, 1));
+ 	laser->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+	laser->setVisible(false);
 }
 
 CSpacecraft::~CSpacecraft()

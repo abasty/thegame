@@ -94,11 +94,14 @@ bool CBarrelLevel::event(const SEvent& event)
 		meteors->selected = 0;
 		return true;	
 	}
-	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && !laser))
+//	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && !laser))
+	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP)))
 	{
-		laser = new CLaser(spacecraft->camera->getPosition());// + spacecraft->node->getPosition());
+		spacecraft->laser->setVisible(event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN);
+		
+/*		laser = new CLaser(spacecraft->camera->getPosition());// + spacecraft->node->getPosition());
 		vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 2000;
-		dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);
+		dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);*/
 		return true;	
 	}
 	else
@@ -224,6 +227,7 @@ void CBarrelLevel::step(u32 t)
 //		vector3df to = (spacecraft->camera->getTarget() - from); //.normalize();
 		vector3df to = from + target * 1000000;
 		dGeomRaySet(rayID, (dReal) from.X, (dReal) from.Y, (dReal) from.Z, (dReal) to.X, (dReal) to.Y, (dReal) to.Z);
+		dGeomRaySetClosestHit(rayID, 1);
 		if (dCollide(rayID, (dGeomID) meteors->MeteorsSpaceID, 1, &contact, sizeof(dContactGeom)))
 			meteors->hilighted = (CMeteor*) dGeomGetData(contact.g2);
 		else
