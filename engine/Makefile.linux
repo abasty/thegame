@@ -9,7 +9,7 @@ INCLUDE_DIRECTORIES = -Ilinux/irrlicht/include -Ilinux/lua/include -Ilinux/ode/i
 LINK_DIRECTORIES = -Llinux/lua/lib -Llinux/irrlicht/lib -Llinux/ode/lib -Llinux/irrklang/lib
 
 ### Libs to link against
-LINK_LIBRARIES = -lIrrlicht -llua -lode -lpthread -lreadline -lGL -lXxf86vm -lIrrKlang
+LINK_LIBRARIES = -lIrrlicht -llua -lode -lpthread -lGL -lXxf86vm -lIrrKlang
 
 # Get object file names from source file names
 TMP = $(addprefix $(BINARY_DIR)/, $(SOURCES))
