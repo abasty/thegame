@@ -80,15 +80,19 @@ bool CBarrelLevel::event(const SEvent& event)
 	{
 		meteors->selected = meteors->hilighted;
 //			dBodySetAngularVel(meteors->selected->bodyID, 20, 0, 0);
-		vector3df v = (spacecraft->camera->getPosition() - meteors->selected->node->getPosition()).normalize() * 3E5;  
+		vector3df v = (spacecraft->node->getPosition() - meteors->selected->node->getPosition()).normalize() * 3E5;
 		dBodyAddForce(meteors->selected->bodyID, v.X, v.Y, v.Z);
 		meteors->launched = 0;  
 		return true;
 	}
 	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP && meteors->selected))
 	{
-		vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 500;  
-		dBodySetLinearVel(meteors->selected->bodyID, v.X, v.Y, v.Z);
+		matrix4 m;
+		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
+		vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
+		m.transformVect(toZ);						// look forward after applying the node rotation matrix
+		toZ = toZ.normalize() * 500;
+		dBodySetLinearVel(meteors->selected->bodyID, toZ.X, toZ.Y, toZ.Z);
 		meteors->selected->node->setVisible(true);
 		meteors->launched = meteors->selected;
 		meteors->selected = 0;
@@ -146,7 +150,7 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 
 void CBarrelLevel::step(u32 t)
 {
-	vector3df spacecraftPosition = spacecraft->camera->getPosition();
+	vector3df spacecraftPosition = spacecraft->node->getPosition();
 
 	// create new crates when needed near the shuttle // TODO call step() on meteor factory ?
 	if (t - meteors->last_t > 200)
@@ -251,7 +255,7 @@ void CBarrelLevel::draw()
 	swprintf(scoreStr, 64, L"RECORD: %07u", Game->record);
 	scoreSize = ScoreFont->getDimension(scoreStr);
 	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
-/*	
+/*
 	matrix4 m;
 	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
 	vector3df position = spacecraft->node->getPosition();
