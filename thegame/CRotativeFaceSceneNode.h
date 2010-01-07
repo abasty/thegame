@@ -1,5 +1,5 @@
 /*
- * CRotativeFaceSceneNode.h
+ * COrientedBillboardSceneNode.h
  *
  *  Created on: Jan 7, 2010
  *      Author: alain
@@ -13,15 +13,15 @@
 using namespace irr;
 using namespace irr::scene;
 
-class CRotativeFaceSceneNode : public ISceneNode
+class COrientedBillboardSceneNode : public ISceneNode
 {
 public:
 	//! constructor
-	CRotativeFaceSceneNode(ISceneNode* parent, ISceneManager* mgr, s32 id,
+	COrientedBillboardSceneNode(ISceneNode* parent, ISceneManager* mgr, s32 id,
 		const core::vector3df& position, const core::dimension2d<f32>& size,
 		video::SColor colorTop=video::SColor(0xFFFFFFFF),video::SColor colorBottom=video::SColor(0xFFFFFFFF));
 
-	virtual ~CRotativeFaceSceneNode();
+	virtual ~COrientedBillboardSceneNode();
 
 	//! pre render event
 	virtual void OnRegisterSceneNode();

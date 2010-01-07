@@ -1,5 +1,5 @@
 /*
- * CRotativeFaceSceneNode.cpp
+ * COrientedBillboardSceneNode.cpp
  *
  *  Created on: Jan 7, 2010
  *      Author: alain
@@ -11,7 +11,7 @@
 
 
 //! constructor
-CRotativeFaceSceneNode::CRotativeFaceSceneNode(ISceneNode* parent, ISceneManager* mgr, s32 id,
+COrientedBillboardSceneNode::COrientedBillboardSceneNode(ISceneNode* parent, ISceneManager* mgr, s32 id,
 			const core::vector3df& position, const core::dimension2d<f32>& size,
 			video::SColor colorTop, video::SColor colorBottom)
 	: ISceneNode(parent, mgr, id, position)
@@ -41,14 +41,14 @@ CRotativeFaceSceneNode::CRotativeFaceSceneNode(ISceneNode* parent, ISceneManager
 //	Material.BackfaceCulling = false;
 }
 
-CRotativeFaceSceneNode::~CRotativeFaceSceneNode()
+COrientedBillboardSceneNode::~COrientedBillboardSceneNode()
 {
 	// TODO Auto-generated destructor stub
 }
 
 
 //! pre render event
-void CRotativeFaceSceneNode::OnRegisterSceneNode()
+void COrientedBillboardSceneNode::OnRegisterSceneNode()
 {
 	if (IsVisible)
 		SceneManager->registerNodeForRendering(this);
@@ -58,7 +58,7 @@ void CRotativeFaceSceneNode::OnRegisterSceneNode()
 
 
 //! render
-void CRotativeFaceSceneNode::render()
+void COrientedBillboardSceneNode::render()
 {
 	video::IVideoDriver* driver = SceneManager->getVideoDriver();
 	ICameraSceneNode* camera = SceneManager->getActiveCamera();
@@ -71,14 +71,15 @@ void CRotativeFaceSceneNode::render()
 
 	core::matrix4 m;
 	m.setRotationDegrees(getRotation());		// get the rotation matrix of the node
-	core::vector3df toZ(0, 0, 1);			// look forward node relative
-	m.transformVect(toZ);						// look forward after applying the node rotation matrix
-	toZ = toZ.normalize();
+	core::vector3df OZ(0, 0, 1);			// look forward node relative
+	m.transformVect(OZ);						// look forward after applying the node rotation matrix
+	OZ = OZ.normalize();
 
-	core::vector3df OW = -OC.crossProduct(toZ).normalize() * 0.5 * Size.Width;
-	// TODO: if OM and OZ are //, OM is null and we cannot view the laser (we are on the same axe)
+	// cross product between the camera vector and the laser direction provides a vector // to the width of the laser
+	core::vector3df OW = -OC.crossProduct(OZ).normalize() * 0.5 * Size.Width;
+	// TODO: if OC and OZ are //, OW is null and we cannot view the laser (we are on the same axe)
 
-	core::vector3df OH = toZ * 0.5 * Size.Height;
+	core::vector3df OH = OZ * 0.5 * Size.Height;
 
 	vertices[0].Pos = O + OW + OH;
 	vertices[1].Pos = O + OW - OH;
@@ -102,14 +103,14 @@ void CRotativeFaceSceneNode::render()
 
 
 //! returns the axis aligned bounding box of this node
-const core::aabbox3d<f32>& CRotativeFaceSceneNode::getBoundingBox() const
+const core::aabbox3d<f32>& COrientedBillboardSceneNode::getBoundingBox() const
 {
 	return BBox;
 }
 
 
 //! sets the size of the billboard
-void CRotativeFaceSceneNode::setSize(const core::dimension2d<f32>& size)
+void COrientedBillboardSceneNode::setSize(const core::dimension2d<f32>& size)
 {
 	Size = size;
 
@@ -125,28 +126,28 @@ void CRotativeFaceSceneNode::setSize(const core::dimension2d<f32>& size)
 }
 
 
-video::SMaterial& CRotativeFaceSceneNode::getMaterial(u32 i)
+video::SMaterial& COrientedBillboardSceneNode::getMaterial(u32 i)
 {
 	return Material;
 }
 
 
 //! returns amount of materials used by this scene node.
-u32 CRotativeFaceSceneNode::getMaterialCount() const
+u32 COrientedBillboardSceneNode::getMaterialCount() const
 {
 	return 1;
 }
 
 
 //! gets the size of the billboard
-const core::dimension2d<f32>& CRotativeFaceSceneNode::getSize() const
+const core::dimension2d<f32>& COrientedBillboardSceneNode::getSize() const
 {
 	return Size;
 }
 
 //! Set the color of all vertices of the billboard
 //! \param overallColor: the color to set
-void CRotativeFaceSceneNode::setColor(const video::SColor & overallColor)
+void COrientedBillboardSceneNode::setColor(const video::SColor & overallColor)
 {
 	for(u32 vertex = 0; vertex < 4; ++vertex)
 		vertices[vertex].Color = overallColor;
@@ -156,7 +157,7 @@ void CRotativeFaceSceneNode::setColor(const video::SColor & overallColor)
 //! Set the color of the top and bottom vertices of the billboard
 //! \param topColor: the color to set the top vertices
 //! \param bottomColor: the color to set the bottom vertices
-void CRotativeFaceSceneNode::setColor(const video::SColor & topColor, const video::SColor & bottomColor)
+void COrientedBillboardSceneNode::setColor(const video::SColor & topColor, const video::SColor & bottomColor)
 {
 	vertices[0].Color = bottomColor;
 	vertices[1].Color = topColor;
@@ -168,7 +169,7 @@ void CRotativeFaceSceneNode::setColor(const video::SColor & topColor, const vide
 //! Gets the color of the top and bottom vertices of the billboard
 //! \param[out] topColor: stores the color of the top vertices
 //! \param[out] bottomColor: stores the color of the bottom vertices
-void CRotativeFaceSceneNode::getColor(video::SColor & topColor, video::SColor & bottomColor) const
+void COrientedBillboardSceneNode::getColor(video::SColor & topColor, video::SColor & bottomColor) const
 {
 	bottomColor = vertices[0].Color;
 	topColor = vertices[1].Color;
@@ -176,14 +177,14 @@ void CRotativeFaceSceneNode::getColor(video::SColor & topColor, video::SColor & 
 
 
 //! Creates a clone of this scene node and its children.
-ISceneNode* CRotativeFaceSceneNode::clone(ISceneNode* newParent, ISceneManager* newManager)
+ISceneNode* COrientedBillboardSceneNode::clone(ISceneNode* newParent, ISceneManager* newManager)
 {
 	if (!newParent)
 		newParent = Parent;
 	if (!newManager)
 		newManager = SceneManager;
 
-	CRotativeFaceSceneNode* nb = new CRotativeFaceSceneNode(newParent,
+	COrientedBillboardSceneNode* nb = new COrientedBillboardSceneNode(newParent,
 		newManager, ID, RelativeTranslation, Size);
 
 	nb->cloneMembers(this, newManager);
