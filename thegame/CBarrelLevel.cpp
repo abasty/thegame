@@ -99,26 +99,17 @@ bool CBarrelLevel::event(const SEvent& event)
 //	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && !laser))
 	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP)))
 	{
-		spacecraft->laser->setVisible(event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN);
-		
 		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
 		{
-			addEntity(new CLaser(spacecraft->node->getPosition(), spacecraft->node->getRotation()));
-			/*vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 300;
-			dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);*/
-		}
+			matrix4 m = spacecraft->node->getAbsoluteTransformation();
+			vector3df p1(20, 0, 0);
+			vector3df p2(-20, 0, 0);
+			m.transformVect(p1);
+			m.transformVect(p2);
 
-/*		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
-		{
-			ISceneNode* node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, spacecraft->node->getAbsolutePosition() + vector3df(0, 0, -100), dimension2df(2, 50));
-			node->setRotation( spacecraft->node->getRotation());
-			node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-red.png"));
-			node->getMaterial(0).MaterialTypeParam = 0.001;
-		 	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
-
-		 	node->setDebugDataVisible(0xFFFFFFFF);
+			addEntity(new CLaser(p1, spacecraft->node->getRotation()));
+			addEntity(new CLaser(p2, spacecraft->node->getRotation()));
 		}
-*/
 		return true;	
 	}
 	else

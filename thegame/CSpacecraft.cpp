@@ -51,15 +51,6 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	
 	camera = Engine->Smgr->addCameraSceneNode(0);
 	camera->setFarValue(5000);
-	
-	laser = Engine->Smgr->addCubeSceneNode(1, ship);
-//	laser->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-red.png"));
-	laser->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
-	laser->getMaterial(0).MaterialTypeParam = 0.001;
-	laser->setPosition(vector3df(250.0, -1, 0.0));
-	laser->setScale(vector3df(500, 0, 0.5));
- 	laser->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
-	laser->setVisible(false);
 }
 
 CSpacecraft::~CSpacecraft()

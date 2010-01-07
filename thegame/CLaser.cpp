@@ -23,16 +23,25 @@ CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
 	node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, aStartPoint, dimension2df(2, 50));
 	node->setRotation(aDirection);
 
-	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-red.png"));
+	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
 	node->getMaterial(0).MaterialTypeParam = 0.001;
  	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 
 // 	node->setDebugDataVisible(0xFFFFFFFF);
 
-	addBBoxBody(((CBarrelLevel*) Engine->Level)->meteors->MeteorsSpaceID, 10);
-	dBodySetLinearVel(bodyID, 0, 0, -530);
+ 	// TODO Laser will not have a mass
+//	addBBoxBody(((CBarrelLevel*) Engine->Level)->meteors->MeteorsSpaceID, 10);
+	addBBoxBody(0, 10);
 	
-	deathTime = Engine->Timer->getTime() + 1000;	// 3 sec live time
+	matrix4 m;
+	m.setRotationDegrees(aDirection);			// get the rotation matrix of the node
+	vector3df target(0, 0, 1);			// look forward node relative
+	m.transformVect(target);						// look forward after applying the node rotation matrix
+	target = target.normalize() * 500;
+
+	dBodySetLinearVel(bodyID, target.X, target.Y, target.Z);
+
+	deathTime = Engine->Timer->getTime() + 2000;	// 3 sec live time
 }
 
 CLaser::~CLaser()
