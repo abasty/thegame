@@ -15,6 +15,8 @@
 #include "CGame.h"
 #include "CBarrelLevel.h"
 
+#include "CRotativeFaceSceneNode.h"
+
 using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
@@ -103,9 +105,24 @@ bool CBarrelLevel::event(const SEvent& event)
 	{
 		spacecraft->laser->setVisible(event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN);
 		
-/*		laser = new CLaser(spacecraft->camera->getPosition());// + spacecraft->node->getPosition());
-		vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 2000;
-		dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);*/
+		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
+		{
+			laser = new CLaser(spacecraft->node->getPosition());
+			vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 300;
+			dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);
+		}
+
+		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
+		{
+			ISceneNode* node = new CRotativeFaceSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, spacecraft->node->getAbsolutePosition() + vector3df(0, 0, -600), dimension2df(2, 50));
+			node->setRotation(vector3df(0, 90, 0));
+			node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
+			node->getMaterial(0).MaterialTypeParam = 0.001;
+		 	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+
+//		 	node->setDebugDataVisible(0xFFFFFFFF);
+		}
+
 		return true;	
 	}
 	else
