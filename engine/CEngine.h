@@ -65,7 +65,6 @@ class CEngine
 		void start();
 		void stop();
 		
-		void updateEntitiesFromBodies(void);
 		void updateBones(void);
 		void updateGeoms(void);
 		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);

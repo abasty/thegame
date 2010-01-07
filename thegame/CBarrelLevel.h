@@ -33,7 +33,6 @@ class CBarrelLevel : public CLevel, public IEventSensible
 private:
 	CSpacecraft* spacecraft;
 	CShuttle* shuttle;
-	CLaser* laser;
 	video::ITexture* aim;
 	dJointGroupID PhysicsContactGroupID;
 	CRandomGenerator R;

@@ -26,6 +26,8 @@ CEntity::~CEntity()
 		dGeomDestroy(geomID);
 	if (bodyID)
 		dBodyDestroy(bodyID);
+
+	Engine->Level->eraseEntity(this);
 }
 
 void CEntity::addBody(const dMass *mass)

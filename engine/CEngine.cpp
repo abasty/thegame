@@ -247,16 +247,6 @@ bool CEngine::event(const SEvent& event)
 	return false;
 }
 
-// apply bodies position / rotation to irrlicht associated nodes
-void CEngine::updateEntitiesFromBodies(void)
-{
-	// Update nodes from ODE objects
-/*	core::list<CEntity*>::Iterator iter;
-
-	for(iter = Level->EntitiesWithBodies.begin(); iter != Level->EntitiesWithBodies.end(); iter++)
-		(*iter)->updateFromBody();*/
-}
-
 // Called by the renderer after device->run() and before drawing. At this time all visible irrlicht objects
 // have been updated. We then update irrlicht physic objects and related ODE objetcs.
 void CEngine::updateBones(void)

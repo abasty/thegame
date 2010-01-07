@@ -27,9 +27,8 @@ class CLevel
 public:
 	video::SColor Background;
 	scene::ISceneNode* SkyBox;
-	//list<CEntity*> EntitiesWithBodies;
+	list<CEntity*> Entities;
 	list<scene::IAnimatedMeshSceneNode*> AnimatedModels;
-//		list<CPhysicsSceneNode*> Geoms;
 	dWorldID PhysicsWorldID;
 	dSpaceID PhysicsSpaceID;
 	dSpaceID PhysicsHitboxesSpaceID;
@@ -42,6 +41,13 @@ public:
 	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
 	virtual void draw();
+
+	CEntity* addEntity(CEntity* anEntity);
+	void eraseEntity(CEntity* anEntity);
+
+	void purgeEntities();
+	void stepEntities(u32 t);
+	void updateEntitiesFromBodies(void);
 };
 
 }

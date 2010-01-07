@@ -272,16 +272,13 @@ CMeteorFactory::CMeteorFactory() : last_t(0)
 
 CMeteorFactory::~CMeteorFactory()
 {
-	for(list<CMeteor*>::Iterator iter = objects.begin(); iter != objects.end(); iter++)
-		delete (*iter);
-		
 	delete G;
 }
 
 CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
 {
 	CMeteor* meteor = new CMeteor(this, position);
-	objects.push_back(meteor);
+	Game->Level->addEntity(meteor);
 	return meteor; 
 }
 
@@ -295,19 +292,3 @@ void CMeteorFactory::removeMeteor(CMeteor* meteor)
 	if (meteor == launched)
 		launched = 0;
 }
-
-void CMeteorFactory::purge()
-{
-	for(list<CMeteor*>::Iterator iter = objects.begin(); iter != objects.end(); )
-	{
-		list<CMeteor*>::Iterator remove = iter;
-		iter++;
-		if ((*remove)->removeFlag)
-		{
-			(*remove)->node->remove();
-			delete *remove;
-			objects.erase(remove);
-		}
-	}
-}
-

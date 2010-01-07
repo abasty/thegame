@@ -81,7 +81,6 @@ class CMeteorFactory
 {
 public:	
 	u32 last_t;
-	list<CMeteor*> objects;
 	dSpaceID MeteorsSpaceID;
 	IMesh* mesh;
 	CRandomGenerator R;

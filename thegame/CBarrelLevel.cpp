@@ -51,9 +51,8 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 //	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000)); 
 		
 	meteors = new CMeteorFactory();
-	spacecraft = new CSpacecraft();
-	shuttle = new CShuttle();
-	laser = 0;
+	addEntity(spacecraft = new CSpacecraft());
+	addEntity(shuttle = new CShuttle());
 	
 	meteors->last_t = -12000;
 	
@@ -70,10 +69,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 CBarrelLevel::~CBarrelLevel()
 {
 	dJointGroupDestroy(PhysicsContactGroupID);
-	delete spacecraft;
 	delete meteors;
-	delete shuttle;
-	delete laser;
 }
 
 bool CBarrelLevel::event(const SEvent& event)
@@ -107,22 +103,22 @@ bool CBarrelLevel::event(const SEvent& event)
 		
 		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
 		{
-			laser = new CLaser(spacecraft->node->getPosition());
-			vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 300;
-			dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);
+			addEntity(new CLaser(spacecraft->node->getPosition(), spacecraft->node->getRotation()));
+			/*vector3df v = (spacecraft->camera->getTarget() - spacecraft->camera->getPosition()).normalize() * 300;
+			dBodySetLinearVel(laser->bodyID, v.X, v.Y, v.Z);*/
 		}
 
-		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
+/*		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
 		{
 			ISceneNode* node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, spacecraft->node->getAbsolutePosition() + vector3df(0, 0, -100), dimension2df(2, 50));
 			node->setRotation( spacecraft->node->getRotation());
-/*			node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
+			node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-red.png"));
 			node->getMaterial(0).MaterialTypeParam = 0.001;
-		 	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);*/
+		 	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 
-//		 	node->setDebugDataVisible(0xFFFFFFFF);
+		 	node->setDebugDataVisible(0xFFFFFFFF);
 		}
-
+*/
 		return true;	
 	}
 	else
@@ -176,28 +172,9 @@ void CBarrelLevel::step(u32 t)
 		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, shuttle->node->getPosition().Z + shuttle->node->getTransformedBoundingBox().getExtent().Z / 2 + 10));
 	}
 	
-	// TODO Move spacecraft
-	spacecraft->step(t);
-	
-	// TODO: call step for all entities, move to engine
-	for(list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
-		(*iter)->step(t);
-	
-	// TODO: Create an entity factory in the level and purge it after step()
-	meteors->purge();
-	
-	if (laser)
-	{
-		laser->step(t);
-		if (laser->removeFlag)
-		{
-			delete laser;
-			laser = 0;
-		}
-	}
-	
-	shuttle->step(t);
-			
+	stepEntities(t);
+	purgeEntities();
+
 	// stop meteors->selected if near spacecraft TODO: move to CMeteor step
 	if (meteors->selected)
 	{
@@ -218,18 +195,7 @@ void CBarrelLevel::step(u32 t)
 	dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 	dJointGroupEmpty(PhysicsContactGroupID);
 
-	// TODO Update irr (all entities that have a body) => Engine->updateEntitiesFromBodies()
-	for(core::list<CMeteor*>::Iterator iter = meteors->objects.begin(); iter != meteors->objects.end(); iter++)
-	{
-		(*iter)->updateFromBody();
-//		(*iter)->node->setMaterialFlag(video::EMF_LIGHTING, *iter == meteors->hilighted); // TODO move to CMeteor automata code
-	}
-	
-	// TODO: see above comment 
-	shuttle->updateFromBody();
-
-	if (laser)
-		laser->updateFromBody();	
+	updateEntitiesFromBodies();
 
 	// compute hilighted crate
 	if (!meteors->selected)

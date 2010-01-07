@@ -21,17 +21,18 @@ using namespace d3;
 class CLaser : public CEntity
 {
 public:
-	
-	ISceneNode* heart;
 	u32 deathTime;
 	
-	CLaser(const vector3df& position);
+	CLaser(const vector3df& aStartPoint, const vector3df& aDirection);
 	virtual ~CLaser();
 
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e) {};
 	virtual u32 getType() { return CGame::EET_LASER; };
 
+private:
+	vector3df StartPoint;
+	vector3df Direction;
 };
 
 #endif /*CLASER_H_*/
