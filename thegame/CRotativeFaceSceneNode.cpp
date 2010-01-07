@@ -67,42 +67,18 @@ void CRotativeFaceSceneNode::render()
 		return;
 
 	core::vector3df O = getAbsolutePosition();
+	core::vector3df OC = camera->getAbsolutePosition() - O;	// vector to camera
 
-	// make face rotate to the camera around its Z axis
-	core::vector3df OC = camera->getAbsolutePosition() - O;	// camera pos in node base
-	OC.Z = 0;  // project the vector on the XY plan
+	core::matrix4 m;
+	m.setRotationDegrees(getRotation());		// get the rotation matrix of the node
+	core::vector3df toZ(0, 0, 1);			// look forward node relative
+	m.transformVect(toZ);						// look forward after applying the node rotation matrix
+	toZ = toZ.normalize();
 
-	core::vector3df OW = -OC.crossProduct(core::vector3df(0, 0, 1)).normalize() * 0.5 * Size.Width;
-	//	OW = core::vector3df(0, 0.5 * Size.Width, 0);
+	core::vector3df OW = -OC.crossProduct(toZ).normalize() * 0.5 * Size.Width;
 	// TODO: if OM and OZ are //, OM is null and we cannot view the laser (we are on the same axe)
 
-	core::vector3df OH = core::vector3df(0, 0, 0.5 * Size.Height);
-/*
-
-	core::vector3df campos = camera->getAbsolutePosition();
-
- 	core::vector3df target = camera->getTarget();
-	core::vector3df up = camera->getUpVector();
-
-	core::vector3df view = target - campos;
-	view.normalize();
-
-	core::vector3df horizontal = up.crossProduct(view);
-	if ( horizontal.getLength() == 0 )
-	{
-		horizontal.set(up.Y,up.X,up.Z);
-	}
-	horizontal.normalize();
-	horizontal *= 0.5f * Size.Width;
-
-	core::vector3df vertical = horizontal.crossProduct(view);
-	vertical.normalize();
-	vertical *= 0.5f * Size.Height;
-
-	view *= -1.0f;
-
-	for (s32 i=0; i<4; ++i)
-		vertices[i].Normal = view;*/
+	core::vector3df OH = toZ * 0.5 * Size.Height;
 
 	vertices[0].Pos = O + OW + OH;
 	vertices[1].Pos = O + OW - OH;
@@ -110,8 +86,7 @@ void CRotativeFaceSceneNode::render()
 	vertices[3].Pos = O - OW + OH;
 
 	// draw
-
-	if ( DebugDataVisible & scene::EDS_BBOX )
+	if (DebugDataVisible & scene::EDS_BBOX)
 	{
 		driver->setTransform(video::ETS_WORLD, AbsoluteTransformation);
 		video::SMaterial m;
@@ -121,9 +96,7 @@ void CRotativeFaceSceneNode::render()
 	}
 
 	driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
-
 	driver->setMaterial(Material);
-
 	driver->drawIndexedTriangleList(vertices, 4, indices, 2);
 }
 

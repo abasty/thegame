@@ -114,11 +114,11 @@ bool CBarrelLevel::event(const SEvent& event)
 
 		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
 		{
-			ISceneNode* node = new CRotativeFaceSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, spacecraft->node->getAbsolutePosition() + vector3df(0, 0, -600), dimension2df(2, 50));
-			node->setRotation(vector3df(0, 90, 0));
-			node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
+			ISceneNode* node = new CRotativeFaceSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, spacecraft->node->getAbsolutePosition() + vector3df(0, 0, -100), dimension2df(2, 50));
+			node->setRotation( spacecraft->node->getRotation());
+/*			node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
 			node->getMaterial(0).MaterialTypeParam = 0.001;
-		 	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+		 	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);*/
 
 //		 	node->setDebugDataVisible(0xFFFFFFFF);
 		}
