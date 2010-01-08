@@ -33,6 +33,7 @@ CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
 
 // 	node->setDebugDataVisible(0xFFFFFFFF);
 
+
  	// TODO Laser will not have a mass
 //	addBBoxBody(((CBarrelLevel*) Engine->Level)->meteors->MeteorsSpaceID, 10);
 	addBBoxBody(0, 10);
@@ -47,12 +48,14 @@ CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
 
 	deathTime = Engine->Timer->getTime() + 2000;	// 3 sec live time
 
-	Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav");
+	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+	snd->drop();
 }
 
 CLaser::~CLaser()
 {
 	node->remove();
+ 	node->drop();
 }
 
 void CLaser::step(u32 t)

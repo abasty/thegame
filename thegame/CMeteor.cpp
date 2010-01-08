@@ -273,6 +273,7 @@ CMeteorFactory::CMeteorFactory() : last_t(0)
 CMeteorFactory::~CMeteorFactory()
 {
 	delete G;
+	dSpaceDestroy(MeteorsSpaceID);
 }
 
 CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
