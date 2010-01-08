@@ -273,7 +273,9 @@ CMeteorFactory::CMeteorFactory() : last_t(0)
 CMeteorFactory::~CMeteorFactory()
 {
 	delete G;
-	dSpaceDestroy(MeteorsSpaceID);
+	// FIXME: the next line will destroy geomID before destroying all meteors => seg fault because a meteor tries to destroy again the geomID
+	// But this introduces a memory leak
+	// dSpaceDestroy(MeteorsSpaceID);
 }
 
 CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
