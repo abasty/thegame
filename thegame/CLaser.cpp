@@ -20,10 +20,14 @@ using namespace d3;
 
 CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
 {
-	node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, aStartPoint, dimension2df(2, 50));
+	static int i = 0;
+
+	node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, aStartPoint, dimension2df(1, 15));
 	node->setRotation(aDirection);
 
-	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
+//	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
+	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture(i & 1 ? "laser/laser-green-round.png" : "laser/laser-red-round.png"));
+	i++;
 	node->getMaterial(0).MaterialTypeParam = 0.001;
  	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 
@@ -42,6 +46,8 @@ CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
 	dBodySetLinearVel(bodyID, target.X, target.Y, target.Z);
 
 	deathTime = Engine->Timer->getTime() + 2000;	// 3 sec live time
+
+	Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav");
 }
 
 CLaser::~CLaser()

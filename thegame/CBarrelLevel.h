@@ -37,6 +37,8 @@ private:
 	dJointGroupID PhysicsContactGroupID;
 	CRandomGenerator R;
 	gui::IGUIFont* ScoreFont;
+	u32 weapon2_last_t;
+	bool weapon2;
 
 public:
 	CMeteorFactory* meteors;

@@ -63,7 +63,10 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 		snd->drop();
 	}
 	
-	ScoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");		
+	ScoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");
+
+	weapon2_last_t = 0;
+	weapon2 = false;
 }
 
 CBarrelLevel::~CBarrelLevel()
@@ -96,20 +99,9 @@ bool CBarrelLevel::event(const SEvent& event)
 		meteors->selected = 0;
 		return true;	
 	}
-//	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && !laser))
 	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP)))
 	{
-		if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN)
-		{
-			matrix4 m = spacecraft->node->getAbsoluteTransformation();
-			vector3df p1(20, 0, 0);
-			vector3df p2(-20, 0, 0);
-			m.transformVect(p1);
-			m.transformVect(p2);
-
-			addEntity(new CLaser(p1, spacecraft->node->getRotation()));
-			addEntity(new CLaser(p2, spacecraft->node->getRotation()));
-		}
+		weapon2 = event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN;
 		return true;	
 	}
 	else
@@ -163,6 +155,20 @@ void CBarrelLevel::step(u32 t)
 		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, shuttle->node->getPosition().Z + shuttle->node->getTransformedBoundingBox().getExtent().Z / 2 + 10));
 	}
 	
+	// create laser if needed TODO move to spacecraft
+	if (weapon2 && t - weapon2_last_t > 120)
+	{
+		weapon2_last_t = t;
+		matrix4 m = spacecraft->node->getAbsoluteTransformation();
+		vector3df p1(20, 0, 0);
+		vector3df p2(-20, 0, 0);
+		m.transformVect(p1);
+		m.transformVect(p2);
+
+		addEntity(new CLaser(p1, spacecraft->node->getRotation()));
+		addEntity(new CLaser(p2, spacecraft->node->getRotation()));
+	}
+
 	stepEntities(t);
 	purgeEntities();
 
