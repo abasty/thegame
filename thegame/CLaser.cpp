@@ -26,9 +26,9 @@ CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
 	node->setRotation(aDirection);
 
 //	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
-	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture(i & 1 ? "laser/laser-green-round.png" : "laser/laser-red-round.png"));
+	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture(i & 1 ? "media/laser/laser-green-round.png" : "media/laser/laser-red-round.png"));
 	i++;
-	node->getMaterial(0).MaterialTypeParam = 0.001;
+//	node->getMaterial(0).MaterialTypeParam = 0.001;
  	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 
 // 	node->setDebugDataVisible(0xFFFFFFFF);

@@ -223,13 +223,13 @@ void CBarrelLevel::step(u32 t)
 void CBarrelLevel::draw()
 {
 	CLevel::draw();
-	core::dimension2d<s32> screenSize = Engine->Driver->getScreenSize();
+	core::dimension2d<u32> screenSize = Engine->Driver->getScreenSize();
 	 	
 	Engine->Driver->draw2DImage(aim, position2d<s32>(screenSize.Width / 2 - 16,screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
 
 	wchar_t scoreStr[64];
 	swprintf(scoreStr, 64, L"SCORE: %07u", Game->score);
-	core::dimension2d<s32> scoreSize = ScoreFont->getDimension(scoreStr);
+	core::dimension2d<u32> scoreSize = ScoreFont->getDimension(scoreStr);
 	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 
 	swprintf(scoreStr, 64, L"RECORD: %07u", Game->record);

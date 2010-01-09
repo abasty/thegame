@@ -32,11 +32,7 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	ship->setScale(vector3df(4, 4, 4));
 
 //	ship->setPosition(vector3df(0.0, -25.0, 80.0));
-	ship->setMaterialFlag(video::EMF_LIGHTING, false);
-
-/*	ship = Engine->Smgr->addCubeSceneNode(5, node);
-	ship->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
-	ship->setMaterialFlag(video::EMF_LIGHTING, false);*/
+//	ship->setMaterialFlag(video::EMF_LIGHTING, false);
 
 	light = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
 	light->setLightType(video::ELT_SPOT);

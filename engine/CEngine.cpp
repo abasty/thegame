@@ -79,7 +79,7 @@ public:
 
 	virtual const ik_c8* getFileName()
 	{
-		return File->getFileName();
+		return File->getFileName().c_str();
 	}
 };
 
@@ -161,7 +161,7 @@ CEngine::CEngine(int argc, char* argv[])
 	}
 	
 	// TODO Enable Shadows
-	Device = createDevice(driverType, core::dimension2d<s32>(Width, Height),
+	Device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
 		16, fullscreen, false, false, new CCoreEventReceiver());
 
 	if (Device == 0)
