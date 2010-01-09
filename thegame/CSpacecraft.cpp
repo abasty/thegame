@@ -25,10 +25,13 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	node = Engine->Smgr->addEmptySceneNode();
 
 //	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter2.3ds"), node);
-	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/sbird/essai.obj"), node);
-//	ship->setPosition(vector3df(0.0, -25.0, 80.0));
+//	ship->setRotation(vector3df(0.0, 90.0, 0.0));
+//	ship->setScale(vector3df(0.4, 0.4, 0.4));
+	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/sbird/sbird.obj"), node);
 	ship->setRotation(vector3df(0.0, -90.0, 0.0));
 	ship->setScale(vector3df(4, 4, 4));
+
+//	ship->setPosition(vector3df(0.0, -25.0, 80.0));
 	ship->setMaterialFlag(video::EMF_LIGHTING, false);
 
 /*	ship = Engine->Smgr->addCubeSceneNode(5, node);
