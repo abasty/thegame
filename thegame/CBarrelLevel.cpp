@@ -124,7 +124,7 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 		contacts[i].surface.bounce = 0.1;
 		contacts[i].surface.bounce_vel = 0.1;
 	}
-	int num_contacts = dCollide (o1, o2, MaxContacts, &contacts[0].geom, sizeof(contacts[0]));
+	int num_contacts = dCollide(o1, o2, MaxContacts, &contacts[0].geom, sizeof(contacts[0]));
 	// add these contacts points to the simulation
 	for(int i = 0; i < num_contacts; i++)
 	{
@@ -197,26 +197,9 @@ void CBarrelLevel::step(u32 t)
 	// compute hilighted crate
 	if (!meteors->selected)
 	{
-		dContactGeom contact;
-		dGeomID rayID = dCreateRay(0, 1000);
-		vector3df from = spacecraft->node->getPosition();
-
-		matrix4 m;
-		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
-		     
-		vector3df target = vector3df(0, 0, 1);			// look forward node relative
-		m.transformVect(target);						// look forward after applying the node rotation matrix
-		target = target.normalize();
-
-//		vector3df to = (spacecraft->camera->getTarget() - from); //.normalize();
-		vector3df to = from + target * 1000000;
-		dGeomRaySet(rayID, (dReal) from.X, (dReal) from.Y, (dReal) from.Z, (dReal) to.X, (dReal) to.Y, (dReal) to.Z);
-		dGeomRaySetClosestHit(rayID, 1);
-		if (dCollide(rayID, (dGeomID) meteors->MeteorsSpaceID, 1, &contact, sizeof(dContactGeom)))
-			meteors->hilighted = (CMeteor*) dGeomGetData(contact.g2);
-		else
-			meteors->hilighted = 0;
-		dGeomDestroy(rayID);
+		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
+		ISceneNode* node = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromCameraBB(Game->Smgr->getActiveCamera(), ID);
+		meteors->hilighted = node && node->getID() == ID ? (CMeteor*) node->getUserData() : 0;
 	}
 }	
 

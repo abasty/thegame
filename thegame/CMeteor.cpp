@@ -23,10 +23,11 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : IAutom
 	stringc texturePath;
 	dMass mass;
 	
-	node = Engine->Smgr->addMeshSceneNode(factory->mesh);
+	node = Engine->Smgr->addMeshSceneNode(factory->mesh, 0, Game->getIdFromType(getType()));
 	node->setPosition(position);
 //	node->setScale(vector3df(0.2, 0.2, 0.2));
 	node->setScale(vector3df(8, 8, 8));
+	node->setUserData(this);
 	
 	texturePath = stringc("media/crates/") + stringc(images[factory->R.random() % 8]) + stringc(".jpg");
 	texture = Engine->Driver->getTexture(texturePath.c_str());

@@ -23,11 +23,12 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	CursorPos = CenterCursor = CursorControl->getRelativePosition();
 	 	
 	node = Engine->Smgr->addEmptySceneNode();
+	node->setID(0);
 
 //	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter2.3ds"), node);
 //	ship->setRotation(vector3df(0.0, 90.0, 0.0));
 //	ship->setScale(vector3df(0.4, 0.4, 0.4));
-	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/sbird/sbird.obj"), node);
+	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/sbird/sbird.obj"), node, Game->getIdFromType(getType()));
 	ship->setRotation(vector3df(0.0, -90.0, 0.0));
 	ship->setScale(vector3df(4, 4, 4));
 
@@ -35,6 +36,7 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 //	ship->setMaterialFlag(video::EMF_LIGHTING, false);
 
 	light = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
+	light->setID(0);
 	light->setLightType(video::ELT_SPOT);
 	video::SLight& ligthData = light->getLightData(); 
 	ligthData.AmbientColor = video::SColor(0);
@@ -50,6 +52,7 @@ CSpacecraft::CSpacecraft() : speed(60), cameraInMode(true)
 	
 	camera = Engine->Smgr->addCameraSceneNode(0);
 	camera->setFarValue(5000);
+	camera->setID(0);
 }
 
 CSpacecraft::~CSpacecraft()

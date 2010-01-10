@@ -26,6 +26,7 @@ namespace d3
 class CEntity
 {
 public:
+//	static u8 Type;
 	ISceneNode* node;
 	dBodyID bodyID;
 	dGeomID geomID;
@@ -38,7 +39,7 @@ public:
 	void addBBoxBody(dSpaceID space, dReal total_mass);
 	void updateFromBody();
 	
-	virtual u32 getType() = 0;	
+	virtual u32 getType() = 0;
 	virtual void step(u32 t) = 0;	
 	virtual void collision(CEntity* e) = 0;	
 };

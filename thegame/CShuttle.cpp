@@ -11,7 +11,7 @@ CShuttle::CShuttle() : IAutomata(gShuttleAutomata)
 {
 	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
 	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
-	node = Engine->Smgr->addMeshSceneNode(mesh);
+	node = Engine->Smgr->addMeshSceneNode(mesh, 0, Game->getIdFromType(getType()));
 	
 //	node = Engine->Smgr->addSphereSceneNode(10, 32);
 

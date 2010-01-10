@@ -18,14 +18,13 @@
 
 using namespace d3;
 
-CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
+CLaser::CLaser(const vector3df& aPosition, const vector3df& aRotation)
 {
 	static int i = 0;
 
-	node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, aStartPoint, dimension2df(1, 15));
-	node->setRotation(aDirection);
+	node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, aPosition, dimension2df(1, 15));
+	node->setRotation(aRotation);
 
-//	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("laser/laser-blue-green.png"));
 	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture(i & 1 ? "media/laser/laser-green-round.png" : "media/laser/laser-red-round.png"));
 	i++;
 //	node->getMaterial(0).MaterialTypeParam = 0.001;
@@ -39,7 +38,7 @@ CLaser::CLaser(const vector3df& aStartPoint, const vector3df& aDirection)
 	addBBoxBody(0, 10);
 	
 	matrix4 m;
-	m.setRotationDegrees(aDirection);			// get the rotation matrix of the node
+	m.setRotationDegrees(aRotation);			// get the rotation matrix of the node
 	vector3df target(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize() * 500;

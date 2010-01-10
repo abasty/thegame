@@ -262,6 +262,21 @@ namespace scene
 			ID = id;
 		}
 
+		//! Get the user data of the scene node.
+		/** This data is user specific
+		\return The user data. */
+		virtual void* getUserData() const
+		{
+			return UserData;
+		}
+
+		//! Sets the user data  of the scene node.
+		/** This data is user specific
+		\param id The new user data. */
+		virtual void setUserData(void* userdata)
+		{
+			UserData = userdata;
+		}
 
 		//! Adds a child to this scene node.
 		/** If the scene node already has a parent it is first removed
@@ -817,6 +832,9 @@ namespace scene
 
 		//! Is debug object?
 		bool IsDebugObject;
+
+		//! User data
+		void* UserData;
 	};
 
 } // end namespace scene

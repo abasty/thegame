@@ -23,7 +23,7 @@ class CLaser : public CEntity
 public:
 	u32 deathTime;
 	
-	CLaser(const vector3df& aStartPoint, const vector3df& aDirection);
+	CLaser(const vector3df& aPosition, const vector3df& aRotation);
 	virtual ~CLaser();
 
 	virtual void step(u32 t);

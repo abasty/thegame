@@ -36,6 +36,7 @@ public:
 	virtual bool event(const SEvent& event);
 	
 	void addScore(u32 points);
+	s32 getIdFromType(u32 type) { return 1 << type; };
 };
 
 extern CGame* Game;
