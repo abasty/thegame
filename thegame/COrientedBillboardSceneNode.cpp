@@ -7,7 +7,7 @@
  *  Code derived from CBillboardScenNode.cpp
  */
 
-#include "CRotativeFaceSceneNode.h"
+#include "COrientedBillboardSceneNode.h"
 
 
 //! constructor

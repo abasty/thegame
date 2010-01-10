@@ -15,7 +15,7 @@
 #include "CGame.h"
 #include "CBarrelLevel.h"
 
-#include "CRotativeFaceSceneNode.h"
+#include "COrientedBillboardSceneNode.h"
 
 using namespace irr;
 using namespace irr::core;

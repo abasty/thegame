@@ -14,7 +14,7 @@
 
 #include "CBarrelLevel.h"
 #include "CLaser.h"
-#include "CRotativeFaceSceneNode.h"
+#include "COrientedBillboardSceneNode.h"
 
 using namespace d3;
 
