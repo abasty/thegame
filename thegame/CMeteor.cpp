@@ -84,7 +84,7 @@ void CMeteor::addFireEffect()
 
 	u32 duration = factory->R.random(1000) + 750;
 
-	ps = Engine->Smgr->addParticleSystemSceneNode(false, node);
+	ps = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
 
 	scene::IParticleEmitter* em = ps->createBoxEmitter(
 		node->getBoundingBox(), // emitter size
@@ -122,7 +122,7 @@ void CMeteor::addExplodeEffect()
 	
 	finalDuration = factory->R.random(500) + 750;
 
-	final = Engine->Smgr->addParticleSystemSceneNode(false);
+	final = Engine->Smgr->addParticleSystemSceneNode(false, 0, 0);
 	final->setPosition(node->getPosition());
 	final->setRotation(node->getRotation());
 
@@ -261,10 +261,7 @@ SAutomataDelta CMeteorFactory::GData[] =
 
 CMeteorFactory::CMeteorFactory() : last_t(0)
 {
-//	mesh = Engine->Smgr->getMesh("media/crates/barrel01.3ds");
 	mesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
-/*	IMeshManipulator* mm = Engine->Smgr->getMeshManipulator();
-	mm->recalculateNormals(mesh);*/
 	
 	G = new CAutomataGraph(GData);
 	selected = hilighted = launched = 0;

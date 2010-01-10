@@ -40,11 +40,12 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
 		Engine->Driver->getTexture("media/skybox/sky_front.jpg"),
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
-		Engine->Driver->getTexture("media/skybox/sky.jpg")
+		Engine->Driver->getTexture("media/skybox/sky.jpg"),
+		0, 0
 	);
 	
 	Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
-	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000);
+	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);
 	lightNode->setLightType(video::ELT_DIRECTIONAL);
 	lightNode->setRotation(vector3df(0, 120, 0));
 	
