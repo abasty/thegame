@@ -18,34 +18,24 @@
 
 using namespace d3;
 
-CLaser::CLaser(const vector3df& aPosition, const vector3df& aRotation)
+CLaser::CLaser(const vector3df& aPosition, const vector3df& aRotation, f32 aSpeed)
 {
 	static int i = 0;
 
 	node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, aPosition, dimension2df(1, 15));
 	node->setRotation(aRotation);
-
-	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture(i & 1 ? "media/laser/laser-green-round.png" : "media/laser/laser-red-round.png"));
-	i++;
-//	node->getMaterial(0).MaterialTypeParam = 0.001;
  	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture(i++ & 1 ? "media/laser/laser-green-round.png" : "media/laser/laser-red-round.png"));
 
-// 	node->setDebugDataVisible(0xFFFFFFFF);
-
-
- 	// TODO Laser will not have a mass
-//	addBBoxBody(((CBarrelLevel*) Engine->Level)->meteors->MeteorsSpaceID, 10);
-	addBBoxBody(0, 10);
-	
 	matrix4 m;
 	m.setRotationDegrees(aRotation);			// get the rotation matrix of the node
 	vector3df target(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
-	target = target.normalize() * 500;
+	SpeedVector = target.normalize() * aSpeed / 1000.0;
+	StartPoint = aPosition;
 
-	dBodySetLinearVel(bodyID, target.X, target.Y, target.Z);
-
-	deathTime = Engine->Timer->getTime() + 2000;	// 3 sec live time
+	StartTime = Engine->Timer->getTime();
+	DeathTime = StartTime + 2000;
 
 	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
 	snd->drop();
@@ -59,7 +49,11 @@ CLaser::~CLaser()
 
 void CLaser::step(u32 t)
 {
-	if (t >= deathTime)
+	if (t >= DeathTime)
 		removeFlag = true;
+	else
+	{
+		node->setPosition(StartPoint + (t - StartTime) * SpeedVector);
+	}
 }
 
