@@ -110,6 +110,7 @@ CEngine::CEngine(int argc, char* argv[])
 	{
 		{"geometry", 1, 0, 'g'},
 		{"scale", 1, 0, 's'},
+		{"soft-rendering", 0, 0, 'b' },
 		{0, 0, 0, 0}
 	};
 	
@@ -153,6 +154,9 @@ CEngine::CEngine(int argc, char* argv[])
 				Height = H;
 				break;
 			}
+			case 'b':
+				driverType = video::EDT_BURNINGSVIDEO;
+				break;
 			case 'f':
 				fullscreen = true;
 			default:
