@@ -36,7 +36,8 @@ class CEngine
 		ISoundEngine* Sound;
 		IrrlichtDevice *Device;
 		video::IVideoDriver* Driver;
-		scene::ISceneManager* Smgr;
+		ISceneManager* Smgr;
+		ISceneCollisionManager* Collisions;
 		gui::IGUIEnvironment* Env;
 		gui::IGUIFont* Font;
 		ITimer* Timer;

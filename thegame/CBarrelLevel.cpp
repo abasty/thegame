@@ -147,8 +147,6 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 
 void CBarrelLevel::step(u32 t)
 {
-	vector3df spacecraftPosition = spacecraft->node->getPosition();
-
 	// create new crates when needed near the shuttle // TODO call step() on meteor factory ?
 	if (t - meteors->last_t > 200)
 	{
@@ -176,6 +174,7 @@ void CBarrelLevel::step(u32 t)
 	// stop meteors->selected if near spacecraft TODO: move to CMeteor step
 	if (meteors->selected)
 	{
+		vector3df spacecraftPosition = spacecraft->node->getPosition();
 		if (meteors->selected->node->getPosition().getDistanceFrom(spacecraftPosition) < 50)
 		{
 			dBodySetLinearVel(meteors->selected->bodyID, 0, 0, 0);

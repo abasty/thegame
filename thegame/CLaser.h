@@ -21,8 +21,10 @@ using namespace d3;
 class CLaser : public CEntity
 {
 public:
-	CLaser(const vector3df& aPosition, const vector3df& aRotation, f32 aSpeed = 500);
+	CLaser(const vector3df& aPosition, const vector3df& aRotation, const dimension2df& aSize = dimension2df(1, 15), f32 aSpeed = 500);
 	virtual ~CLaser();
+
+	virtual void collide(u32 t);
 
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e) {};
@@ -31,6 +33,8 @@ public:
 private:
 	vector3df StartPoint;
 	vector3df SpeedVector;
+	vector3df LastPoint;
+	vector3df HalfSizeVector;
 	u32 StartTime;
 	u32 DeathTime;
 };

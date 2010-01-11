@@ -184,6 +184,7 @@ CEngine::CEngine(int argc, char* argv[])
 
 	Driver = Device->getVideoDriver();
 	Smgr = Device->getSceneManager();
+	Collisions = Smgr->getSceneCollisionManager();
 	Env = Device->getGUIEnvironment();
 	FileSystem = Device->getFileSystem();
 	Timer = Device->getTimer();

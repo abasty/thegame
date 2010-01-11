@@ -164,6 +164,7 @@ void CMeteor::enter(SAutomataDelta* s, void* data)
 {
 	if (s->delta == ET_COLLISION)
 	{
+		// TODO: The sound is played twice because two collision occur when two meteor collide
 		irrklang::ISound* snd = Engine->Sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
 		if (snd)
 		{
@@ -218,7 +219,7 @@ void CMeteor::step(u32 t)
 		factory->removeMeteor(this);
 		
 	if (stateTime < t)
-		delta(ET_STATE_TIME, 0);
+		delta(ET_TIMEOUT, 0);
 }
 
 void CMeteor::collision(CEntity* e)
@@ -235,6 +236,8 @@ void CMeteor::collision(CEntity* e)
 			break;
 		}
 		
+		case CGame::EET_LASER:
+			Game->addScore(15);
 		case CGame::EET_SHUTTLE:
 			delta(ET_BIG_THING_COLLISION, e);
 			break;
@@ -250,11 +253,11 @@ SAutomataDelta CMeteorFactory::GData[] =
 	{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
 	{ CMeteor::ES_START, CMeteor::ET_BIG_THING_COLLISION, CMeteor::ES_EXPLODED_BEGIN },
 	
-	{ CMeteor::ES_FIRED, CMeteor::ET_STATE_TIME, CMeteor::ES_EXPLODED_BEGIN },
+	{ CMeteor::ES_FIRED, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_BEGIN },
 	
-	{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_STATE_TIME, CMeteor::ES_EXPLODED_END },	
+	{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_END },	
 
-	{ CMeteor::ES_EXPLODED_END, CMeteor::ET_STATE_TIME, CMeteor::ES_STOP },	
+	{ CMeteor::ES_EXPLODED_END, CMeteor::ET_TIMEOUT, CMeteor::ES_STOP },	
 
 	{ -1, -1, -1 },	
 };
