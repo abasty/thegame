@@ -37,13 +37,6 @@ CLaser::CLaser(const vector3df& aPosition, const vector3df& aRotation, const dim
 
 	StartTime = Engine->Timer->getTime();
 	DeathTime = StartTime + 2000;
-
-	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
-	if (snd)
-	{
-		snd->setVolume(0.1);
-		snd->drop();
-	}
 }
 
 CLaser::~CLaser()

@@ -78,7 +78,7 @@ CBarrelLevel::~CBarrelLevel()
 
 bool CBarrelLevel::event(const SEvent& event)
 {
-	if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN && meteors->hilighted))
+	if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && meteors->hilighted))
 	{
 		meteors->selected = meteors->hilighted;
 //			dBodySetAngularVel(meteors->selected->bodyID, 20, 0, 0);
@@ -87,7 +87,7 @@ bool CBarrelLevel::event(const SEvent& event)
 		meteors->launched = 0;  
 		return true;
 	}
-	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP && meteors->selected))
+	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP && meteors->selected))
 	{
 		matrix4 m;
 		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
@@ -100,9 +100,9 @@ bool CBarrelLevel::event(const SEvent& event)
 		meteors->selected = 0;
 		return true;	
 	}
-	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP)))
+	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)))
 	{
-		weapon2 = event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN;
+		weapon2 = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
 		return true;	
 	}
 	else
@@ -166,6 +166,13 @@ void CBarrelLevel::step(u32 t)
 
 		addEntity(new CLaser(p1, spacecraft->node->getRotation()));
 		addEntity(new CLaser(p2, spacecraft->node->getRotation()));
+
+		irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+		if (snd)
+		{
+			snd->setVolume(0.2);
+			snd->drop();
+		}
 	}
 
 	stepEntities(t);
