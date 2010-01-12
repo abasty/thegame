@@ -31,13 +31,13 @@ private:
 public:
 	position2d<f32> CenterCursor, CursorPos;
 
-	f32 speed;
+	f32 Speed;
 	
-	ICameraSceneNode* camera;
-	ILightSceneNode* light;
-	ISceneNode* ship;
+	ICameraSceneNode* Camera;
+	ILightSceneNode* Light;
+	ISceneNode* Ship;
 	
-	bool cameraInMode;
+	bool CameraInMode;
 	
 	CSpacecraft();
 	~CSpacecraft();
