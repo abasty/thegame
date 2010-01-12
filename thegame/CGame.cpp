@@ -19,7 +19,7 @@ using namespace d3;
 
 CGame* Game;
  
-CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv), stopGame(false), score(0), record(5000)
+CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv), StopGame(false), Score(0), Record(5000)
 {
 	Device->setWindowCaption(L"The Game");	
 }
@@ -38,7 +38,7 @@ bool CGame::event(const SEvent& event)
 			else if (event.KeyInput.Key == ' ' && !event.KeyInput.PressedDown)
 			{
 				Engine->stop();
-				stopGame = false;
+				StopGame = false;
 				return true;
 			}
 			return false;
@@ -54,18 +54,18 @@ bool CGame::event(const SEvent& event)
 
 void CGame::addScore(u32 points)
 {
-	score += points;
-	if (score > record)
-		record = score;
+	Score += points;
+	if (Score > Record)
+		Record = Score;
 }
 
 int main (int argc, char **argv)
 {
 	Engine = Game = new CGame(argc, argv);
 	
-	while (!(((CGame*) Engine)->stopGame))
+	while (!(((CGame*) Engine)->StopGame))
 	{
-		((CGame*) Engine)->stopGame = true;
+		((CGame*) Engine)->StopGame = true;
 		new CBarrelLevel();
 		Engine->start();
 		delete Engine->Level;

@@ -28,9 +28,9 @@ public:
 		EET_LASER
 	};
 	
-	bool stopGame;
-	u32 score;
-	u32 record;
+	bool StopGame;
+	u32 Score;
+	u32 Record;
 
 	CGame(int argc, char* argv[]);
 	virtual bool event(const SEvent& event);
