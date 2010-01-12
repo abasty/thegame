@@ -50,16 +50,16 @@ public:
 		ES_STOP
 	};
 	
-	u32 finalDuration;
-	vector3df v;
-	video::ITexture* texture;
-	video::ITexture* fireTexture;
-	IParticleSystemSceneNode* ps;
-	IParticleSystemSceneNode* final;
-	u32 stateTime;
-	CMeteorFactory* factory;
-	u32 explosionLevel;
-	u32 deathTime;
+	u32 FinalDuration;
+	vector3df V;
+	video::ITexture* Texture;
+	video::ITexture* FireTexture;
+	IParticleSystemSceneNode* ExplodingPS;
+	IParticleSystemSceneNode* FinalPS;
+	u32 StateTime;
+	CMeteorFactory* Factory;
+	u32 ExplosionLevel;
+	u32 DeathTime;
 	
 	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
 	~CMeteor();

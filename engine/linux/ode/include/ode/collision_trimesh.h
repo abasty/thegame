@@ -131,7 +131,7 @@ ODE_API dTriArrayCallback* dGeomTriMeshGetArrayCallback(dGeomID g);
  * coords. The user can for example sample a texture with alpha transparency
  * to determine if a collision should occur.
  */
-typedef int dTriRayCallback(dGeomID TriMesh, dGeomID Ray, int TriangleIndex, dReal u, dReal v);
+typedef int dTriRayCallback(dGeomID TriMesh, dGeomID Ray, int TriangleIndex, dReal u, dReal V);
 ODE_API void dGeomTriMeshSetRayCallback(dGeomID g, dTriRayCallback* Callback);
 ODE_API dTriRayCallback* dGeomTriMeshGetRayCallback(dGeomID g);
 
