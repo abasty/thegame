@@ -120,6 +120,18 @@ bool CSpacecraft::event(const SEvent& event)
 				CameraInMode = !CameraInMode;
 				return true;
 			}
+			else if (event.KeyInput.Key == KEY_UP && event.KeyInput.PressedDown)
+			{
+				if (Speed < 1000)
+					Speed += 10;
+				return true;
+			}
+			else if (event.KeyInput.Key == KEY_DOWN && event.KeyInput.PressedDown)
+			{
+				if (Speed >= 20)
+					Speed -= 10;
+				return true;
+			}
 			return false;
 		}
 
@@ -183,7 +195,7 @@ void CSpacecraft::step(u32 t)
 
 	if (!CameraInMode)
 	{
-		Camera->setPosition(node->getPosition() + target * -50);// + up * 10);
+		Camera->setPosition(node->getPosition() + target * -50 + up * 20);
 //		camera->setPosition(node->getPosition() + vector3df(0, 20, 50));
 		Camera->setUpVector(up);
 		Camera->setTarget(node->getPosition()); 

@@ -204,8 +204,18 @@ void CBarrelLevel::step(u32 t)
 	// compute hilighted crate
 	if (!meteors->selected)
 	{
+		matrix4 m;
+		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
+
+		vector3df target = vector3df(0, 0, 1);			// look forward node relative
+		m.transformVect(target);						// look forward after applying the node rotation matrix
+		target = target.normalize();
+
+		vector3df start(spacecraft->node->getAbsolutePosition());
+		vector3df end(start + target * 2000.0);
+		line3d<f32> ray(start, end);
 		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
-		ISceneNode* node = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromCameraBB(Game->Smgr->getActiveCamera(), ID);
+		ISceneNode* node = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
 		meteors->hilighted = node && node->getID() == ID ? (CMeteor*) node->getUserData() : 0;
 	}
 }	
