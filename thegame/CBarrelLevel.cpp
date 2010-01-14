@@ -158,7 +158,7 @@ void CBarrelLevel::step(u32 t)
 	if (weapon2 && t - weapon2_last_t > 120)
 	{
 		weapon2_last_t = t;
-		matrix4 m = spacecraft->node->getAbsoluteTransformation();
+		matrix4 m = spacecraft->Ship->getAbsoluteTransformation();
 		vector3df p1(20, 0, 0);
 		vector3df p2(-20, 0, 0);
 		m.transformVect(p1);
