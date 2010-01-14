@@ -154,41 +154,48 @@ void CSpacecraft::step(u32 t)
 		Ship->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
 	}
 
+	node->updateAbsolutePosition();
+	Ship->updateAbsolutePosition();
 
 	matrix4 m;
-	m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
-	vector3df position = node->getPosition();
+	m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
 
 	vector3df target = vector3df(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize();
 
-	m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
-//	m = Ship->getAbsoluteTransformation();
-//	m.setRotationDegrees(Ship->getRotation());		// get the rotation matrix of the node
-//	m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());
+	node->setPosition(node->getPosition() + target * Speed * Engine->dt_s);
+
+	node->updateAbsolutePosition();
+	Ship->updateAbsolutePosition();
+
+	if (CameraInMode)
+		m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
+	else
+		m.setRotationDegrees(node->getRotation());
+	target = vector3df(0, 0, 1);			// look forward node relative
+	m.transformVect(target);						// look forward after applying the node rotation matrix
+	target = target.normalize();
+
 	vector3df up = vector3df(0, 1, 0);				// same thing for the up vector
 	m.transformVect(up);
 	up = up.normalize();
-
-	node->setPosition(position + target * Speed * Engine->dt_s);
-//	Ship->setRotation(Ship->getRotation());
 
 	if (!CameraInMode)
 	{
 		Camera->setPosition(node->getPosition() + target * -50);// + up * 10);
 //		camera->setPosition(node->getPosition() + vector3df(0, 20, 50));
-//		camera->setUpVector(vector3df(0, 1, 0));
-		Camera->setTarget(node->getPosition()); 
 		Camera->setUpVector(up);
+		Camera->setTarget(node->getPosition()); 
 	}
 	else
 	{
 		Camera->setPosition(node->getPosition());
-//		camera->setUpVector(vector3df(0, 1, 0));
-		Camera->setTarget(target * 10 + position);
 		Camera->setUpVector(up);
+		Camera->setTarget(target * 10 + node->getPosition());
 	}
+	Camera->updateAbsolutePosition();
+
 	Engine->Sound->setListenerPosition(Camera->getAbsolutePosition(), Camera->getTarget(), vector3df(0,0,0), Camera->getUpVector());
 }
 
