@@ -32,6 +32,7 @@ public:
 	position2d<f32> CenterCursor, CursorPos;
 
 	f32 Speed;
+	f32 Accel;
 	
 	ICameraSceneNode* Camera;
 	ILightSceneNode* Light;

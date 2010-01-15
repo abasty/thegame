@@ -16,7 +16,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : Speed(60), CameraInMode(true)
+CSpacecraft::CSpacecraft() : Speed(60), Accel(0), CameraInMode(false)
 {
 	CursorControl = Engine->Device->getCursorControl();
 	CursorControl->setPosition(0.5f, 0.5f);
@@ -120,16 +120,14 @@ bool CSpacecraft::event(const SEvent& event)
 				CameraInMode = !CameraInMode;
 				return true;
 			}
-			else if (event.KeyInput.Key == KEY_UP && event.KeyInput.PressedDown)
+			else if (event.KeyInput.Key == KEY_UP)
 			{
-				if (Speed < 1000)
-					Speed += 10;
+				Accel = event.KeyInput.PressedDown ? +50 : 0;
 				return true;
 			}
-			else if (event.KeyInput.Key == KEY_DOWN && event.KeyInput.PressedDown)
+			else if (event.KeyInput.Key == KEY_DOWN)
 			{
-				if (Speed >= 20)
-					Speed -= 10;
+				Accel = event.KeyInput.PressedDown ? -100 : 0;
 				return true;
 			}
 			return false;
@@ -154,6 +152,12 @@ bool CSpacecraft::event(const SEvent& event)
 void CSpacecraft::step(u32 t)
 {
 	vector3df relativeRotation;
+
+	Speed += Accel * Engine->dt_s;
+	if (Speed < 0)
+		Speed = 0;
+	if (Speed > 300)
+		Speed = 300;
 
 	if (CursorPos != CenterCursor)
 	{
