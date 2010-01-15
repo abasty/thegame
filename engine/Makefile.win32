@@ -48,10 +48,6 @@ $(BINARY_DIR)/pthreadGCE2.dll : win32/pthreads/bin/pthreadGCE2.dll
 	@echo Copying $@
 	cp $< $@
 
-$(BINARY_DIR)/mingwm10.dll : win32/runtime/bin/mingwm10.dll
-	@echo Copying $@
-	cp $< $@
-
 # Rule to build .o files from C++ source files
 $(BINARY_DIR)/main.o : $(MAIN_SOURCE)
 	@echo Building $@

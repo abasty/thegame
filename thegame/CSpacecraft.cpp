@@ -185,6 +185,7 @@ void CSpacecraft::step(u32 t)
 		m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
 	else
 		m.setRotationDegrees(node->getRotation());
+
 	target = vector3df(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize();
@@ -193,18 +194,17 @@ void CSpacecraft::step(u32 t)
 	m.transformVect(up);
 	up = up.normalize();
 
-	if (!CameraInMode)
-	{
-		Camera->setPosition(node->getPosition() + target * -50 + up * 20);
-//		camera->setPosition(node->getPosition() + vector3df(0, 20, 50));
-		Camera->setUpVector(up);
-		Camera->setTarget(node->getPosition()); 
-	}
-	else
+	if (CameraInMode)
 	{
 		Camera->setPosition(node->getPosition());
 		Camera->setUpVector(up);
 		Camera->setTarget(target * 10 + node->getPosition());
+	}
+	else
+	{
+		Camera->setPosition(node->getPosition() + target * -50 + up * 20);
+		Camera->setUpVector(up);
+		Camera->setTarget(node->getPosition());
 	}
 	Camera->updateAbsolutePosition();
 

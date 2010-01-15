@@ -230,11 +230,12 @@ void CBarrelLevel::draw()
 	wchar_t scoreStr[64];
 	swprintf(scoreStr, 64, L"SCORE: %07u", Game->Score);
 	core::dimension2d<u32> scoreSize = ScoreFont->getDimension(scoreStr);
-	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+//	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, 0, 0, 0), video::SColor(200,255,255,255));
 
 	swprintf(scoreStr, 64, L"RECORD: %07u", Game->Record);
 	scoreSize = ScoreFont->getDimension(scoreStr);
-	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 /*
 	matrix4 m;
 	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
