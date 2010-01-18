@@ -165,8 +165,17 @@ CEngine::CEngine(int argc, char* argv[])
 	}
 	
 	// TODO Enable Shadows
-	Device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
-		16, fullscreen, false, false, new CCoreEventReceiver());
+/*	Device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
+		16, fullscreen, false, false, new CCoreEventReceiver());*/
+
+	SIrrlichtCreationParameters params;
+	params.DriverType = driverType;
+	params.WindowSize = core::dimension2d<u32>(Width, Height);
+	params.Bits = 16;
+	params.Fullscreen = fullscreen;
+	params.EventReceiver = new CCoreEventReceiver();
+	params.AntiAlias = 8;
+	Device = createDeviceEx(params);
 
 	if (Device == 0)
 		return; // could not create selected Driver.
