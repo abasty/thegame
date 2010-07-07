@@ -49,6 +49,11 @@ public:
 		ES_EXPLODED_END,
 		ES_STOP
 	};
+
+	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
+	virtual void collision(CEntity* e);
+
+private:
 	
 	u32 FinalDuration;
 	vector3df V;
@@ -61,7 +66,6 @@ public:
 	u32 ExplosionLevel;
 	u32 DeathTime;
 	
-	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
 	~CMeteor();
 		
 	void addFireEffect();
@@ -70,10 +74,8 @@ public:
 	virtual void enter(SAutomataDelta* s, void* data);
 	virtual void exit(SAutomataDelta* s, void* data) {};
 	virtual void step(u32 t);
-	virtual void collision(CEntity* e);
 	virtual u32 getType() { return CGame::EET_METEOR; };
 	
-private:
 	video::ITexture* getFireTexture();
 };
 

@@ -149,7 +149,7 @@ namespace d3
     	core::list<CEntity*>::Iterator iter;
     	for(iter = Entities.begin(); iter != Entities.end(); iter++)
     		if ((*iter)->bodyID)
-    			(*iter)->updateFromBody();
+    			(*iter)->updateNodeFromPhysics();
     }
 
 // clear irrlicht caches

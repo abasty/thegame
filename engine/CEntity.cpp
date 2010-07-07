@@ -35,13 +35,6 @@ void CEntity::addBody(const dMass *mass)
 	// create the ODE body
 	bodyID = dBodyCreate(Engine->Level->PhysicsWorldID);
 	
-	// if the body has a geometry, link the geometry with the body (this will enable collision detection)
-	if (geomID)
-	{
-		dGeomSetBody(geomID, bodyID);
-		dGeomSetData(geomID, (void*) this);
-	}
-	
 	// Set body position from irrlicht node.
 	// TODO: This is ok for top level nodes => only top level nodes can have bodies...
 	const core::vector3df position = node->getPosition();
@@ -62,10 +55,14 @@ void CEntity::addBody(const dMass *mass)
 	//Engine->Level->EntitiesWithBodies.push_back(this);
 }
 
-void CEntity::addBBoxBody(dSpaceID space, dReal total_mass)
+void CEntity::addBBoxPhysics(dSpaceID space, dReal total_mass, bool linked, ISceneNode* sceneNode)
 {
-	node->updateAbsolutePosition();
-	const core::vector3df boundingBoxExtent = node->getTransformedBoundingBox().getExtent();
+	if (!sceneNode)
+		sceneNode = node;
+
+	sceneNode->updateAbsolutePosition();
+
+	const core::vector3df boundingBoxExtent = sceneNode->getTransformedBoundingBox().getExtent();
 
 	if (space)
 	{
@@ -79,9 +76,15 @@ void CEntity::addBBoxBody(dSpaceID space, dReal total_mass)
 		dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 		addBody(&mass);
 	}
+
+	if (geomID && bodyID && linked)
+	{
+		dGeomSetBody(geomID, bodyID);
+	}
+
 }
 
-void CEntity::updateFromBody()
+void CEntity::updateNodeFromPhysics()
 {
 	const dReal* odeVector;
 	core::vector3df rotation;
@@ -97,6 +100,17 @@ void CEntity::updateFromBody()
 	node->setRotation(rotation);
 
 	node->updateAbsolutePosition();
+}
+
+void CEntity::updateGeomFromNode()
+{
+	const core::vector3df position = node->getPosition();
+	dGeomSetPosition(geomID, (dReal) position.X, (dReal) position.Y, (dReal) position.Z);
+
+	// Set body rotation from irrlicht node.
+	core::quaternion irrQuaternion(node->getRotation() * core::DEGTORAD);
+	dQuaternion odeQuaternion = { irrQuaternion.W, irrQuaternion.X, irrQuaternion.Y, irrQuaternion.Z };
+	dGeomSetQuaternion(geomID, odeQuaternion);
 }
 
 }

@@ -55,6 +55,9 @@ CSpacecraft::CSpacecraft() : Speed(60), Accel(0), CameraInMode(false)
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 	node->setRotation(vector3df(0, 180, 0));
 	
+	addBBoxPhysics(Engine->Level->PhysicsSpaceID, 0, false, Ship);
+//	Ship->setDebugDataVisible(EDS_BBOX);
+
 	Camera = Engine->Smgr->addCameraSceneNode(0);
 	Camera->setFarValue(5000);
 	Camera->setID(0);
@@ -184,6 +187,8 @@ void CSpacecraft::step(u32 t)
 
 	node->updateAbsolutePosition();
 	Ship->updateAbsolutePosition();
+
+	updateGeomFromNode();
 
 	if (CameraInMode)
 		m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node

@@ -191,10 +191,14 @@ void CBarrelLevel::step(u32 t)
 	}
 	 
 	//  
-	// collide all crates together and apply collision forces to them
 	// TODO: move standard collision code to engine
+
+	// collide all crates together and apply collision forces to them
 	dSpaceCollide(meteors->MeteorsSpaceID, 0, &staticNearCallback);
+	// collide all crates and shuttle
 	dSpaceCollide2((dGeomID) meteors->MeteorsSpaceID, shuttle->geomID, 0, &staticNearCallback);
+	// collide all crates and space craft
+	dSpaceCollide2((dGeomID) meteors->MeteorsSpaceID, spacecraft->geomID, 0, &staticNearCallback);
 	// simulation step TODO: move to engine
 	dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 	dJointGroupEmpty(PhysicsContactGroupID);

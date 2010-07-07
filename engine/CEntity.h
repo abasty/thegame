@@ -25,6 +25,9 @@ namespace d3
 
 class CEntity
 {
+private:
+	void addBody(const dMass *mass);
+
 public:
 //	static u8 Type;
 	ISceneNode* node;
@@ -35,9 +38,9 @@ public:
 	CEntity();
 	virtual ~CEntity();
 	
-	void addBody(const dMass *mass);
-	void addBBoxBody(dSpaceID space, dReal total_mass);
-	void updateFromBody();
+	void addBBoxPhysics(dSpaceID space, dReal total_mass, bool linked = true, ISceneNode* sceneNode = 0);
+	void updateNodeFromPhysics();
+	void updateGeomFromNode();
 	
 	virtual u32 getType() = 0;
 	virtual void step(u32 t) = 0;	

@@ -43,8 +43,8 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : IAutom
 	
 	//node->setDebugDataVisible(EDS_BBOX);
 	
-	// add a body and geom
-	addBBoxBody(Factory->MeteorsSpaceID, (dReal) 10);
+	// add a body and geom linked to it
+	addBBoxPhysics(Factory->MeteorsSpaceID, (dReal) 10);
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, Factory->R.randomf() * PI / 4, Factory->R.randomf() * PI / 4, Factory->R.randomf() * PI / 4);
@@ -242,6 +242,10 @@ void CMeteor::collision(CEntity* e)
 			delta(ET_BIG_THING_COLLISION, e);
 			break;
 			
+		case CGame::EET_SPACECRAFT:
+			delta(ET_BIG_THING_COLLISION, e);
+			break;
+
 		default:			
 			break;
 	}
