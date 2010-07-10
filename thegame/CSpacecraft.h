@@ -15,6 +15,7 @@
 #include "irrlicht.h"
 #include "CEngine.h"
 #include "CEntity.h"
+#include "CRandomGenerator.h"
 
 #include "CGame.h"
 
@@ -27,6 +28,8 @@ class CSpacecraft :  public CEntity, public IEventSensible
 {
 private:
 	gui::ICursorControl *CursorControl;
+	u32 PerturbationTTL;
+	CRandomGenerator R;
 
 public:
 	position2d<f32> CenterCursor, CursorPos;

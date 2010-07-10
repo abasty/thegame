@@ -61,6 +61,8 @@ CSpacecraft::CSpacecraft() : Speed(60), Accel(0), CameraInMode(false)
 	Camera = Engine->Smgr->addCameraSceneNode(0);
 	Camera->setFarValue(5000);
 	Camera->setID(0);
+
+	PerturbationTTL = 0;
 }
 
 CSpacecraft::~CSpacecraft()
@@ -162,12 +164,22 @@ void CSpacecraft::step(u32 t)
 	if (Speed > 300)
 		Speed = 300;
 
-	if (CursorPos != CenterCursor)
+	if (t >= PerturbationTTL)
+		PerturbationTTL = 0;
+
+//	if (CursorPos != CenterCursor)
 	{
 		f32 RotateSpeed = 10;
 		
 		relativeRotation.Y = -(0.5f - CursorPos.X) * RotateSpeed;
+
+		if (PerturbationTTL)
+			relativeRotation.Y += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
+
 		relativeRotation.X = -(0.5f - CursorPos.Y) * RotateSpeed;
+
+		if (PerturbationTTL)
+			relativeRotation.X += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
 
 		rotateAround2(node, node->getPosition(), relativeRotation);
 		Ship->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
@@ -222,6 +234,6 @@ void CSpacecraft::step(u32 t)
 
 void CSpacecraft::collision(CEntity* e)
 {
-
+	PerturbationTTL = Engine->Timer->getTime() + 2000;
 }
 
