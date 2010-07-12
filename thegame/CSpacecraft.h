@@ -36,6 +36,8 @@ public:
 
 	f32 Speed;
 	f32 Accel;
+	u32 HP;
+	u32 HPTTL;
 	
 	ICameraSceneNode* Camera;
 	ILightSceneNode* Light;

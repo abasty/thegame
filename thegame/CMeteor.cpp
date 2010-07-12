@@ -129,12 +129,12 @@ void CMeteor::addExplodeEffect()
 	scene::IParticleEmitter* em = FinalPS->createSphereEmitter(
 		core::vector3df(0.0f,0.0f,0.0f), Factory->R.random(10) + 10,
 		core::vector3df(0.0f,0.02f,0.0f),   // initial direction
-		500,500,                             // emit rate
+		100,100,                             // emit rate
 		video::SColor(0,255,255,255),       // darkest color
 		video::SColor(0,255,255,255),       // brightest color
 		FinalDuration,FinalDuration,360,                         // min and max age, angle
-		core::dimension2df(15.f,15.f),         // min size
-		core::dimension2df(20.f,20.f));        // max size
+		core::dimension2df(40.f,40.f),         // min size
+		core::dimension2df(40.f,40.f));        // max size
 	
 	FinalPS->setEmitter(em); // this grabs the emitter
 	em->drop(); // so we can drop it here without deleting it

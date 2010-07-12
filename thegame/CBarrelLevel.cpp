@@ -244,6 +244,9 @@ void CBarrelLevel::draw()
 	swprintf(scoreStr, 64, L"SPEED: %04u", (u32) spacecraft->Speed);
 	ScoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200,255,255,255));
 
+	swprintf(scoreStr, 64, L"HP: %04u", (u32) spacecraft->HP);
+	ScoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+
 /*
 	matrix4 m;
 	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node

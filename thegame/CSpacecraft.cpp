@@ -16,7 +16,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : Speed(60), Accel(0), CameraInMode(false)
+CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMode(false)
 {
 	CursorControl = Engine->Device->getCursorControl();
 	CursorControl->setPosition(0.5f, 0.5f);
@@ -31,7 +31,7 @@ CSpacecraft::CSpacecraft() : Speed(60), Accel(0), CameraInMode(false)
 
 	IMesh* mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
 	matrix4 r, s;
-	r.setRotationDegrees(vector3df(0.0, -90.0, 0.0));
+	r.setRotationDegrees(vector3df(0, -90.0, 0.0));
 	s.setScale(4.0);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, r);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, s);
@@ -63,6 +63,7 @@ CSpacecraft::CSpacecraft() : Speed(60), Accel(0), CameraInMode(false)
 	Camera->setID(0);
 
 	PerturbationTTL = 0;
+
 }
 
 CSpacecraft::~CSpacecraft()
@@ -112,12 +113,10 @@ bool CSpacecraft::event(const SEvent& event)
 		{
 			if (event.KeyInput.Key == 'A' && event.KeyInput.PressedDown)
 			{
-				Ship->setRotation(Ship->getRotation() + vector3df(0, 0, 5));
 				return true;
 			}
 			else if (event.KeyInput.Key == 'Z' && event.KeyInput.PressedDown)
 			{
-				Ship->setRotation(Ship->getRotation() + vector3df(0, 0, -5));
 				return true;
 			}
 			else if (event.KeyInput.Key == 'C' && event.KeyInput.PressedDown)
@@ -234,6 +233,20 @@ void CSpacecraft::step(u32 t)
 
 void CSpacecraft::collision(CEntity* e)
 {
-	PerturbationTTL = Engine->Timer->getTime() + 2000;
+	u32 t = Engine->Timer->getTime();
+
+	PerturbationTTL = t + 2000;
+
+	if (HPTTL < t)
+		HPTTL = 0;
+
+	if (HPTTL == 0)
+	{
+		if (HP >= 10)
+			HP -= 10;
+		else
+			HP = 0;
+		HPTTL = t + 350;
+	}
 }
 
