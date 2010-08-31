@@ -101,6 +101,11 @@ namespace d3
         }
     }
 
+    void CLevel::stop()
+    {
+
+    }
+
     CEntity *CLevel::addEntity(CEntity *anEntity)
     {
         Entities.push_back(anEntity);

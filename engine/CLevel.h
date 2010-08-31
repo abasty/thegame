@@ -32,19 +32,24 @@ public:
 	dWorldID PhysicsWorldID;
 	dSpaceID PhysicsSpaceID;
 	dSpaceID PhysicsHitboxesSpaceID;
+	bool isRunning;
 
 	CLevel();
 	virtual ~CLevel();
 
+	// default methos to handle collision from ODE
 	static void staticNearCallback(void *data, dGeomID o1, dGeomID o2);
 	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
+
+	// Level related methods
 	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
 	virtual void draw();
+	virtual void stop();
 
+	// Entity related methods
 	CEntity* addEntity(CEntity* anEntity);
 	void eraseEntity(CEntity* anEntity);
-
 	void purgeEntities();
 	void stepEntities(u32 t);
 	void updateEntitiesFromBodies(void);

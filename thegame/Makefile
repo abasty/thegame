@@ -18,7 +18,7 @@ export D3_PATH = ../engine
 # Game CPP source directory (Where are software sources, Used to compile the software. Do not change it, normally)
 export GAME_DIR = $(CURDIR)
 
-# Game CPP sources files except main file. Use ${GAME_DIR}/myfile.cpp to aff a file (used to compile the software, do not put the main cpp file here, see GAME_MAIN var. Change it!)
+# Game CPP sources files except main file. Use ${GAME_DIR}/myfile.cpp to add a file (used to compile the software, do not put the main cpp file here, see GAME_MAIN var. Change it!)
 export GAME_SOURCES = CMeteor.cpp CBarrelLevel.cpp CSpacecraft.cpp CShuttle.cpp CLaser.cpp COrientedBillboardSceneNode.cpp
 
 # Game name (used to package the software (distrib target), change it!)

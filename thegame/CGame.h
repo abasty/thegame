@@ -20,6 +20,7 @@ using namespace d3;
 class CGame : public CEngine, public IEventSensible
 {
 public:
+	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
 	enum E_ENTITY_TYPE {
 		EET_UNKNOWN,
 		EET_METEOR,

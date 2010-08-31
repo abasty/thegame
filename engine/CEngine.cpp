@@ -388,9 +388,11 @@ void CEngine::start()
 	isRunning = true;
 	while(isRunning)
 	{
+		// Check device and driver
 		if (!Device->run() || !Driver)
 			break;
 
+		// Adjust frame rate
 		if (Timer->getRealTime() < FrameNextTime)
 		{
 			Device->sleep(2, false);
@@ -398,11 +400,15 @@ void CEngine::start()
 		}
 		FrameNextTime = Timer->getRealTime() + dt_ms;
 		
-		Level->step(Timer->getTime());
+		// Step current level
+		if (Level->isRunning)
+			Level->step(Timer->getTime());
 		
 		// TODO: here we can jump over frames if needed
 		if (!isRunning)
 			break;
+
+		// Draw current level
 		Driver->beginScene(true, true, Level->Background);
 		Level->draw();
 		Driver->endScene();
