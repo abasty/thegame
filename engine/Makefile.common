@@ -1,5 +1,9 @@
+#### Tools
+LUAC := luac
+ZIP := zip
+UPX := upx
 
-# mingw cross tools
+#### Cross tools
 ifeq ($(TARGET), win32)
 	CC=i586-mingw32msvc-gcc
 	CXX=i586-mingw32msvc-g++
@@ -18,65 +22,104 @@ ifeq ($(TARGET), win32)
 endif
 
 #### Directories
+
 # Objects
 OBJECTS_DIR := $(BUILD_DIR)/$(TARGET)
+
 # Search Paths for sources
 vpath %.cpp $(SOURCE_DIRS) $(ENGINE_DIR)
+vpath %.lua $(SOURCE_DIRS) $(ENGINE_DIR)
 
 #### Files
-# Get all source files
+
+# Get all cpp and lua source files
 SOURCES := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.cpp))
+SOURCES_LUA := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.lua))
+
 # Translate each source file name into its object file name
 OBJECTS := $(addprefix $(OBJECTS_DIR)/, $(notdir $(SOURCES:.cpp=.o)))
+OBJECTS_LUA := $(addprefix $(OBJECTS_DIR)/, $(notdir $(SOURCES_LUA:.lua=.luc)))
+
 # Game binary
 GAME_BINARY := $(OBJECTS_DIR)/$(GAME_NAME)$(SUF)
 
+# Game data
+MEDIA_FILE := $(OBJECTS_DIR)/main.d3
+
 #### Compilation/Link directories and options
+
 # Include directories
 INCLUDE_DIRECTORIES := -I$(ENGINE_DIR)/linux/irrlicht/include -I$(ENGINE_DIR)/linux/lua/include -I$(ENGINE_DIR)/linux/ode/include -I$(ENGINE_DIR)/linux/irrklang/include -I$(ENGINE_DIR)
 win32: INCLUDE_DIRECTORIES += -I$(ENGINE_DIR)/win32/pthreads/include/pthread
+
 # Libraries
 LINK_LIBRARIES := -lIrrlicht -llua -lode
 debug release: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lIrrKlang 
 win32: LINK_LIBRARIES += -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lirrKlang 
+
 # Libraries directories
 debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/linux/lua/lib -L$(ENGINE_DIR)/linux/irrlicht/lib -L$(ENGINE_DIR)/linux/ode/lib -L$(ENGINE_DIR)/linux/irrklang/lib -L$(OBJECTS_DIR)
 win32: LINK_DIRECTORIES := -L$(ENGINE_DIR)/win32/irrlicht/lib -L$(ENGINE_DIR)/win32/pthreads/lib -L$(ENGINE_DIR)/win32/lua/lib -L$(ENGINE_DIR)/win32/ode/lib -L$(ENGINE_DIR)/win32/irrklang/lib -L$(OBJECTS_DIR)
+
 # CXXFLAGS
 debug: CXXFLAGS := -g -Wall -DLUA_USE_LINUX 
 release: CXXFLAGS := -Wall -fexpensive-optimizations -O3 -DLUA_USE_LINUX
 win32: CXXFLAGS := -Wall -mms-bitfields -D_IRR_STATIC_LIB_ -D__GNUWIN32__ -D_WIN32 -DWIN32 -D_WINDOWS -D_MBCS -D_USRDLL -fexpensive-optimizations -O3
 
 #### Rules
+
 # Include header dependencies generated in the last build thanks to -MMD
 -include $(wildcard $(OBJECTS_DIR)/*.d)
+
 # Binary
 $(GAME_BINARY) : $(OBJECTS)
 	@echo Linking $@
 	$(CXX) -o $@ $(OBJECTS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
+
 # Objects
 $(OBJECTS_DIR)/%.o : %.cpp
 	@echo Compiling $@
 	$(CXX) $(INCLUDE_DIRECTORIES) -MMD -c $(CXXFLAGS) $< -o $@
+
+# Lua to Luc
+$(OBJECTS_DIR)/%.luc : %.lua
+	@echo Compiling lua file $@
+	$(LUAC) -s -o $@ $<
+
 # Pre-built libraries
 $(OBJECTS_DIR)/libIrrKlang.so : $(ENGINE_DIR)/linux/irrklang/lib/libIrrKlang.so
 	@echo Copying $@
 	cp $< $@
+
 $(OBJECTS_DIR)/irrKlang.dll : $(ENGINE_DIR)/win32/irrklang/bin/irrKlang.dll
 	@echo Copying $@
 	cp $< $@
+
 $(OBJECTS_DIR)/pthreadGCE2.dll : $(ENGINE_DIR)/win32/pthreads/bin/pthreadGCE2.dll
 	@echo Copying $@
 	cp $< $@
 
 #### Targets
+
 # Binary
 win32 debug release: $(GAME_BINARY)
+
 # Pre-built libraries
 win32: $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll
 debug release: $(OBJECTS_DIR)/libIrrKlang.so
 
-.PHONY : all debug release clean win32
+# Distrib (release and win32 targets have been made before in Makefile)
+distrib : $(OBJECTS_LUA) $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll $(OBJECTS_DIR)/libIrrKlang.so
+	cp $(BUILD_DIR)/release/$(GAME_NAME) $(OBJECTS_DIR)
+	strip -s $(OBJECTS_DIR)/$(GAME_NAME)
+	$(UPX) $(OBJECTS_DIR)/$(GAME_NAME)
+	cp $(BUILD_DIR)/win32/$(GAME_NAME).exe $(OBJECTS_DIR)
+	i586-mingw32msvc-strip -s $(OBJECTS_DIR)/$(GAME_NAME).exe $(OBJECTS_DIR)/*.dll
+	$(UPX) $(OBJECTS_DIR)/$(GAME_NAME).exe $(OBJECTS_DIR)/*.dll
+	-$(ZIP) -r $(MEDIA_FILE) media -x \*svn\*
+	if [ -n "$(OBJECTS_LUA)" ]; then $(ZIP) $(MEDIA_FILE) $(OBJECTS_LUA) ; rm $(OBJECTS_LUA); fi
+
+.PHONY : all debug release clean win32 distrib
 
 
 
