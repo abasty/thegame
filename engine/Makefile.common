@@ -17,57 +17,68 @@ ifeq ($(TARGET), win32)
 	SUF=.exe
 endif
 
-# Directories
-BINARY_DIR := $(BUILD_DIR)/$(TARGET)
+#### Directories
+# Objects
+OBJECTS_DIR := $(BUILD_DIR)/$(TARGET)
+# Search Paths for sources
+vpath %.cpp $(SOURCE_DIRS) $(ENGINE_DIR)
 
-# List of files
-SOURCES := $(wildcard *.cpp)
-BINARIES := $(addprefix $(BINARY_DIR)/, $(SOURCES:.cpp=.o))
-GAME_BINARY := $(BINARY_DIR)/$(GAME_NAME)$(SUF)
+#### Files
+# Get all source files
+SOURCES := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.cpp))
+# Translate each source file name into its object file name
+OBJECTS := $(addprefix $(OBJECTS_DIR)/, $(notdir $(SOURCES:.cpp=.o)))
+# Game binary
+GAME_BINARY := $(OBJECTS_DIR)/$(GAME_NAME)$(SUF)
 
+#### Compilation/Link directories and options
 # Include directories
 INCLUDE_DIRECTORIES := -I$(ENGINE_DIR)/linux/irrlicht/include -I$(ENGINE_DIR)/linux/lua/include -I$(ENGINE_DIR)/linux/ode/include -I$(ENGINE_DIR)/linux/irrklang/include -I$(ENGINE_DIR)
 win32: INCLUDE_DIRECTORIES += -I$(ENGINE_DIR)/win32/pthreads/include/pthread
-
 # Libraries
 LINK_LIBRARIES := -lIrrlicht -llua -lode
 debug release: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lIrrKlang 
 win32: LINK_LIBRARIES += -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lirrKlang 
-
 # Libraries directories
-debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/linux/lua/lib -L$(ENGINE_DIR)/linux/irrlicht/lib -L$(ENGINE_DIR)/linux/ode/lib -L$(ENGINE_DIR)/linux/irrklang/lib -L$(BINARY_DIR)
-win32: LINK_DIRECTORIES := -L$(ENGINE_DIR)/win32/irrlicht/lib -L$(ENGINE_DIR)/win32/pthreads/lib -L$(ENGINE_DIR)/win32/lua/lib -L$(ENGINE_DIR)/win32/ode/lib -L$(ENGINE_DIR)/win32/irrklang/lib -L$(BINARY_DIR)
-
+debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/linux/lua/lib -L$(ENGINE_DIR)/linux/irrlicht/lib -L$(ENGINE_DIR)/linux/ode/lib -L$(ENGINE_DIR)/linux/irrklang/lib -L$(OBJECTS_DIR)
+win32: LINK_DIRECTORIES := -L$(ENGINE_DIR)/win32/irrlicht/lib -L$(ENGINE_DIR)/win32/pthreads/lib -L$(ENGINE_DIR)/win32/lua/lib -L$(ENGINE_DIR)/win32/ode/lib -L$(ENGINE_DIR)/win32/irrklang/lib -L$(OBJECTS_DIR)
 # CXXFLAGS
 debug: CXXFLAGS := -g -Wall -DLUA_USE_LINUX 
 release: CXXFLAGS := -Wall -fexpensive-optimizations -O3 -DLUA_USE_LINUX
 win32: CXXFLAGS := -Wall -mms-bitfields -D_IRR_STATIC_LIB_ -D__GNUWIN32__ -D_WIN32 -DWIN32 -D_WINDOWS -D_MBCS -D_USRDLL -fexpensive-optimizations -O3
 
+#### Rules
 # Include header dependencies generated in the last build thanks to -MMD
--include $(wildcard $(BINARY_DIR)/*.d)
-
-# Build rules
-OTHER_OBJECTS := $(wildcard $(BINARY_DIR)/*.o) 
-
-$(GAME_BINARY) : $(BINARIES)
+-include $(wildcard $(OBJECTS_DIR)/*.d)
+# Binary
+$(GAME_BINARY) : $(OBJECTS)
 	@echo Linking $@
-	$(CXX) -o $@ $(BINARIES) $(OTHER_OBJECTS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
-
-$(BINARY_DIR)/%.o : %.cpp
+	$(CXX) -o $@ $(OBJECTS) $(LINK_DIRECTORIES) $(LINK_LIBRARIES)
+# Objects
+$(OBJECTS_DIR)/%.o : %.cpp
 	@echo Compiling $@
 	$(CXX) $(INCLUDE_DIRECTORIES) -MMD -c $(CXXFLAGS) $< -o $@
-
-$(BINARY_DIR)/libIrrKlang.so : $(ENGINE_DIR)/linux/irrklang/lib/libIrrKlang.so
+# Pre-built libraries
+$(OBJECTS_DIR)/libIrrKlang.so : $(ENGINE_DIR)/linux/irrklang/lib/libIrrKlang.so
+	@echo Copying $@
+	cp $< $@
+$(OBJECTS_DIR)/irrKlang.dll : $(ENGINE_DIR)/win32/irrklang/bin/irrKlang.dll
+	@echo Copying $@
+	cp $< $@
+$(OBJECTS_DIR)/pthreadGCE2.dll : $(ENGINE_DIR)/win32/pthreads/bin/pthreadGCE2.dll
 	@echo Copying $@
 	cp $< $@
 
-$(BINARY_DIR)/irrKlang.dll : $(ENGINE_DIR)/win32/irrklang/bin/irrKlang.dll
-	@echo Copying $@
-	cp $< $@
-
-$(BINARY_DIR)/pthreadGCE2.dll : $(ENGINE_DIR)/win32/pthreads/bin/pthreadGCE2.dll
-	@echo Copying $@
-	cp $< $@
+#### Targets
+# Binary
+win32 debug release: $(GAME_BINARY)
+# Pre-built libraries
+win32: $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll
+debug release: $(OBJECTS_DIR)/libIrrKlang.so
 
 .PHONY : all debug release clean win32
+
+
+
+
 
