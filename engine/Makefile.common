@@ -99,27 +99,45 @@ $(OBJECTS_DIR)/pthreadGCE2.dll : $(ENGINE_DIR)/win32/pthreads/bin/pthreadGCE2.dl
 	@echo Copying $@
 	cp $< $@
 
+$(OBJECTS_DIR)/$(GAME_NAME).sh :
+	@echo Generating $@
+	cp $(ENGINE_DIR)/run.sh $@
+	@echo 'LD_LIBRARY_PATH=$$DIR exec $$DIR/$(GAME_NAME) $$*' >>$@
+	chmod +x $@
+
+# Windows installer
+$(BUILD_DIR)/setup.exe :
+	wine "C:\Program Files\Inno Setup 5\Compil32.exe" /cc $(GAME_NAME).iss
+	mv Output/setup.exe $(BUILD_DIR)/setup.exe
+	rm -rf Output
+	
 #### Targets
 
 # Binary
 win32 debug release: $(GAME_BINARY)
+debug release: $(OBJECTS_DIR)/$(GAME_NAME).sh
 
 # Pre-built libraries
 win32: $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll
 debug release: $(OBJECTS_DIR)/libIrrKlang.so
 
 # Distrib (release and win32 targets have been made before in Makefile)
-distrib : $(OBJECTS_LUA) $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll $(OBJECTS_DIR)/libIrrKlang.so
-	cp $(BUILD_DIR)/release/$(GAME_NAME) $(OBJECTS_DIR)
+distrib : $(OBJECTS_LUA)
+	cp $(BUILD_DIR)/release/$(GAME_NAME)  $(BUILD_DIR)/release/*.so $(BUILD_DIR)/release/*.sh $(OBJECTS_DIR)
 	strip -s $(OBJECTS_DIR)/$(GAME_NAME)
 	$(UPX) $(OBJECTS_DIR)/$(GAME_NAME)
-	cp $(BUILD_DIR)/win32/$(GAME_NAME).exe $(OBJECTS_DIR)
+	cp $(BUILD_DIR)/win32/$(GAME_NAME).exe $(BUILD_DIR)/win32/*.dll $(OBJECTS_DIR)
 	i586-mingw32msvc-strip -s $(OBJECTS_DIR)/$(GAME_NAME).exe $(OBJECTS_DIR)/*.dll
 	$(UPX) $(OBJECTS_DIR)/$(GAME_NAME).exe $(OBJECTS_DIR)/*.dll
 	-$(ZIP) -r $(MEDIA_FILE) media -x \*svn\*
 	if [ -n "$(OBJECTS_LUA)" ]; then $(ZIP) $(MEDIA_FILE) $(OBJECTS_LUA) ; rm $(OBJECTS_LUA); fi
 
-.PHONY : all debug release clean win32 distrib
+# Windows installer
+
+# Build windows installer (win32 target has been made before in Makefile)
+win32-installer : $(BUILD_DIR)/setup.exe
+
+.PHONY : all debug release clean win32 distrib win32-installer
 
 
 
