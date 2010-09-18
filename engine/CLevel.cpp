@@ -37,7 +37,16 @@ namespace d3
 
     CLevel::~CLevel()
     {
-    	// TODO: Try to move Engine code in CEngine (Engine->clearLevel())
+    	// remove entities
+    	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); )
+    	{
+    		list<CEntity*>::Iterator next = currentEntity + 1;
+			delete *currentEntity;
+			currentEntity = next;
+    	}
+        Entities.clear();
+
+        // TODO: Try to move Engine code in CEngine (Engine->clearLevel())
         Engine->Smgr->clear();
         Engine->Smgr->getMeshCache()->clear();
         Engine->Env->clear();
@@ -46,14 +55,6 @@ namespace d3
         Engine->Driver->removeAllTextures();
         Engine->Sound->removeAllSoundSources();
         AnimatedModels.clear();
-
-    	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); )
-    	{
-    		list<CEntity*>::Iterator next = currentEntity + 1;
-			delete *currentEntity;
-			currentEntity = next;
-    	}
-        Entities.clear();
 
         if(PhysicsHitboxesSpaceID)
             dSpaceDestroy(PhysicsHitboxesSpaceID);
