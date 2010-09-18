@@ -49,7 +49,7 @@ MEDIA_FILE := $(OBJECTS_DIR)/main.d3
 #### Compilation/Link directories and options
 
 # Include directories
-INCLUDE_DIRECTORIES := -I$(ENGINE_DIR)/linux/irrlicht/include -I$(ENGINE_DIR)/linux/lua/include -I$(ENGINE_DIR)/linux/ode/include -I$(ENGINE_DIR)/linux/irrklang/include -I$(ENGINE_DIR)
+INCLUDE_DIRECTORIES := -I$(ENGINE_DIR)/linux/irrlicht/include -I$(ENGINE_DIR)/linux/lua/include -I$(ENGINE_DIR)/linux/ode/include -I$(ENGINE_DIR)/linux/irrklang/include -I$(ENGINE_DIR) $(addprefix -I, $(SOURCE_DIRS))
 win32: INCLUDE_DIRECTORIES += -I$(ENGINE_DIR)/win32/pthreads/include/pthread
 
 # Libraries

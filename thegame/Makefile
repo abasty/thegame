@@ -1,4 +1,5 @@
-export SOURCE_DIRS := $(CURDIR)
+export SOURCE_DIRS := $(CURDIR)/entities $(CURDIR)/levels $(CURDIR)/nodes $(CURDIR)/main
+export HEADER_DIRS := $(SOURCE_DIRS)
 export GAME_NAME := $(notdir $(CURDIR))
 export ENGINE_DIR := $(CURDIR)/../engine
 export BUILD_DIR := $(CURDIR)/build

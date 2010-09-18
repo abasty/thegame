@@ -1,9 +1,18 @@
 = TODO =
 
-Bug : Windows version stops on loading lcd280.bmp. Linux version stops just
-before after reloading level several times with space. 
+* Code cleaning and refactoring : refactor source with new guidelines.
+
 
 = DONE =
+
+== 2010.09.18 ==
+
+* Code cleaning and refactoring : move files to sub dirs
+
+* Fixed bug: Crash on exit or change level when an explosion is running.
+
+* Fixed Bug : Windows version stops on loading lcd280.bmp. Linux version
+stops just before after reloading level several times with space. 
 
 = SCENARIO =
 
