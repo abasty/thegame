@@ -99,7 +99,7 @@ namespace d3
             str.append(core::stringw(Engine->Driver->getFPS()));
             str += L" Tris: ";
             str.append(core::stringw(Engine->Driver->getPrimitiveCountDrawn()));
-            Engine->Font->draw(str.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255, 0, 0, 255));
+            Engine->Font->draw(str.c_str(), core::rect<s32>(0, 100, 300, 50), video::SColor(255, 0, 0, 255));
         }
     }
 

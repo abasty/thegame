@@ -11,6 +11,7 @@
 //
 
 #include "CSpacecraft.h"
+#include "CMeteor.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -233,20 +234,23 @@ void CSpacecraft::step(u32 t)
 
 void CSpacecraft::collision(CEntity* e)
 {
-	u32 t = Engine->Timer->getTime();
-
-	PerturbationTTL = t + 2000;
-
-	if (HPTTL < t)
-		HPTTL = 0;
-
-	if (HPTTL == 0)
+	if (e->getType() == CGame::EET_METEOR && ((CMeteor*) e)->state != CMeteor::ES_EXPLODED_END)
 	{
-		if (HP >= 10)
-			HP -= 10;
-		else
-			HP = 0;
-		HPTTL = t + 350;
+		u32 t = Engine->Timer->getTime();
+
+		PerturbationTTL = t + 2000;
+
+		if (HPTTL < t)
+			HPTTL = 0;
+
+		if (HPTTL == 0)
+		{
+			if (HP >= 10)
+				HP -= 10;
+			else
+				HP = 0;
+			HPTTL = t + 350;
+		}
 	}
 }
 

@@ -160,12 +160,18 @@ void CBarrelLevel::step(u32 t)
 		weapon2_last_t = t;
 		matrix4 m = spacecraft->Ship->getAbsoluteTransformation();
 		vector3df p1(20, 0, 0);
-		vector3df p2(-20, 0, 0);
+		vector3df p2(10, 5, 0);
+		vector3df p3(-20, 0, 0);
+		vector3df p4(-10, 5, 0);
 		m.transformVect(p1);
 		m.transformVect(p2);
+		m.transformVect(p3);
+		m.transformVect(p4);
 
 		addEntity(new CLaser(p1, spacecraft->node->getRotation()));
 		addEntity(new CLaser(p2, spacecraft->node->getRotation()));
+		addEntity(new CLaser(p3, spacecraft->node->getRotation()));
+		addEntity(new CLaser(p4, spacecraft->node->getRotation()));
 
 		irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
 		if (snd)
