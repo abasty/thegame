@@ -32,6 +32,7 @@ namespace d3
         PhysicsWorldID = 0;
         PhysicsSpaceID = 0;
         PhysicsHitboxesSpaceID = 0;
+        isRunning = true;
     }
 
     CLevel::~CLevel()
