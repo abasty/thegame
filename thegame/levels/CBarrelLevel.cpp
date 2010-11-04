@@ -25,6 +25,8 @@ using namespace d3;
 
 CBarrelLevel::CBarrelLevel() : CLevel()
 {
+	Engine->registerForEvents(this);
+
 	Engine->Device->getCursorControl()->setVisible(false);
 	
 	aim = Engine->Driver->getTexture("media/particles/aim.bmp");
@@ -73,6 +75,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 CBarrelLevel::~CBarrelLevel()
 {
 	dJointGroupDestroy(PhysicsContactGroupID);
+	Engine->unRegisterForEvents(this);
 	delete meteors;
 }
 

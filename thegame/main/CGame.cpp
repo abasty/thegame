@@ -28,6 +28,7 @@ CGame::CGame(int argc, char* argv[]) : StopGame(false), Score(0), Record(5000)
 
 CGame::~CGame()
 {
+	Engine->unRegisterForEvents(this);
 	delete Engine;
 }
 
@@ -69,7 +70,7 @@ void CGame::addScore(u32 points)
 int main (int argc, char **argv)
 {
 	Game = new CGame(argc, argv);
-	while (Game->StopGame)
+	while (!Game->StopGame)
 	{
 		Game->StopGame = true;
 		new CBarrelLevel();

@@ -19,6 +19,7 @@ using namespace d3;
 
 CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMode(false)
 {
+	Engine->registerForEvents(this);
 	CursorControl = Engine->Device->getCursorControl();
 	CursorControl->setPosition(0.5f, 0.5f);
 	CursorPos = CenterCursor = CursorControl->getRelativePosition();
@@ -69,6 +70,7 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 
 CSpacecraft::~CSpacecraft()
 {
+	Engine->unRegisterForEvents(this);
 }
 
 void rotateAround2(scene::ISceneNode *node, const core::vector3df &origin,
