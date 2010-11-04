@@ -13,7 +13,7 @@
 #ifndef GAME_H_
 #define GAME_H_
 
-// TODO: delete automatic behavior : register insteed (for exemple for event handling)
+// TODO: delete automatic behavior : register instead (for example for event handling)
 
 
 #include "CEngine.h"
@@ -33,7 +33,7 @@ public:
 	};
 	
 
-	bool StopGame;
+	bool stopped;
 	u32 Score;
 	u32 Record;
 
