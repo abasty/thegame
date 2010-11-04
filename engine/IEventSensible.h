@@ -23,9 +23,6 @@ namespace d3
 class IEventSensible
 {
 public:
-	IEventSensible();
-	virtual ~IEventSensible();
-	
 	virtual bool event(const SEvent& event) = 0;
 };
 

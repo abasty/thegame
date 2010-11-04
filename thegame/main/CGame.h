@@ -13,11 +13,14 @@
 #ifndef GAME_H_
 #define GAME_H_
 
+// TODO: delete automatic behavior : register insteed (for exemple for event handling)
+
+
 #include "CEngine.h"
 
 using namespace d3;
 
-class CGame : public CEngine, public IEventSensible
+class CGame : public IEventSensible
 {
 public:
 	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
@@ -29,11 +32,13 @@ public:
 		EET_LASER
 	};
 	
+
 	bool StopGame;
 	u32 Score;
 	u32 Record;
 
 	CGame(int argc, char* argv[]);
+	virtual ~CGame();
 	virtual bool event(const SEvent& event);
 	
 	void addScore(u32 points);

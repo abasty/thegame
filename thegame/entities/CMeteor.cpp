@@ -286,7 +286,7 @@ CMeteorFactory::~CMeteorFactory()
 CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
 {
 	CMeteor* meteor = new CMeteor(this, position);
-	Game->Level->addEntity(meteor);
+	Engine->Level->addEntity(meteor);
 	return meteor; 
 }
 

@@ -17,11 +17,18 @@
 
 using namespace d3;
 
-CGame* Game;
- 
-CGame::CGame(int argc, char* argv[]) : CEngine(argc, argv), StopGame(false), Score(0), Record(5000)
+CGame* Game = NULL;
+
+CGame::CGame(int argc, char* argv[]) : StopGame(false), Score(0), Record(5000)
 {
-	Device->setWindowCaption(L"The Game");	
+	Engine = new CEngine(argc, argv);
+	Engine->Device->setWindowCaption(L"The Game");
+	Engine->registerForEvents(this);
+}
+
+CGame::~CGame()
+{
+	delete Engine;
 }
 
 bool CGame::event(const SEvent& event)
@@ -61,16 +68,15 @@ void CGame::addScore(u32 points)
 
 int main (int argc, char **argv)
 {
-	Engine = Game = new CGame(argc, argv);
-	
-	while (!(((CGame*) Engine)->StopGame))
+	Game = new CGame(argc, argv);
+	while (Game->StopGame)
 	{
-		((CGame*) Engine)->StopGame = true;
+		Game->StopGame = true;
 		new CBarrelLevel();
-		Engine->start();
+		Engine->start();	// stopped in event handler for now
 		delete Engine->Level;
 	}
-	delete Engine;
+	delete Game;
 
 	return EXIT_SUCCESS;
 }

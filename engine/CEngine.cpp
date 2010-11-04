@@ -32,12 +32,7 @@ class CCoreEventReceiver : public IEventReceiver
 
  		virtual bool OnEvent(const SEvent& event)
  		{
- 			bool handled = false;
-			for(list<IEventSensible*>::Iterator i = Engine->EventSensibleList.begin(); i != Engine->EventSensibleList.end(); i++)
-				if ((handled = (*i)->event(event)))
-					break;
- 			
- 			return handled;
+ 			return Engine->doEvents(event);
  		};
 };
 
@@ -345,6 +340,32 @@ void* CEngine::mediaLoad(const c8* fn)
 	// Add model to Animated models list
 	Level->AnimatedModels.push_back(LastLoadedModel);
 	return LastLoadedModel;
+}
+
+void CEngine::registerForEvents(IEventSensible *eventSensible)
+{
+	EventSensibleList.push_back(eventSensible);
+}
+
+void CEngine::unRegisterForEvents(IEventSensible *eventSensible)
+{
+	for(list<IEventSensible*>::Iterator i = EventSensibleList.begin(); i != EventSensibleList.end(); i++)
+	{
+		if (*i == eventSensible)
+		{
+			EventSensibleList.erase(i);
+			break;
+		}
+	}
+}
+
+bool CEngine::doEvents(const SEvent& event)
+{
+	bool handled = false;
+	for(list<IEventSensible*>::Iterator i = Engine->EventSensibleList.begin(); i != Engine->EventSensibleList.end(); i++)
+		if ((handled = (*i)->event(event)))
+			break;
+	return handled;
 }
 
 void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)

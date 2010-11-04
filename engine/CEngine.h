@@ -30,9 +30,9 @@ namespace d3 {
 class CEngine
 {
 	private:
+		list<IEventSensible*> EventSensibleList;
 		  
 	public:
-		list<IEventSensible*> EventSensibleList;
 		ISoundEngine* Sound;
 		IrrlichtDevice *Device;
 		video::IVideoDriver* Driver;
@@ -66,6 +66,10 @@ class CEngine
 		void start();
 		void stop();
 		
+		void registerForEvents(IEventSensible* eventSensible);
+		void unRegisterForEvents(IEventSensible* eventSensible);
+		bool doEvents(const SEvent& event);
+
 		void updateBones(void);
 		void updateGeoms(void);
 		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);

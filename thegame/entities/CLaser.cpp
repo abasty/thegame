@@ -22,7 +22,7 @@ CLaser::CLaser(const vector3df& aPosition, const vector3df& aRotation, const dim
 {
 	static int i = 0;
 
-	node = new COrientedBillboardSceneNode(Game->Smgr->getRootSceneNode(), Game->Smgr, 0, aPosition, aSize);
+	node = new COrientedBillboardSceneNode(Engine->Smgr->getRootSceneNode(), Engine->Smgr, 0, aPosition, aSize);
 	node->setRotation(aRotation);
  	node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 	node->getMaterial(0).setTexture(0, Engine->Driver->getTexture(i++ & 1 ? "media/laser/laser-green-round.png" : "media/laser/laser-red-round.png"));
