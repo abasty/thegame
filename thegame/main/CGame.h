@@ -33,7 +33,7 @@ public:
 	};
 	
 
-	bool stopped;
+	bool isRunning;
 	u32 Score;
 	u32 Record;
 
