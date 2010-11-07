@@ -159,7 +159,7 @@ PTW32_DLLPORT int __cdecl sched_getscheduler (pid_t pid);
  * should mean that sched_get_priority_{min,max} are
  * not implemented as well as sched_rr_get_interval.
  * This is not the case, since we just don't support
- * round-robin scheduling. Therefore I have chosen to
+ * round-robin scheduling. Therefore stateIndexes have chosen to
  * return the same value as sched_setscheduler when
  * SCHED_RR is passed to it.
  */

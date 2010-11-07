@@ -192,7 +192,7 @@ namespace io
 		//! Text within an xml element: &lt;foo&gt; this is the text. &lt;foo&gt;
 		EXN_TEXT,
 
-		//! An xml comment like &lt;!-- I am a comment --&gt; or a DTD definition.
+		//! An xml comment like &lt;!-- stateIndexes am a comment --&gt; or a DTD definition.
 		EXN_COMMENT,
 
 		//! An xml cdata section like &lt;![CDATA[ this is some CDATA ]]&gt;

@@ -802,7 +802,7 @@ namespace video
 		/** This method can be used to draw circles, but also
 		triangles, tetragons, pentagons, hexagons, heptagons, octagons,
 		enneagons, decagons, hendecagons, dodecagon, triskaidecagons,
-		etc. I think you'll got it now. And all this by simply
+		etc. stateIndexes think you'll got it now. And all this by simply
 		specifying the vertex count. Welcome to the wonders of
 		geometry.
 		\param center Position of center of circle (pixels).

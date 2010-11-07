@@ -230,7 +230,7 @@ namespace scene
 		 *        material transparent reference value by setting
 		 *        scene::DMF_ALPHA_CHANNEL_REF to a float between 0 and
 		 *        1. The loader is based on Salvatore Russo's .dmf
-		 *        loader, I just changed some parts of it. Thanks to
+		 *        loader, stateIndexes just changed some parts of it. Thanks to
 		 *        Salvatore for his work and for allowing me to use his
 		 *        code in Irrlicht and put it under Irrlicht's license.
 		 *        For newer and more enchanced versions of the loader,
@@ -728,7 +728,7 @@ namespace scene
 		The code for the TerrainSceneNode is based on the terrain
 		renderer by Soconne and the GeoMipMapSceneNode developed by
 		Spintz. They made their code available for Irrlicht and allowed
-		it to be distributed under this licence. I only modified some
+		it to be distributed under this licence. stateIndexes only modified some
 		parts. A lot of thanks go to them.
 
 		This scene node is capable of loading terrains and updating

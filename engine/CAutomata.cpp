@@ -15,5 +15,71 @@
 namespace d3
 {
 
+CAutomataGraph::CAutomataGraph(SAutomataRecord* automataRecords)
+{
+	// get the state with max value
+	s32 maxState = CAutomata::ES_NONE;
+	for (SAutomataRecord* s = automataRecords; s->fromState != CAutomata::ES_NONE; s++)
+		if (s->fromState > maxState)
+			maxState = s->fromState;
+
+	// For each state in the automata, create a pointer on the first transition
+	// record for this state.
+	if (maxState != CAutomata::ES_NONE)
+	{
+		stateIndexes = new SAutomataRecord*[maxState + 1]; // +1 is because of state 0
+		s32 currentState = CAutomata::ES_NONE;
+		SAutomataRecord** i = stateIndexes;
+		for (SAutomataRecord* s = automataRecords; s->fromState != CAutomata::ES_NONE; s++)
+		{
+			if (s->fromState != currentState)
+			{
+				currentState = s->fromState;
+				*i++ = s;
+			}
+		}
+	}
+}
+
+CAutomataGraph::~CAutomataGraph()
+{
+	delete[] stateIndexes;
+}
+
+CAutomata::CAutomata(CAutomataGraph* automataGraph) : graph(automataGraph), isGraphPrivate(false), state(0)
+{
+}
+
+CAutomata::CAutomata(SAutomataRecord* automataRecords) : isGraphPrivate(true), state(0)
+{
+	graph = new CAutomataGraph(automataRecords);
+}
+
+CAutomata::~CAutomata()
+{
+	if (isGraphPrivate)
+		delete graph;
+}
+
+void CAutomata::delta(s32 d)
+{
+	delta(d, 0);
+}
+
+void CAutomata::delta(s32 d, void* data)
+{
+	for (SAutomataRecord* s = graph->stateIndexes[state]; s->fromState == state; s++)
+	{
+		if (s->delta == d)
+		{
+			exit(s, data);
+			state = s->toState;
+			enter(s, data);
+			return;
+		}
+	}
+}
+
+
 
 }

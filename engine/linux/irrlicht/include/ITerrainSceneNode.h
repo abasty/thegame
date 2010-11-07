@@ -5,7 +5,7 @@
 // The code for the TerrainSceneNode is based on the terrain renderer by
 // Soconne and the GeoMipMapSceneNode developed by Spintz. They made their
 // code available for Irrlicht and allowed it to be distributed under this
-// licence. I only modified some parts. A lot of thanks go to them.
+// licence. stateIndexes only modified some parts. A lot of thanks go to them.
 
 #ifndef __I_TERRAIN_SCENE_NODE_H__
 #define __I_TERRAIN_SCENE_NODE_H__
@@ -28,7 +28,7 @@ namespace scene
 	//! A scene node for displaying terrain using the geo mip map algorithm.
 	/** The code for the TerrainSceneNode is based on the Terrain renderer by Soconne and
 	 * the GeoMipMapSceneNode developed by Spintz. They made their code available for Irrlicht
-	 * and allowed it to be distributed under this licence. I only modified some parts.
+	 * and allowed it to be distributed under this licence. stateIndexes only modified some parts.
 	 * A lot of thanks go to them.
 	 *
 	 * This scene node is capable of very quickly loading

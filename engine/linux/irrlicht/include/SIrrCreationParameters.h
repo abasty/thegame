@@ -149,7 +149,7 @@ namespace irr
 		bool Doublebuffer;
 
 		//! Specifies if the device should ignore input events
-		/** This is only relevant when using external I/O handlers.
+		/** This is only relevant when using external stateIndexes/O handlers.
 		External windows need to take care of this themselves.
 		Currently only supported by X11.
 		Default value: false */

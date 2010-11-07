@@ -83,7 +83,7 @@ namespace scene
 		struct SWeight
 		{
 			//! Index of the mesh buffer
-			u16 buffer_id; //I doubt 32bits is needed
+			u16 buffer_id; //stateIndexes doubt 32bits is needed
 
 			//! Index of the vertex
 			u32 vertex_id; //Store global ID here

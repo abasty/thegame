@@ -243,7 +243,7 @@ class aabbox3d
 
 			/*
 			Edges are stored in this way:
-			Hey, am I an ascii artist, or what? :) niko.
+			Hey, am stateIndexes an ascii artist, or what? :) niko.
                   /3--------/7
                  /  |      / |
                 /   |     /  |

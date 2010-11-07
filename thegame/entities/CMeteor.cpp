@@ -17,7 +17,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : IAutomata(theFactory->G), Factory(theFactory), ExplosionLevel(0)
+CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutomata(theFactory->G), Factory(theFactory), ExplosionLevel(0)
 {
 	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 	stringc texturePath;
@@ -160,7 +160,7 @@ void CMeteor::addExplodeEffect()
 	}
 }
 
-void CMeteor::enter(SAutomataDelta* s, void* data) 
+void CMeteor::enter(SAutomataRecord* s, void* data) 
 {
 	if (s->delta == ET_COLLISION)
 	{
@@ -251,7 +251,7 @@ void CMeteor::collision(CEntity* e)
 	}
 }
 
-SAutomataDelta CMeteorFactory::GData[] =
+SAutomataRecord CMeteorFactory::GData[] =
 {
 	{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
 	{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
@@ -263,7 +263,7 @@ SAutomataDelta CMeteorFactory::GData[] =
 
 	{ CMeteor::ES_EXPLODED_END, CMeteor::ET_TIMEOUT, CMeteor::ES_STOP },	
 
-	{ -1, -1, -1 },	
+	{ CAutomata::ES_NONE, -1, -1 },
 };
 
 CMeteorFactory::CMeteorFactory() : last_t(0)

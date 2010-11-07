@@ -17,6 +17,7 @@
 
 
 #include "CEngine.h"
+#include "CAutomata.h"
 
 using namespace d3;
 
@@ -32,6 +33,8 @@ public:
 		EET_LASER
 	};
 	
+	static SAutomataRecord automataDefinition[];
+
 
 	bool isRunning;
 	u32 Score;

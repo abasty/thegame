@@ -1,13 +1,13 @@
 #include "CEngine.h"
 #include "CShuttle.h"
 
-SAutomataDelta gShuttleAutomata[] =
+SAutomataRecord gShuttleAutomata[] =
 {
 	{ CShuttle::ES_START, CShuttle::ET_START, CShuttle::ES_START },
 	{ -1, -1, -1 },	
 };
 
-CShuttle::CShuttle() : IAutomata(gShuttleAutomata)
+CShuttle::CShuttle() : CAutomata(gShuttleAutomata)
 {
 	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
 	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);

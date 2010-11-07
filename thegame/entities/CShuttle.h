@@ -8,7 +8,7 @@
 
 using namespace d3;
 
-class CShuttle : public CEntity, public IAutomata
+class CShuttle : public CEntity, public CAutomata
 {
 public:
 	enum E_TRANSITION {
@@ -24,8 +24,8 @@ public:
 	CShuttle();
 	virtual ~CShuttle();
 
-	virtual void enter(SAutomataDelta* s, void* data) {};
-	virtual void exit(SAutomataDelta* s, void* data) {};
+	virtual void enter(SAutomataRecord* s, void* data) {};
+	virtual void exit(SAutomataRecord* s, void* data) {};
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e);	
 	virtual u32 getType() { return CGame::EET_SHUTTLE; };

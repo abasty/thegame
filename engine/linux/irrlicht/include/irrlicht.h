@@ -215,7 +215,7 @@
  * A simple application, starting up the engine, loading a Quake 2 animated
  * model file and the corresponding texture, animating and displaying it
  * in front of a blue background and placing a user controlable 3d camera
- * would look like the following code. I think this example shows the usage
+ * would look like the following code. stateIndexes think this example shows the usage
  * of the engine quite well:
  *
  * \code
@@ -290,7 +290,7 @@
  * using namespace gui;
  * \endcode
  *
- * There is a lot more the engine can do, but I hope this gave a short
+ * There is a lot more the engine can do, but stateIndexes hope this gave a short
  * overview over the basic features of the engine. For more examples, please take
  * a look into the examples directory of the SDK.
  */

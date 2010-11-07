@@ -30,7 +30,7 @@ using namespace d3;
 
 class CMeteorFactory;
 
-class CMeteor : public CEntity, public IAutomata
+class CMeteor : public CEntity, public CAutomata
 {
 public:
 
@@ -71,8 +71,8 @@ private:
 	void addFireEffect();
 	void addExplodeEffect();
 	
-	virtual void enter(SAutomataDelta* s, void* data);
-	virtual void exit(SAutomataDelta* s, void* data) {};
+	virtual void enter(SAutomataRecord* s, void* data);
+	virtual void exit(SAutomataRecord* s, void* data) {};
 	virtual void step(u32 t);
 	virtual u32 getType() { return CGame::EET_METEOR; };
 	
@@ -87,7 +87,7 @@ public:
 	IMesh* mesh;
 	CRandomGenerator R;
 	CAutomataGraph* G;
-	static SAutomataDelta GData[];
+	static SAutomataRecord GData[];
 	CMeteor* selected;
 	CMeteor* hilighted;
 	CMeteor* launched;

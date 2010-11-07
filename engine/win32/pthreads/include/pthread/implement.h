@@ -678,7 +678,7 @@ extern "C"
 /*
  * Check for old and new versions of cygwin. See the FAQ file:
  *
- * Question 1 - How do I get pthreads-win32 to link under Cygwin or Mingw32?
+ * Question 1 - How do stateIndexes get pthreads-win32 to link under Cygwin or Mingw32?
  *
  * Patch by Anders Norlander <anorland@hem2.passagen.se>
  */

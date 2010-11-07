@@ -21,92 +21,76 @@ using namespace irr::core;
 namespace d3
 {
 	
-class IAutomata;
-	
-struct SAutomataDelta
+class CAutomata;
+
+// SAutomataRecord is the base type for each line of an automata definition.
+//
+// An automata definition is an array of automata records. Each automata
+// record describes a transition from a state to another one given the delta
+// value of the transition. The automata records in the automata definition
+// *must* be grouped by state and ordered by growing state values. The last
+// record in an automata definition must have its fromState equal to
+// CAutomata::ES_NONE.
+//
+// Automata definitions can be declared as static members of classes that need
+// an automata, then defined later in the implementation section of the class.
+// Once a CAutomataGraph is created from this automata definition, all instances
+// of the class can share this graph (see CAutomata first constructor).
+
+struct SAutomataRecord
 {
-	s32 from;
+	s32 fromState;
 	s32 delta;
-	s32 to;
+	s32 toState;
 };
+
+// The CAutomataGraph class just implements  static automata graph in a more
+// efficient way that that automata records.
 
 class CAutomataGraph
 {
 private:
-	SAutomataDelta* G;
-	SAutomataDelta** I;
-	friend class IAutomata;
+	SAutomataRecord** stateIndexes;
+	friend class CAutomata;
 
 public:
-	CAutomataGraph(SAutomataDelta* aG) : G(aG)
-	{
-		s32 imax = -1;
-		for (SAutomataDelta* s = G; s->from != (s32) -1; s++)
-			if (s->from > imax)
-				imax = s->from;
-				
-		if (imax != -1)
-		{
-			I = new SAutomataDelta*[imax + 1];
-			s32 lastS = -1;
-			SAutomataDelta** i = I; 
-			for (SAutomataDelta* s = G; s->from != -1; s++)
-			{
-				if (s->from != lastS)
-				{
-					lastS = s->from;
-					*i++ = s;
-				}
-			}
-		}
-	}
-	
-	virtual ~CAutomataGraph()
-	{
-		delete[] I;
-	}
+	// Thic constructor create an automata graph from an automata definition.
+	CAutomataGraph(SAutomataRecord* automataRecords);
+	virtual ~CAutomataGraph();
 };
 
-class IAutomata
+// The CAutomata class implements a simple automata, based on a automata a
+// CAutomataGraph. Use delta() to make
+
+class CAutomata
 {
 private:
-	CAutomataGraph* G;
-	bool privateG;
+	CAutomataGraph* graph;
+	bool isGraphPrivate;
 
 public:
+	enum E_STATE {
+		ES_NONE = -1
+	};
+
 	s32 state;
 
-	IAutomata(CAutomataGraph* aG) : G(aG), privateG(false), state(0)
-	{
-	}
+	// To share the same automata graph between several objects use this
+	// constructor after creating a CAutomataGraph.
+	CAutomata(CAutomataGraph* automataGraph);
+
+	// If the automata graph is private to one and only one object, this
+	// constructor may be used instead. This will auto-create the graph
+	// from the records. When the automata will be destroyed, the graph will
+	// be destroyed too.
+	CAutomata(SAutomataRecord* automataRecords);
+
+	virtual ~CAutomata();
 	
-	IAutomata(SAutomataDelta* aG) : privateG(true), state(0) 
-	{
-		G = new CAutomataGraph(aG);
-	}
-	
-	virtual ~IAutomata()
-	{
-		if (privateG)
-			delete G;
-	}
-	
-	virtual void delta(s32 d, void* data)
-	{
-		for (SAutomataDelta* s = G->I[state]; s->from == state; s++)
-		{
-			if (s->delta == d)
-			{
-				exit(s, data);
-				state = s->to;
-				enter(s, data);
-				return;
-			}
-		}
-	}
-	
-	virtual void enter(SAutomataDelta* s, void* data) = 0;
-	virtual void exit(SAutomataDelta* s, void* data) = 0;
+	virtual void delta(s32 d);
+	virtual void delta(s32 d, void* data);
+	virtual void enter(SAutomataRecord* s, void* data) = 0;
+	virtual void exit(SAutomataRecord* s, void* data) = 0;
 };
 
 }

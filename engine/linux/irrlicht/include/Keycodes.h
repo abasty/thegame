@@ -71,7 +71,7 @@ namespace irr
 		KEY_KEY_F            = 0x46,  // F key
 		KEY_KEY_G            = 0x47,  // G key
 		KEY_KEY_H            = 0x48,  // H key
-		KEY_KEY_I            = 0x49,  // I key
+		KEY_KEY_I            = 0x49,  // stateIndexes key
 		KEY_KEY_J            = 0x4A,  // J key
 		KEY_KEY_K            = 0x4B,  // K key
 		KEY_KEY_L            = 0x4C,  // L key
@@ -89,7 +89,7 @@ namespace irr
 		KEY_KEY_X            = 0x58,  // X key
 		KEY_KEY_Y            = 0x59,  // Y key
 		KEY_KEY_Z            = 0x5A,  // Z key
-		KEY_LWIN             = 0x5B,  // Left Windows key (Microsoft® Natural® keyboard)
+		KEY_LWIN             = 0x5B,  // Left Windows key (Microsoftï¿½ Naturalï¿½ keyboard)
 		KEY_RWIN             = 0x5C,  // Right Windows key (Natural keyboard)
 		KEY_APPS             = 0x5D,  // Applications key (Natural keyboard)
 		KEY_SLEEP            = 0x5F,  // Computer Sleep key
