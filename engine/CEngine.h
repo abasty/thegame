@@ -51,6 +51,7 @@ class CEngine
 		int Width;
 		int Height;
 		bool isRunning;
+		s32 stopDelta;
 
 		CLevel* Level;
 		
@@ -63,8 +64,8 @@ class CEngine
 		char** ArgV;
 		
 		virtual bool event(const SEvent& event);
-		void start();
-		void stop();
+		s32 start();
+		void stop(s32 delta);
 		
 		void registerForEvents(IEventSensible* eventSensible);
 		void unRegisterForEvents(IEventSensible* eventSensible);

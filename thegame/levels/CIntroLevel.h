@@ -1,0 +1,32 @@
+/*
+ * CIntroLevel.h
+ *
+ *  Created on: 7 nov. 2010
+ *      Author: alain
+ */
+
+#ifndef CINTROLEVEL_H_
+#define CINTROLEVEL_H_
+
+#include "CLevel.h"
+#include "IEventSensible.h"
+#include "irrlicht.h"
+
+using namespace d3;
+using namespace irr;
+using namespace irr::video;
+
+class CIntroLevel : public CLevel, public IEventSensible
+{
+private:
+	ITexture* menu;
+
+public:
+	CIntroLevel();
+	virtual ~CIntroLevel();
+
+	virtual bool event(const SEvent& event);
+	virtual void draw();
+};
+
+#endif /* CINTROLEVEL_H_ */

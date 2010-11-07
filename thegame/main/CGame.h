@@ -21,7 +21,7 @@
 
 using namespace d3;
 
-class CGame : public IEventSensible
+class CGame : public IEventSensible, public CAutomata
 {
 public:
 	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
@@ -33,8 +33,19 @@ public:
 		EET_LASER
 	};
 	
-	static SAutomataRecord automataDefinition[];
+	enum E_STATE {
+		ES_START,				// virtual start state
+		ES_INTRO,				// the intro state
+		ES_PLAY,				// the playing state
+		ES_END					// virtual end state
+	};
 
+	enum E_TRANSITION {
+		ET_START,				// Start a level
+		ET_STOP					// Stop current level
+	};
+
+	static SAutomataRecord automataDefinition[];
 
 	bool isRunning;
 	u32 Score;
@@ -42,10 +53,20 @@ public:
 
 	CGame(int argc, char* argv[]);
 	virtual ~CGame();
+
+	// IEventSensible
 	virtual bool event(const SEvent& event);
 	
+	// CAutomata
+	virtual void enter(SAutomataRecord* s, void* data);
+	virtual void exit(SAutomataRecord* s, void* data);
+
+	// CGame
 	void addScore(u32 points);
 	s32 getIdFromType(u32 type) { return 1 << type; };
+
+	void start();
+	void stop();
 };
 
 extern CGame* Game;

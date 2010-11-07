@@ -1,0 +1,60 @@
+/*
+ * CIntroLevel.cpp
+ *
+ *  Created on: 7 nov. 2010
+ *      Author: alain
+ */
+
+#include "irrlicht.h"
+#include "CIntroLevel.h"
+#include "CEngine.h"
+#include "CGame.h"
+
+CIntroLevel::CIntroLevel()
+{
+	Engine->registerForEvents(this);
+
+	menu = Engine->Driver->getTexture("media/menu/menu.png");
+}
+
+CIntroLevel::~CIntroLevel()
+{
+	Engine->unRegisterForEvents(this);
+}
+
+bool CIntroLevel::event(const SEvent & event)
+{
+	switch (event.EventType)
+	{
+		case EET_KEY_INPUT_EVENT:
+		{
+			// Pressing P in this level runs the barrel level
+			if (event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
+			{
+				Engine->stop(CGame::ET_START);
+				return true;
+			}
+			return false;
+		}
+
+		default:
+			return false;
+			break;
+	}
+
+	return false;
+}
+
+void CIntroLevel::draw()
+{
+	CLevel::draw();
+	core::dimension2d<u32> screenSize = Engine->Driver->getScreenSize();
+	Engine->Driver->draw2DImage(
+		menu,
+		rect<s32>(0, 0, screenSize.Width, screenSize.Height),
+		rect<s32>(0, 0, menu->getOriginalSize().Width, menu->getOriginalSize().Height),
+		0, 0, true
+	);
+}
+
+

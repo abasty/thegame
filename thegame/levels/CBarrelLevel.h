@@ -44,7 +44,7 @@ public:
 	CMeteorFactory* meteors;
 
 	CBarrelLevel();
-	~CBarrelLevel();
+	virtual ~CBarrelLevel();
 	virtual bool event(const SEvent& event);
 	static const int MaxContacts = 1;
 	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);

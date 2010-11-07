@@ -18,6 +18,7 @@
 
 #include "CEngine.h"
 #include "CEntity.h"
+#include "CAutomata.h"
 
 using namespace irr;
 using namespace irr::scene;
@@ -399,19 +400,23 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 	}
 }
 
-void CEngine::stop()
+void CEngine::stop(s32 delta)
 {
 	isRunning = false;
+	stopDelta = delta;
 }
 
-void CEngine::start()
+s32 CEngine::start()
 {
 	isRunning = true;
 	while(isRunning)
 	{
 		// Check device and driver
 		if (!Device->run() || !Driver)
+		{
+			stop(CAutomata::ET_NONE);
 			break;
+		}
 
 		// Adjust frame rate
 		if (Timer->getRealTime() < FrameNextTime)
@@ -434,4 +439,5 @@ void CEngine::start()
 		Level->draw();
 		Driver->endScene();
 	}
+	return stopDelta;
 }

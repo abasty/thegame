@@ -73,6 +73,10 @@ public:
 		ES_NONE = -1
 	};
 
+	enum E_TRANSITION {
+		ET_NONE = -1
+	};
+
 	s32 state;
 
 	// To share the same automata graph between several objects use this
