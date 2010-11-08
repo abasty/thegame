@@ -25,6 +25,7 @@
 using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
+using namespace irr::video;
 
 using namespace d3;
 
@@ -39,6 +40,7 @@ private:
 	gui::IGUIFont* ScoreFont;
 	u32 weapon2_last_t;
 	bool weapon2;
+	ITexture* menu;
 
 public:
 	CMeteorFactory* meteors;

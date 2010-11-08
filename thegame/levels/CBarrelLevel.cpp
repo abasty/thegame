@@ -29,6 +29,8 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
 	Engine->Device->getCursorControl()->setVisible(false);
 	
+	menu = Engine->Driver->getTexture("media/menu/pause.png");
+
 	aim = Engine->Driver->getTexture("media/particles/aim.bmp");
 	Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));
 	
@@ -305,5 +307,14 @@ void CBarrelLevel::draw()
 		video::SColor moveHudColor(0xff7a69b8);
 		Engine->Driver->draw2DPolygon(position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
 		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
+	}
+	else
+	{
+		Engine->Driver->draw2DImage(
+			menu,
+			rect<s32>(0, 0, screenSize.Width, screenSize.Height),
+			rect<s32>(0, 0, menu->getOriginalSize().Width, menu->getOriginalSize().Height),
+			0, 0, true
+		);
 	}
 }
