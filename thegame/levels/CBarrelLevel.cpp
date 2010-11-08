@@ -77,41 +77,60 @@ CBarrelLevel::~CBarrelLevel()
 	dJointGroupDestroy(PhysicsContactGroupID);
 	Engine->unRegisterForEvents(this);
 	delete meteors;
+
+	// If the game has been paused in this level
+	if (Engine->Timer->isStopped())
+		Engine->Timer->start();
 }
 
 bool CBarrelLevel::event(const SEvent& event)
 {
-	if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && meteors->hilighted))
+	// Pause key
+	if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
 	{
-		meteors->selected = meteors->hilighted;
-//			dBodySetAngularVel(meteors->selected->bodyID, 20, 0, 0);
-		vector3df v = (spacecraft->node->getPosition() - meteors->selected->node->getPosition()).normalize() * 3E5;
-		dBodyAddForce(meteors->selected->bodyID, v.X, v.Y, v.Z);
-		meteors->launched = 0;  
+		if (Engine->Timer->isStopped())
+			Engine->Timer->start();
+		else
+		{
+			Engine->Timer->stop();
+			weapon2 = false;
+		}
 		return true;
 	}
-	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP && meteors->selected))
+
+	// Mouse Buttons
+	if (!Engine->Timer->isStopped())
 	{
-		matrix4 m;
-		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
-		vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
-		m.transformVect(toZ);						// look forward after applying the node rotation matrix
-		toZ = toZ.normalize() * 500;
-		dBodySetLinearVel(meteors->selected->bodyID, toZ.X, toZ.Y, toZ.Z);
-		meteors->selected->node->setVisible(true);
-		meteors->launched = meteors->selected;
-		meteors->selected = 0;
-		return true;	
+		if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && meteors->hilighted))
+		{
+			meteors->selected = meteors->hilighted;
+	//			dBodySetAngularVel(meteors->selected->bodyID, 20, 0, 0);
+			vector3df v = (spacecraft->node->getPosition() - meteors->selected->node->getPosition()).normalize() * 3E5;
+			dBodyAddForce(meteors->selected->bodyID, v.X, v.Y, v.Z);
+			meteors->launched = 0;
+			return true;
+		}
+		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP && meteors->selected))
+		{
+			matrix4 m;
+			m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
+			vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
+			m.transformVect(toZ);						// look forward after applying the node rotation matrix
+			toZ = toZ.normalize() * 500;
+			dBodySetLinearVel(meteors->selected->bodyID, toZ.X, toZ.Y, toZ.Z);
+			meteors->selected->node->setVisible(true);
+			meteors->launched = meteors->selected;
+			meteors->selected = 0;
+			return true;
+		}
+		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)))
+		{
+			weapon2 = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
+			return true;
+		}
 	}
-	else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)))
-	{
-		weapon2 = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
-		return true;	
-	}
-	else
-	{
-		return false;
-	}
+
+	return false;
 }
 
 void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
@@ -281,8 +300,10 @@ void CBarrelLevel::draw()
 	Engine->Driver->draw3DLine(position,position + toX * 10, video::SColor(255, 255, 0, 0));
     	
 */
-	video::SColor moveHudColor(0xff7a69b8);
-	Engine->Driver->draw2DPolygon(position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
-	Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
-
+	if (!Engine->Timer->isStopped())
+	{
+		video::SColor moveHudColor(0xff7a69b8);
+		Engine->Driver->draw2DPolygon(position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
+		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
+	}
 }

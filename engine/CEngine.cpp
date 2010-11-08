@@ -427,7 +427,7 @@ s32 CEngine::run()
 		FrameNextTime = Timer->getRealTime() + dt_ms;
 		
 		// Step current level
-		if (Level->isRunning)
+		if (!Timer->isStopped())
 			Level->step(Timer->getTime());
 		
 		// TODO: here we can jump over frames if needed

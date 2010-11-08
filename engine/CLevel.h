@@ -32,7 +32,6 @@ public:
 	dWorldID PhysicsWorldID;
 	dSpaceID PhysicsSpaceID;
 	dSpaceID PhysicsHitboxesSpaceID;
-	bool isRunning;
 
 	CLevel();
 	virtual ~CLevel();

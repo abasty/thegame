@@ -32,7 +32,6 @@ namespace d3
         PhysicsWorldID = 0;
         PhysicsSpaceID = 0;
         PhysicsHitboxesSpaceID = 0;
-        isRunning = true;
     }
 
     CLevel::~CLevel()
@@ -81,12 +80,16 @@ namespace d3
 
     void CLevel::step(u32 t)
     {
+    	if (Engine->Timer->isStopped())
+    		return;
+
         if(PhysicsWorldID)
             dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 
         updateEntitiesFromBodies();
         Engine->updateBones();
         Engine->updateGeoms();
+
         if(PhysicsHitboxesSpaceID)
             dSpaceCollide(PhysicsHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
 
