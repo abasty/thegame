@@ -15,6 +15,7 @@ CIntroLevel::CIntroLevel()
 	Engine->registerForEvents(this);
 
 	menu = Engine->Driver->getTexture("media/menu/menu.png");
+	back = Engine->Driver->getTexture("media/images/M42.jpeg");
 }
 
 CIntroLevel::~CIntroLevel()
@@ -31,7 +32,7 @@ bool CIntroLevel::event(const SEvent & event)
 			// Pressing P in this level runs the barrel level
 			if (event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
 			{
-				Engine->stop(CGame::ET_START);
+				Engine->exit(CGame::ET_START);
 				return true;
 			}
 			return false;
@@ -49,6 +50,12 @@ void CIntroLevel::draw()
 {
 	CLevel::draw();
 	core::dimension2d<u32> screenSize = Engine->Driver->getScreenSize();
+	Engine->Driver->draw2DImage(
+		back,
+		rect<s32>(0, 0, screenSize.Width, screenSize.Height),
+		rect<s32>(0, 0, back->getOriginalSize().Width, back->getOriginalSize().Height),
+		0, 0, true
+	);
 	Engine->Driver->draw2DImage(
 		menu,
 		rect<s32>(0, 0, screenSize.Width, screenSize.Height),

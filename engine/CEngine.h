@@ -18,6 +18,7 @@
 
 #include "CLevel.h"
 #include "IEventSensible.h"
+#include "IRunnable.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -27,7 +28,7 @@ namespace d3 {
 
 //class CPhysicsSceneNode;
 
-class CEngine
+class CEngine : public IRunnable
 {
 	private:
 		list<IEventSensible*> EventSensibleList;
@@ -50,8 +51,6 @@ class CEngine
 		bool IntegratorHasRun;
 		int Width;
 		int Height;
-		bool isRunning;
-		s32 stopDelta;
 
 		CLevel* Level;
 		
@@ -63,10 +62,14 @@ class CEngine
 		int ArgC;
 		char** ArgV;
 		
+		// IEventSensible
 		virtual bool event(const SEvent& event);
-		s32 start();
-		void stop(s32 delta);
 		
+		// IRunnable
+		virtual s32 run();
+		virtual void exit(s32 status = -1);
+
+		// CEngine
 		void registerForEvents(IEventSensible* eventSensible);
 		void unRegisterForEvents(IEventSensible* eventSensible);
 		bool doEvents(const SEvent& event);

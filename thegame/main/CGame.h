@@ -17,11 +17,13 @@
 
 
 #include "CEngine.h"
+#include "IEventSensible.h"
+#include "IRunnable.h"
 #include "CAutomata.h"
 
 using namespace d3;
 
-class CGame : public IEventSensible, public CAutomata
+class CGame : public IEventSensible, public IRunnable, public CAutomata
 {
 public:
 	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
@@ -47,7 +49,6 @@ public:
 
 	static SAutomataRecord automataDefinition[];
 
-	bool isRunning;
 	u32 Score;
 	u32 Record;
 
@@ -58,15 +59,16 @@ public:
 	virtual bool event(const SEvent& event);
 	
 	// CAutomata
-	virtual void enter(SAutomataRecord* s, void* data);
-	virtual void exit(SAutomataRecord* s, void* data);
+	virtual void enterState(SAutomataRecord* s, void* data);
+	virtual void exitState(SAutomataRecord* s, void* data);
 
 	// CGame
 	void addScore(u32 points);
 	s32 getIdFromType(u32 type) { return 1 << type; };
 
-	void start();
-	void stop();
+	// IRunnable
+	virtual s32 run();
+	virtual void exit(s32 status = -1);
 };
 
 extern CGame* Game;

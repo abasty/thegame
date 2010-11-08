@@ -400,13 +400,13 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 	}
 }
 
-void CEngine::stop(s32 delta)
+void CEngine::exit(s32 status)
 {
 	isRunning = false;
-	stopDelta = delta;
+	exitStatus = status;
 }
 
-s32 CEngine::start()
+s32 CEngine::run()
 {
 	isRunning = true;
 	while(isRunning)
@@ -414,7 +414,7 @@ s32 CEngine::start()
 		// Check device and driver
 		if (!Device->run() || !Driver)
 		{
-			stop(CAutomata::ET_NONE);
+			exit(CAutomata::ET_NONE);
 			break;
 		}
 
@@ -439,5 +439,5 @@ s32 CEngine::start()
 		Level->draw();
 		Driver->endScene();
 	}
-	return stopDelta;
+	return exitStatus;
 }

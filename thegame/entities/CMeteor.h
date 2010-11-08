@@ -71,8 +71,8 @@ private:
 	void addFireEffect();
 	void addExplodeEffect();
 	
-	virtual void enter(SAutomataRecord* s, void* data);
-	virtual void exit(SAutomataRecord* s, void* data) {};
+	virtual void enterState(SAutomataRecord* s, void* data);
+	virtual void exitState(SAutomataRecord* s, void* data) {};
 	virtual void step(u32 t);
 	virtual u32 getType() { return CGame::EET_METEOR; };
 	

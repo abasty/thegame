@@ -20,6 +20,7 @@ class CIntroLevel : public CLevel, public IEventSensible
 {
 private:
 	ITexture* menu;
+	ITexture* back;
 
 public:
 	CIntroLevel();

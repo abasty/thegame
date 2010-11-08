@@ -91,10 +91,10 @@ public:
 
 	virtual ~CAutomata();
 	
-	virtual void delta(s32 d);
-	virtual void delta(s32 d, void* data);
-	virtual void enter(SAutomataRecord* s, void* data) = 0;
-	virtual void exit(SAutomataRecord* s, void* data) = 0;
+	virtual void transition(s32 delta);
+	virtual void transition(s32 delta, void* data);
+	virtual void enterState(SAutomataRecord* s, void* data) = 0;
+	virtual void exitState(SAutomataRecord* s, void* data) = 0;
 };
 
 }

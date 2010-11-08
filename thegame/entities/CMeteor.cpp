@@ -160,7 +160,7 @@ void CMeteor::addExplodeEffect()
 	}
 }
 
-void CMeteor::enter(SAutomataRecord* s, void* data) 
+void CMeteor::enterState(SAutomataRecord* s, void* data) 
 {
 	if (s->delta == ET_COLLISION)
 	{
@@ -219,7 +219,7 @@ void CMeteor::step(u32 t)
 		Factory->removeMeteor(this);
 		
 	if (StateTime < t)
-		delta(ET_TIMEOUT, 0);
+		transition(ET_TIMEOUT, 0);
 }
 
 void CMeteor::collision(CEntity* e)
@@ -232,18 +232,18 @@ void CMeteor::collision(CEntity* e)
 		{
 			CMeteor* m = (CMeteor*) e;
 			if (Factory->launched == this || m->ExplodingPS)	// TODO test with m->state once #29 implemented
-				delta(ET_COLLISION, e); 
+				transition(ET_COLLISION, e); 
 			break;
 		}
 		
 		case CGame::EET_LASER:
 			Game->addScore(15);
 		case CGame::EET_SHUTTLE:
-			delta(ET_BIG_THING_COLLISION, e);
+			transition(ET_BIG_THING_COLLISION, e);
 			break;
 			
 		case CGame::EET_SPACECRAFT:
-			delta(ET_BIG_THING_COLLISION, e);
+			transition(ET_BIG_THING_COLLISION, e);
 			break;
 
 		default:			

@@ -22,23 +22,29 @@ CGame* Game = NULL;
 
 SAutomataRecord CGame::automataDefinition[] =
 {
+	// Virtual start state
 	{ CGame::ES_START, CGame::ET_START, CGame::ES_INTRO },
 
+	// Intro state
 	{ CGame::ES_INTRO, CGame::ET_START, CGame::ES_PLAY },
 	{ CGame::ES_INTRO, CGame::ET_STOP, CGame::ES_END },
 
+	// Playing state
 	{ CGame::ES_PLAY, CGame::ET_STOP, CGame::ES_INTRO },
 
+	// Virtual end state
 	{ CGame::ES_END, CAutomata::ET_NONE, CAutomata::ES_NONE },
 
+	// End of state list
 	{ CAutomata::ES_NONE, CAutomata::ET_NONE, CAutomata::ES_NONE },
 };
 
-CGame::CGame(int argc, char* argv[]) : CAutomata(CGame::automataDefinition), isRunning(false), Score(0), Record(5000)
+CGame::CGame(int argc, char* argv[]) : CAutomata(CGame::automataDefinition), Score(0), Record(5000)
 {
 	Engine = new CEngine(argc, argv);
 	Engine->Device->setWindowCaption(L"The Game");
 	Engine->registerForEvents(this);
+	isRunning = false;
 }
 
 CGame::~CGame()
@@ -47,7 +53,24 @@ CGame::~CGame()
 	delete Engine;
 }
 
-void CGame::enter(SAutomataRecord* s, void* data)
+s32 CGame::run()
+{
+	isRunning = true;
+	transition(ET_START);
+	while (isRunning && Engine->Device->run() && Engine->Driver)
+	{
+		Game->transition(Engine->run());
+	}
+	return exitStatus;
+}
+
+void CGame::exit(s32 status)
+{
+	isRunning = false;
+	exitStatus = status;
+}
+
+void CGame::enterState(SAutomataRecord* s, void* data)
 {
 	switch (state)
 	{
@@ -62,14 +85,14 @@ void CGame::enter(SAutomataRecord* s, void* data)
 
 		// ES_END is a not a level but a state to quit the game
 		case ES_END:
-			stop();
+			exit();
 			break;
 	}
 }
 
-void CGame::exit(SAutomataRecord* s, void* data)
+void CGame::exitState(SAutomataRecord* s, void* data)
 {
-	// delete levels when exiting
+	// delete real levels when exiting
 	switch (state)
 	{
 		case ES_INTRO:
@@ -89,17 +112,16 @@ bool CGame::event(const SEvent& event)
 			// As it is declared here, it overrides level events.
 			if (event.KeyInput.Key == 27 && event.KeyInput.PressedDown)
 			{
-				Engine->stop(ET_STOP);
+				Engine->exit(ET_STOP);
 				return true;
 			}
-			return false;
 		}
 
 		default:
 			return false;
 			break;
 	}
-	
+
 	return false;
 }
 
@@ -110,25 +132,10 @@ void CGame::addScore(u32 points)
 		Record = Score;
 }
 
-void CGame::start()
-{
-	isRunning = true;
-	delta(ET_START);
-	while (isRunning && Engine->Device->run() && Engine->Driver)
-	{
-		Game->delta(Engine->start());
-	}
-}
-
-void CGame::stop()
-{
-	isRunning = false;
-}
-
 int main (int argc, char **argv)
 {
 	Game = new CGame(argc, argv);
-	Game->start();
+	Game->run();
 	delete Game;
 
 	return EXIT_SUCCESS;
