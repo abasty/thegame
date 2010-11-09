@@ -44,7 +44,6 @@ public:
 	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
 	virtual void draw();
-	virtual void stop();
 
 	// Entity related methods
 	CEntity* addEntity(CEntity* anEntity);

@@ -29,11 +29,11 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
 	Engine->Device->getCursorControl()->setVisible(false);
 	
-	menu = Engine->Driver->getTexture("media/menu/pause.png");
-
+	// TODO First texture sometimes fails to load correctly
 	aim = Engine->Driver->getTexture("media/particles/aim.bmp");
+	menu = Engine->Driver->getTexture("media/menu/pause.png");
 	Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));
-	
+
 	PhysicsWorldID = dWorldCreate();
 	PhysicsSpaceID = dSimpleSpaceCreate(0);
 	PhysicsContactGroupID = dJointGroupCreate(0);
@@ -256,9 +256,25 @@ void CBarrelLevel::step(u32 t)
 
 void CBarrelLevel::draw()
 {
-	CLevel::draw();
 	core::dimension2d<u32> screenSize = Engine->Driver->getScreenSize();
-	 	
+
+	CLevel::draw();
+
+	if (Engine->Timer->isStopped())
+	{
+		// Sometimes displays a white texture. Does not rely on sizes nor use of alpha, nor color
+		// Like the texture itself is corrupted. Memory problem on the device ?
+		Engine->Driver->draw2DImage(
+			menu,
+			rect<s32>(0, 0, screenSize.Width, screenSize.Height),
+			rect<s32>(0, 0, menu->getOriginalSize().Width, menu->getOriginalSize().Height),
+			0, 0, true
+		);
+
+/*		stringc tmp = stringc(menu->getOriginalSize().Width) + "x" + stringc(menu->getOriginalSize().Height);
+		Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
+	}
+
 	Engine->Driver->draw2DImage(aim, position2d<s32>(screenSize.Width / 2 - 16,screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
 
 	wchar_t scoreStr[64];
@@ -300,21 +316,13 @@ void CBarrelLevel::draw()
 	Engine->Driver->draw3DLine(position,position + toZ * 100, video::SColor(255, 0, 0, 255)); 	
 	Engine->Driver->draw3DLine(position,position + toY * 10, video::SColor(255, 0, 255, 0)); 	
 	Engine->Driver->draw3DLine(position,position + toX * 10, video::SColor(255, 255, 0, 0));
-    	
 */
+
 	if (!Engine->Timer->isStopped())
 	{
 		video::SColor moveHudColor(0xff7a69b8);
 		Engine->Driver->draw2DPolygon(position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
 		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
 	}
-	else
-	{
-		Engine->Driver->draw2DImage(
-			menu,
-			rect<s32>(0, 0, screenSize.Width, screenSize.Height),
-			rect<s32>(0, 0, menu->getOriginalSize().Width, menu->getOriginalSize().Height),
-			0, 0, true
-		);
-	}
+
 }
