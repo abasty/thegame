@@ -32,7 +32,7 @@ bool CIntroLevel::handleEvent(const SEvent & event)
 			// Pressing P in this level runs the barrel level
 			if (event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
 			{
-				Engine->exit(CGame::ET_START);
+				Engine->exitLoop(CGame::ET_START);
 				return true;
 			}
 			return false;

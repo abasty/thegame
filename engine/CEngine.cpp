@@ -33,7 +33,7 @@ class CCoreEventReceiver : public IEventReceiver
 
  		virtual bool OnEvent(const SEvent& event)
  		{
- 			return Engine->doEvents(event);
+ 			return Engine->dispatchEvent(event);
  		};
 };
 
@@ -207,7 +207,7 @@ CEngine::CEngine(int argc, char* argv[])
 			extension.make_lower();
 			
 			printf("Loading %s\n", filename.c_str());
-			mediaLoad(filename.c_str());
+			loadMediaFile(filename.c_str());
 			if (LastLoadedModel && Scale != 1.0) 
 			{
 				LastLoadedModel->setScale(core::vector3df(Scale, Scale, Scale));
@@ -252,11 +252,6 @@ CEngine::~CEngine()
 	fflush(stdout);
 }
 
-bool CEngine::event(const SEvent& event)
-{
-	return false;
-}
-
 // Called by the renderer after device->run() and before drawing. At this time all visible irrlicht objects
 // have been updated. We then update irrlicht physic objects and related ODE objetcs.
 void CEngine::updateBones(void)
@@ -283,7 +278,7 @@ void CEngine::updateGeoms(void)
 	}*/
 }
 
-void* CEngine::mediaLoad(const c8* fn)
+void* CEngine::loadMediaFile(const c8* fn)
 {
 	// modify the name if it a .pk3 file
 
@@ -360,7 +355,7 @@ void CEngine::unRegisterForEvents(IEventHandler *eventHandler)
 	}
 }
 
-bool CEngine::doEvents(const SEvent& event)
+bool CEngine::dispatchEvent(const SEvent& event)
 {
 	bool handled = false;
 	for(list<IEventHandler*>::Iterator i = Engine->eventHandlerList.begin(); i != Engine->eventHandlerList.end(); i++)
@@ -400,13 +395,13 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 	}
 }
 
-void CEngine::exit(s32 status)
+void CEngine::exitLoop(s32 status)
 {
 	isRunning = false;
 	exitStatus = status;
 }
 
-s32 CEngine::run()
+s32 CEngine::runLoop()
 {
 	isRunning = true;
 	while(isRunning)
@@ -414,7 +409,7 @@ s32 CEngine::run()
 		// Check device and driver
 		if (!Device->run() || !Driver)
 		{
-			exit(CAutomata::ET_NONE);
+			exitLoop(CAutomata::ET_NONE);
 			break;
 		}
 

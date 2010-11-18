@@ -18,7 +18,7 @@
 
 #include "CLevel.h"
 #include "IEventHandler.h"
-#include "IRunnable.h"
+#include "ILoop.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -26,9 +26,7 @@ using namespace irrklang;
 
 namespace d3 {
 
-//class CPhysicsSceneNode;
-
-class CEngine : public IRunnable
+class CEngine : public ILoop
 {
 	private:
 		list<IEventHandler*> eventHandlerList;
@@ -57,22 +55,19 @@ class CEngine : public IRunnable
 		CEngine(int argc, char* argv[]);
 		virtual ~CEngine();
 				
-		void* mediaLoad(const c8* fn);
+		void* loadMediaFile(const c8* fn);
 		
 		int ArgC;
 		char** ArgV;
 		
-		// IeventHandler
-		virtual bool event(const SEvent& event);
-		
-		// IRunnable
-		virtual s32 run();
-		virtual void exit(s32 status = -1);
+		// ILoop
+		virtual s32 runLoop();
+		virtual void exitLoop(s32 status = -1);
 
 		// CEngine
 		void registerForEvents(IEventHandler* eventHandler);
 		void unRegisterForEvents(IEventHandler* eventHandler);
-		bool doEvents(const SEvent& event);
+		bool dispatchEvent(const SEvent& event);
 
 		void updateBones(void);
 		void updateGeoms(void);

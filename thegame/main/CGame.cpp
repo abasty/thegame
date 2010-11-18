@@ -53,18 +53,16 @@ CGame::~CGame()
 	delete Engine;
 }
 
-s32 CGame::run()
+s32 CGame::runLoop()
 {
 	isRunning = true;
 	transition(ET_START);
 	while (isRunning && Engine->Device->run() && Engine->Driver)
-	{
-		Game->transition(Engine->run());
-	}
+		transition(Engine->runLoop());
 	return exitStatus;
 }
 
-void CGame::exit(s32 status)
+void CGame::exitLoop(s32 status)
 {
 	isRunning = false;
 	exitStatus = status;
@@ -85,7 +83,7 @@ void CGame::enterState(SAutomataRecord* s, void* data)
 
 		// ES_END is a not a level but a state to quit the game
 		case ES_END:
-			exit();
+			exitLoop();
 			break;
 	}
 }
@@ -112,7 +110,7 @@ bool CGame::handleEvent(const SEvent& event)
 			// As it is declared here, it overrides level events.
 			if (event.KeyInput.Key == 27 && event.KeyInput.PressedDown)
 			{
-				Engine->exit(ET_STOP);
+				Engine->exitLoop(ET_STOP);
 				return true;
 			}
 		}
@@ -135,7 +133,7 @@ void CGame::addScore(u32 points)
 int main (int argc, char **argv)
 {
 	Game = new CGame(argc, argv);
-	Game->run();
+	Game->runLoop();
 	delete Game;
 
 	return EXIT_SUCCESS;

@@ -18,12 +18,12 @@
 
 #include "CEngine.h"
 #include "IEventHandler.h"
-#include "IRunnable.h"
+#include "ILoop.h"
 #include "CAutomata.h"
 
 using namespace d3;
 
-class CGame : public IEventHandler, public IRunnable, public CAutomata
+class CGame : public IEventHandler, public ILoop, public CAutomata
 {
 public:
 	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
@@ -67,8 +67,8 @@ public:
 	s32 getIdFromType(u32 type) { return 1 << type; };
 
 	// IRunnable
-	virtual s32 run();
-	virtual void exit(s32 status = -1);
+	virtual s32 runLoop();
+	virtual void exitLoop(s32 status = -1);
 };
 
 extern CGame* Game;
