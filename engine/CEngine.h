@@ -17,7 +17,7 @@
 #include "ode/ode.h"
 
 #include "CLevel.h"
-#include "IEventSensible.h"
+#include "IEventHandler.h"
 #include "IRunnable.h"
 
 using namespace irr;
@@ -31,7 +31,7 @@ namespace d3 {
 class CEngine : public IRunnable
 {
 	private:
-		list<IEventSensible*> EventSensibleList;
+		list<IEventHandler*> eventHandlerList;
 		  
 	public:
 		ISoundEngine* Sound;
@@ -62,7 +62,7 @@ class CEngine : public IRunnable
 		int ArgC;
 		char** ArgV;
 		
-		// IEventSensible
+		// IeventHandler
 		virtual bool event(const SEvent& event);
 		
 		// IRunnable
@@ -70,8 +70,8 @@ class CEngine : public IRunnable
 		virtual void exit(s32 status = -1);
 
 		// CEngine
-		void registerForEvents(IEventSensible* eventSensible);
-		void unRegisterForEvents(IEventSensible* eventSensible);
+		void registerForEvents(IEventHandler* eventHandler);
+		void unRegisterForEvents(IEventHandler* eventHandler);
 		bool doEvents(const SEvent& event);
 
 		void updateBones(void);

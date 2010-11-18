@@ -9,14 +9,14 @@
 #define CINTROLEVEL_H_
 
 #include "CLevel.h"
-#include "IEventSensible.h"
+#include "IEventHandler.h"
 #include "irrlicht.h"
 
 using namespace d3;
 using namespace irr;
 using namespace irr::video;
 
-class CIntroLevel : public CLevel, public IEventSensible
+class CIntroLevel : public CLevel, public IEventHandler
 {
 private:
 	ITexture* menu;
@@ -26,7 +26,7 @@ public:
 	CIntroLevel();
 	virtual ~CIntroLevel();
 
-	virtual bool event(const SEvent& event);
+	virtual bool handleEvent(const SEvent& event);
 	virtual void draw();
 };
 

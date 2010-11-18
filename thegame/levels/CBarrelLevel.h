@@ -29,7 +29,7 @@ using namespace irr::video;
 
 using namespace d3;
 
-class CBarrelLevel : public CLevel, public IEventSensible
+class CBarrelLevel : public CLevel, public IEventHandler
 {
 private:
 	CSpacecraft* spacecraft;
@@ -47,7 +47,7 @@ public:
 
 	CBarrelLevel();
 	virtual ~CBarrelLevel();
-	virtual bool event(const SEvent& event);
+	virtual bool handleEvent(const SEvent& event);
 	static const int MaxContacts = 1;
 	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
 	virtual void step(u32 t);

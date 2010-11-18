@@ -23,7 +23,7 @@ CIntroLevel::~CIntroLevel()
 	Engine->unRegisterForEvents(this);
 }
 
-bool CIntroLevel::event(const SEvent & event)
+bool CIntroLevel::handleEvent(const SEvent & event)
 {
 	switch (event.EventType)
 	{

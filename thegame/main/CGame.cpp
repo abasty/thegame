@@ -102,7 +102,7 @@ void CGame::exitState(SAutomataRecord* s, void* data)
 	}
 }
 
-bool CGame::event(const SEvent& event)
+bool CGame::handleEvent(const SEvent& event)
 {
 	switch (event.EventType)
 	{

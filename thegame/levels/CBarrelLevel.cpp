@@ -85,7 +85,7 @@ CBarrelLevel::~CBarrelLevel()
 		Engine->Timer->start();
 }
 
-bool CBarrelLevel::event(const SEvent& event)
+bool CBarrelLevel::handleEvent(const SEvent& event)
 {
 	// Pause key
 	if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)

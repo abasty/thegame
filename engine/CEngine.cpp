@@ -343,18 +343,18 @@ void* CEngine::mediaLoad(const c8* fn)
 	return LastLoadedModel;
 }
 
-void CEngine::registerForEvents(IEventSensible *eventSensible)
+void CEngine::registerForEvents(IEventHandler *eventHandler)
 {
-	EventSensibleList.push_back(eventSensible);
+	eventHandlerList.push_back(eventHandler);
 }
 
-void CEngine::unRegisterForEvents(IEventSensible *eventSensible)
+void CEngine::unRegisterForEvents(IEventHandler *eventHandler)
 {
-	for(list<IEventSensible*>::Iterator i = EventSensibleList.begin(); i != EventSensibleList.end(); i++)
+	for(list<IEventHandler*>::Iterator i = eventHandlerList.begin(); i != eventHandlerList.end(); i++)
 	{
-		if (*i == eventSensible)
+		if (*i == eventHandler)
 		{
-			EventSensibleList.erase(i);
+			eventHandlerList.erase(i);
 			break;
 		}
 	}
@@ -363,8 +363,8 @@ void CEngine::unRegisterForEvents(IEventSensible *eventSensible)
 bool CEngine::doEvents(const SEvent& event)
 {
 	bool handled = false;
-	for(list<IEventSensible*>::Iterator i = Engine->EventSensibleList.begin(); i != Engine->EventSensibleList.end(); i++)
-		if ((handled = (*i)->event(event)))
+	for(list<IEventHandler*>::Iterator i = Engine->eventHandlerList.begin(); i != Engine->eventHandlerList.end(); i++)
+		if ((handled = (*i)->handleEvent(event)))
 			break;
 	return handled;
 }

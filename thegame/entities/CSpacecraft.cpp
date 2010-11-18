@@ -108,7 +108,7 @@ void rotateAround2(scene::ISceneNode *node, const core::vector3df &origin,
 //   cout << "X: " << newRot.X << ", Y: " << newRot.Y << ", Z: " << newRot.Z       <<endl;
 }
 
-bool CSpacecraft::event(const SEvent& event)
+bool CSpacecraft::handleEvent(const SEvent& event)
 {
 	switch (event.EventType)
 	{

@@ -10,8 +10,8 @@
 //
 //
 
-#ifndef IEVENTSENSIBLE_H_
-#define IEVENTSENSIBLE_H_
+#ifndef IEVENTHANDLER_H_
+#define IEVENTHANDLER_H_
 
 #include "irrlicht.h"
 
@@ -20,11 +20,11 @@ using namespace irr;
 namespace d3
 {
 	
-class IEventSensible
+class IEventHandler
 {
 public:
-	virtual bool event(const SEvent& event) = 0;
+	virtual bool handleEvent(const SEvent& event) = 0;
 };
 
 }
-#endif /*IEVENTSENSIBLE_H_*/
+#endif /*IEVENTHANDLER_H_*/

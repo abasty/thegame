@@ -24,7 +24,7 @@ using namespace irr::core;
 using namespace irr::scene;
 using namespace d3;
 
-class CSpacecraft :  public CEntity, public IEventSensible
+class CSpacecraft :  public CEntity, public IEventHandler
 {
 private:
 	gui::ICursorControl *CursorControl;
@@ -48,7 +48,7 @@ public:
 	CSpacecraft();
 	~CSpacecraft();
 
-	virtual bool event(const SEvent& event);
+	virtual bool handleEvent(const SEvent& event);
 
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e);	
