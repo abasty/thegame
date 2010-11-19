@@ -38,9 +38,9 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	Engine->Smgr->getMeshManipulator()->transform(mesh, r);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, s);
 	Ship = Engine->Smgr->addMeshSceneNode(mesh, node, Game->getIdFromType(getType()));
-//	Ship->setMaterialTexture(0, Engine->Driver->getTexture("media/sbird/elian.jpg"));
-	Ship->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar.jpeg"));
-	Ship->setMaterialType(video::EMT_SPHERE_MAP);
+	Ship->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
+	Ship->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
+	Ship->setMaterialType(video::EMT_REFLECTION_2_LAYER);
 
 //	ship->setMaterialFlag(video::EMF_LIGHTING, false);
 
