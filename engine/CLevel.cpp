@@ -20,13 +20,14 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-//		list<CPhysicsSceneNode*> Geoms;
-//		list<CPhysicsSceneNode*> Geoms;
 namespace d3
 {
     CLevel::CLevel()
     {
+    	if (Engine->Level)
+    		delete Engine->Level;
         Engine->Level = this;
+
         SkyBox = 0;
         Background = video::SColor(255, 180, 180, 180);
         PhysicsWorldID = 0;

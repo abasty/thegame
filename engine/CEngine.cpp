@@ -364,6 +364,18 @@ bool CEngine::dispatchEvent(const SEvent& event)
 	return handled;
 }
 
+void d3::CEngine::runLevel(CLevel *level)
+{
+	// this->Level is set to level in CLevel constructor
+}
+
+void d3::CEngine::exitCurrentLevel()
+{
+	if (Level)
+		delete Level;
+	// this->Level is set to 0 in CLevel destructor
+}
+
 void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 {
 	if (dGeomIsSpace (o1) || dGeomIsSpace (o2))
@@ -409,7 +421,7 @@ s32 CEngine::runLoop()
 		// Check device and driver
 		if (!Device->run() || !Driver)
 		{
-			exitLoop(CAutomata::ET_NONE);
+			exitLoop(CAutomata::ET_ERROR);
 			break;
 		}
 

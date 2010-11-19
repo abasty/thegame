@@ -38,6 +38,11 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	PhysicsSpaceID = dSimpleSpaceCreate(0);
 	PhysicsContactGroupID = dJointGroupCreate(0);
 
+//	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/tycho2.jpeg"), 16, 16, 1);
+//	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/yale8.jpeg"), 16, 16, 1);
+	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/hipp2.jpeg"), 128, 64, 1);
+
+#if 0
 	SkyBox = Engine->Smgr->addSkyBoxSceneNode(
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
@@ -47,6 +52,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 		Engine->Driver->getTexture("media/skybox/sky.jpg"),
 		0, 0
 	);
+#endif
 	
 	Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
 	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);

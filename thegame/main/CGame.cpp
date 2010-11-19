@@ -28,15 +28,17 @@ SAutomataRecord CGame::automataDefinition[] =
 	// Intro state
 	{ CGame::ES_INTRO, CGame::ET_START, CGame::ES_PLAY },
 	{ CGame::ES_INTRO, CGame::ET_STOP, CGame::ES_END },
+	{ CGame::ES_INTRO, CGame::ET_ERROR, CGame::ES_END },
 
 	// Playing state
 	{ CGame::ES_PLAY, CGame::ET_STOP, CGame::ES_INTRO },
+	{ CGame::ES_PLAY, CGame::ET_ERROR, CGame::ES_END },
 
 	// Virtual end state
-	{ CGame::ES_END, CAutomata::ET_NONE, CAutomata::ES_NONE },
+	{ CGame::ES_END, CGame::ET_NONE, CGame::ES_NONE },
 
 	// End of state list
-	{ CAutomata::ES_NONE, CAutomata::ET_NONE, CAutomata::ES_NONE },
+	{ CGame::ES_NONE, CGame::ET_NONE, CGame::ES_NONE },
 };
 
 CGame::CGame(int argc, char* argv[]) : CAutomata(CGame::automataDefinition), Score(0), Record(5000)
@@ -57,8 +59,13 @@ s32 CGame::runLoop()
 {
 	isRunning = true;
 	transition(ET_START);
-	while (isRunning && Engine->Device->run() && Engine->Driver)
-		transition(Engine->runLoop());
+	while (isRunning)
+	{
+		if (!Engine->Driver || !Engine->Device->run())
+			transition(ET_ERROR);
+		else
+			transition(Engine->runLoop());
+	}
 	return exitStatus;
 }
 
@@ -74,11 +81,11 @@ void CGame::enterState(SAutomataRecord* s, void* data)
 	{
 		// create levels when entering
 		case ES_INTRO:
-			Engine->Level = new CIntroLevel();
+			Engine->runLevel(new CIntroLevel());
 			break;
 
 		case ES_PLAY:
-			Engine->Level = new CBarrelLevel();
+			Engine->runLevel(new CBarrelLevel());
 			break;
 
 		// ES_END is a not a level but a state to quit the game
@@ -95,7 +102,7 @@ void CGame::exitState(SAutomataRecord* s, void* data)
 	{
 		case ES_INTRO:
 		case ES_PLAY:
-			delete Engine->Level;
+			Engine->exitCurrentLevel();
 			break;
 	}
 }

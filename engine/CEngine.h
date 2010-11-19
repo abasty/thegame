@@ -30,7 +30,7 @@ class CEngine : public ILoop
 {
 	private:
 		list<IEventHandler*> eventHandlerList;
-		  
+
 	public:
 		ISoundEngine* Sound;
 		IrrlichtDevice *Device;
@@ -49,8 +49,8 @@ class CEngine : public ILoop
 		bool IntegratorHasRun;
 		int Width;
 		int Height;
-
 		CLevel* Level;
+
 		
 		CEngine(int argc, char* argv[]);
 		virtual ~CEngine();
@@ -68,6 +68,9 @@ class CEngine : public ILoop
 		void registerForEvents(IEventHandler* eventHandler);
 		void unRegisterForEvents(IEventHandler* eventHandler);
 		bool dispatchEvent(const SEvent& event);
+
+		void runLevel(CLevel* level);
+		void exitCurrentLevel();
 
 		void updateBones(void);
 		void updateGeoms(void);

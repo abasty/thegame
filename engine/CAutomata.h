@@ -74,7 +74,8 @@ public:
 	};
 
 	enum E_TRANSITION {
-		ET_NONE = -1
+		ET_NONE = -1,
+		ET_ERROR = -2
 	};
 
 	s32 state;
