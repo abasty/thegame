@@ -3,11 +3,13 @@ export HEADER_DIRS := $(SOURCE_DIRS)
 export GAME_NAME := $(notdir $(CURDIR))
 export ENGINE_DIR := $(CURDIR)/../engine
 export BUILD_DIR := $(CURDIR)/build
+export GCH_DIR := $(ENGINE_DIR)/all.h.gch
 
 all : debug
 
 debug release win32:
 	@mkdir -p $(BUILD_DIR)/$@
+	@mkdir -p $(GCH_DIR)
 	@$(MAKE) -s $@ -f $(ENGINE_DIR)/Makefile.common TARGET=$@
 
 distrib: release win32
@@ -21,6 +23,12 @@ win32-installer: win32
 clean :
 	@echo Cleaning all targets.
 	@-rm -rf $(BUILD_DIR)
+	
+clean-headers :
+	@echo Cleaning headers.
+	@-rm -rf $(GCH_DIR)
+	
+clean-all : clean clean-headers
 
-.PHONY : all debug release clean win32
+.PHONY : all debug release clean win32 clean-headers clean-all
 

@@ -62,14 +62,19 @@ debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/linux/lua/lib -L$(ENGINE_DIR)
 win32: LINK_DIRECTORIES := -L$(ENGINE_DIR)/win32/irrlicht/lib -L$(ENGINE_DIR)/win32/pthreads/lib -L$(ENGINE_DIR)/win32/lua/lib -L$(ENGINE_DIR)/win32/ode/lib -L$(ENGINE_DIR)/win32/irrklang/lib -L$(OBJECTS_DIR)
 
 # CXXFLAGS
-debug: CXXFLAGS := -g -Wall -DLUA_USE_LINUX 
-release: CXXFLAGS := -Wall -fexpensive-optimizations -O3 -DLUA_USE_LINUX
-win32: CXXFLAGS := -Wall -mms-bitfields -D_IRR_STATIC_LIB_ -D__GNUWIN32__ -D_WIN32 -DWIN32 -D_WINDOWS -D_MBCS -D_USRDLL -fexpensive-optimizations -O3
+debug: CXXFLAGS := -g -Wall -DLUA_USE_LINUX -include $(ENGINE_DIR)/all.h -pipe
+release: CXXFLAGS := -Wall -fexpensive-optimizations -O3 -DLUA_USE_LINUX -include $(ENGINE_DIR)/all.h -pipe
+win32: CXXFLAGS := -Wall -mms-bitfields -D_IRR_STATIC_LIB_ -D__GNUWIN32__ -D_WIN32 -DWIN32 -D_WINDOWS -D_MBCS -D_USRDLL -fexpensive-optimizations -O3 -include $(ENGINE_DIR)/all.h -pipe
 
 #### Rules
 
 # Include header dependencies generated in the last build thanks to -MMD
 -include $(wildcard $(OBJECTS_DIR)/*.d)
+
+# pre compiled headers
+$(GCH_DIR)/all.$(TARGET).h.gch : $(ENGINE_DIR)/all.h
+	@echo Generating precompiled header $@
+	$(CXX) $(INCLUDE_DIRECTORIES) -c $(CXXFLAGS) $< -o $@
 
 # Binary
 $(GAME_BINARY) : $(OBJECTS)
@@ -112,6 +117,9 @@ $(BUILD_DIR)/setup.exe :
 	rm -rf Output
 	
 #### Targets
+
+# pre compiled headers
+win32 debug release : $(GCH_DIR)/all.$(TARGET).h.gch
 
 # Binary
 win32 debug release: $(GAME_BINARY)
