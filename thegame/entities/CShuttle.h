@@ -42,8 +42,7 @@ public:
 	}
 
 	// IAutomataEngine wrapper
-	virtual void transition(s32 delta) { _automata->transition(delta); };
-	virtual void transition(s32 delta, void* data) { _automata->transition(delta, data); };
+	virtual void transition(s32 delta, void* data = 0) { _automata->transition(delta, data); };
 	virtual s32 getState() { return _automata->getState(); };
 
 	// IAutomata

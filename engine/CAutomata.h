@@ -67,8 +67,7 @@ public:
 
 	virtual ~CAutomata();
 	
-	virtual void transition(s32 delta);
-	virtual void transition(s32 delta, void* data);
+	virtual void transition(s32 delta, void* data = 0);
 	virtual s32 getState();
 };
 

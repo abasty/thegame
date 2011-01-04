@@ -61,11 +61,6 @@ CAutomata::~CAutomata()
 		delete graph;
 }
 
-void CAutomata::transition(s32 delta)
-{
-	transition(delta, 0);
-}
-
 void CAutomata::transition(s32 delta, void* data)
 {
 	for (SAutomataRecord* s = graph->stateIndexes[state]; s->fromState == state; s++)

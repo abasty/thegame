@@ -39,8 +39,7 @@ struct SAutomataRecord
 
 // The IAutomata interface defines a simple automata interface
 DeclareInterface(IAutomataEngine)
-	virtual void transition(s32 delta) = 0;
-	virtual void transition(s32 delta, void* data) = 0;
+	virtual void transition(s32 delta, void* data = 0) = 0;
 	virtual s32 getState() = 0;
 EndInterface
 
