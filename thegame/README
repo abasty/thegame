@@ -150,6 +150,48 @@ Level-->Engine : end of draw
 end loop
 @enduml
 
+== Automata class diagram  ==
+@startuml
+title Automata class diagram\n<i>IAutomata, IAutomataEngine, CAutomata</i>
+
+class CMyClass {
+}
+
+interface IAutomata {
+	exitState()
+	enterState()
+}
+
+interface IAutomataEngine {
+	transition()
+	getState()
+}
+
+CMyClass--|>IAutomata
+CMyClass..|>IAutomataEngine
+CAutomata--|>IAutomataEngine
+CMyClass "1" *-- "1" CAutomata
+note right of CMyClass
+	If needed CMyClass can
+	implement IAutomataEngine
+	delegating to its
+	CAutomata aggregated object.
+end note
+
+note bottom of CAutomata
+	A CAutomata object maintains
+	a reference to its parent
+	object (the CMyClass object).
+	When state changes, a CAutomata
+	object calls its parent
+	exitState() and enterState().
+	In a way, a CAutomata object
+	delegates these function to its
+	parent.
+end note
+
+@enduml
+
 = TODO =
 
 * Code cleaning and refactoring : refactor source with new guidelines.
