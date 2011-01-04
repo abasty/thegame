@@ -39,14 +39,14 @@ public:
 	virtual ~CAutomataGraph();
 };
 
-// The CAutomata class implements a IAutomata interface : storage class for an
+// The CAutomata class implements a IAutomataEngine interface : storage class for an
 // automata graph, constructors, and transition functions. CAutomata does *not*
 // provide implementation for exitState() and enterState(). You must provide
 // a valid IAutomata interfaced object that implements these two functions.
 // CAutomata delegates these two functions to _automataInterface while _automataInterface
 // generally delegates transition and getState functions to the CAutomata object.
 
-class CAutomata : implements IAutomata
+class CAutomata : implements IAutomataEngine
 {
 private:
 	CAutomataGraph* graph;
@@ -70,8 +70,6 @@ public:
 	virtual void transition(s32 delta);
 	virtual void transition(s32 delta, void* data);
 	virtual s32 getState();
-	virtual void enterState(SAutomataRecord* s, void* data);
-	virtual void exitState(SAutomataRecord* s, void* data);
 };
 
 }

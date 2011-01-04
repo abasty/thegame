@@ -32,7 +32,7 @@ using namespace d3;
 
 class CMeteorFactory;
 
-class CMeteor : public CEntity, implements IAutomata
+class CMeteor : public CEntity, implements IAutomata, implements IAutomataEngine
 {
 public:
 
@@ -66,7 +66,7 @@ public:
 
 			{ CMeteor::ES_EXPLODED_END, CMeteor::ET_TIMEOUT, CMeteor::ES_STOP },
 
-			{ CAutomata::ES_NONE, CAutomata::ET_NONE, CAutomata::ES_NONE },
+			{ IAutomata::ES_NONE, IAutomata::ET_NONE, IAutomata::ES_NONE },
 		};
 
 		return automataRecords;
@@ -77,10 +77,12 @@ public:
 
 	virtual void collision(CEntity* e);
 
-	// IAutomata
+	// IAutomataEngine wrapper
 	virtual void transition(s32 delta) { _automata->transition(delta); };
 	virtual void transition(s32 delta, void* data) { _automata->transition(delta, data); };
 	virtual s32 getState() { return _automata->getState(); };
+
+	// IAutomata
 	virtual void enterState(SAutomataRecord* s, void* data);
 	virtual void exitState(SAutomataRecord* s, void* data) {};
 
@@ -96,8 +98,7 @@ private:
 	CMeteorFactory* Factory;
 	u32 ExplosionLevel;
 	u32 DeathTime;
-	CAutomata* _automata;
-	
+	IAutomataEngine* _automata;
 		
 	void addFireEffect();
 	void addExplodeEffect();

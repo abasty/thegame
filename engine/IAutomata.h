@@ -38,6 +38,11 @@ struct SAutomataRecord
 };
 
 // The IAutomata interface defines a simple automata interface
+DeclareInterface(IAutomataEngine)
+	virtual void transition(s32 delta) = 0;
+	virtual void transition(s32 delta, void* data) = 0;
+	virtual s32 getState() = 0;
+EndInterface
 
 DeclareInterface(IAutomata)
 	enum E_STATE {
@@ -49,9 +54,6 @@ DeclareInterface(IAutomata)
 		ET_ERROR = -2
 	};
 
-	virtual void transition(s32 delta) = 0;
-	virtual void transition(s32 delta, void* data) = 0;
-	virtual s32 getState() = 0;
 	virtual void enterState(SAutomataRecord* s, void* data) = 0;
 	virtual void exitState(SAutomataRecord* s, void* data) = 0;
 EndInterface

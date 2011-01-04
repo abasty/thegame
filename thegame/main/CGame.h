@@ -24,10 +24,10 @@
 
 using namespace d3;
 
-class CGame : public IEventHandler, public ILoop, implements IAutomata
+class CGame : public IEventHandler, public ILoop, implements IAutomata, implements IAutomataEngine
 {
 private:
-	IAutomata* _automata;
+	IAutomataEngine* _automata;
 
 public:
 	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
@@ -87,10 +87,12 @@ public:
 		return automataRecords;
 	}
 
-	// IAutomata
+	// IAutomataEngine wrapper
 	virtual void transition(s32 delta) { _automata->transition(delta); };
 	virtual void transition(s32 delta, void* data) { _automata->transition(delta, data); };
 	virtual s32 getState() { return _automata->getState(); };
+
+	// IAutomata
 	virtual void enterState(SAutomataRecord* s, void* data);
 	virtual void exitState(SAutomataRecord* s, void* data);
 

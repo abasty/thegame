@@ -421,7 +421,7 @@ s32 CEngine::runLoop()
 		// Check device and driver
 		if (!Device->run() || !Driver)
 		{
-			exitLoop(CAutomata::ET_ERROR);
+			exitLoop(IAutomata::ET_ERROR);
 			break;
 		}
 

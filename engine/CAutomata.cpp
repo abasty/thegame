@@ -18,19 +18,19 @@ namespace d3
 CAutomataGraph::CAutomataGraph(SAutomataRecord* automataRecords)
 {
 	// get the state with max value
-	s32 maxState = CAutomata::ES_NONE;
-	for (SAutomataRecord* s = automataRecords; s->fromState != CAutomata::ES_NONE; s++)
+	s32 maxState = IAutomata::ES_NONE;
+	for (SAutomataRecord* s = automataRecords; s->fromState != IAutomata::ES_NONE; s++)
 		if (s->fromState > maxState)
 			maxState = s->fromState;
 
 	// For each state in the automata, create a pointer on the first transition
 	// record for this state.
-	if (maxState != CAutomata::ES_NONE)
+	if (maxState != IAutomata::ES_NONE)
 	{
 		stateIndexes = new SAutomataRecord*[maxState + 1]; // +1 is because of state 0
-		s32 currentState = CAutomata::ES_NONE;
+		s32 currentState = IAutomata::ES_NONE;
 		SAutomataRecord **i = stateIndexes;
-		for (SAutomataRecord* s = automataRecords; s->fromState != CAutomata::ES_NONE; s++)
+		for (SAutomataRecord* s = automataRecords; s->fromState != IAutomata::ES_NONE; s++)
 		{
 			if (s->fromState != currentState)
 			{
@@ -72,22 +72,12 @@ void CAutomata::transition(s32 delta, void* data)
 	{
 		if (s->delta == delta)
 		{
-			exitState(s, data);
+			_automataInterface->exitState(s, data);
 			state = s->toState;
-			enterState(s, data);
+			_automataInterface->enterState(s, data);
 			return;
 		}
 	}
-}
-
-void CAutomata::enterState(SAutomataRecord* s, void* data)
-{
-	_automataInterface->enterState(s, data);
-}
-
-void CAutomata::exitState(SAutomataRecord* s, void* data)
-{
-	_automataInterface->exitState(s, data);
 }
 
 s32 CAutomata::getState()

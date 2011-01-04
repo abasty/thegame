@@ -4,16 +4,17 @@
 #include "CppInterface.h"
 
 #include "CEntity.h"
+#include "IAutomata.h"
 #include "CAutomata.h"
 
 #include "CGame.h"
 
 using namespace d3;
 
-class CShuttle : public CEntity, implements IAutomata
+class CShuttle : public CEntity, implements IAutomata, implements IAutomataEngine
 {
 private:
-	IAutomata* _automata;
+	IAutomataEngine* _automata;
 
 public:
 	CShuttle();
@@ -40,10 +41,12 @@ public:
 		return automataRecords;
 	}
 
-	// IAutomata
+	// IAutomataEngine wrapper
 	virtual void transition(s32 delta) { _automata->transition(delta); };
 	virtual void transition(s32 delta, void* data) { _automata->transition(delta, data); };
 	virtual s32 getState() { return _automata->getState(); };
+
+	// IAutomata
 	virtual void enterState(SAutomataRecord* s, void* data) {};
 	virtual void exitState(SAutomataRecord* s, void* data) {};
 
