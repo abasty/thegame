@@ -12,6 +12,8 @@
 #ifndef METEOR_H
 #define METEOR_H
 
+#include "CppInterface.h"
+
 #include "irrlicht.h"
 #include "ode/ode.h"
 
@@ -30,7 +32,7 @@ using namespace d3;
 
 class CMeteorFactory;
 
-class CMeteor : public CEntity, public CAutomata
+class CMeteor : public CEntity, implements IAutomata
 {
 public:
 
@@ -71,7 +73,16 @@ public:
 	}
 
 	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
+	virtual ~CMeteor();
+
 	virtual void collision(CEntity* e);
+
+	// IAutomata
+	virtual void transition(s32 delta) { _automata->transition(delta); };
+	virtual void transition(s32 delta, void* data) { _automata->transition(delta, data); };
+	virtual s32 getState() { return _automata->getState(); };
+	virtual void enterState(SAutomataRecord* s, void* data);
+	virtual void exitState(SAutomataRecord* s, void* data) {};
 
 private:
 	
@@ -85,14 +96,12 @@ private:
 	CMeteorFactory* Factory;
 	u32 ExplosionLevel;
 	u32 DeathTime;
+	CAutomata* _automata;
 	
-	virtual ~CMeteor();
 		
 	void addFireEffect();
 	void addExplodeEffect();
 	
-	virtual void enterState(SAutomataRecord* s, void* data);
-	virtual void exitState(SAutomataRecord* s, void* data) {};
 	virtual void step(u32 t);
 	virtual u32 getType() { return CGame::EET_METEOR; };
 	

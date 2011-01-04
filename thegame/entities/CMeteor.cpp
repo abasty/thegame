@@ -17,12 +17,14 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutomata(theFactory->G), Factory(theFactory), ExplosionLevel(0)
+CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : Factory(theFactory), ExplosionLevel(0)
 {
 	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 	stringc texturePath;
 	dMass mass;
 	
+	_automata = new CAutomata(theFactory->G, this);
+
 	node = Engine->Smgr->addMeshSceneNode(Factory->mesh, 0, Game->getIdFromType(getType()));
 	node->setPosition(position);
 //	node->setScale(vector3df(0.2, 0.2, 0.2));
@@ -177,7 +179,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 			ExplosionLevel = ((CMeteor*) data)->ExplosionLevel + 1;
 	}
 	
-	switch (state)
+	switch (getState())
 	{
 		case ES_FIRED:
 			addFireEffect();

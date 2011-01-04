@@ -41,7 +41,6 @@ public:
 	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
 
 	// Level related methods
-	virtual bool event(const SEvent& event);
 	virtual void step(u32 t);
 	virtual void draw();
 

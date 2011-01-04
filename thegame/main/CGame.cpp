@@ -20,8 +20,10 @@ using namespace d3;
 
 CGame* Game = NULL;
 
-CGame::CGame(int argc, char* argv[]) : CAutomata(CGame::getAutomataRecords()), Score(0), Record(5000)
+CGame::CGame(int argc, char* argv[]) : Score(0), Record(5000)
 {
+	_automata = new CAutomata(getAutomataRecords(), this);
+
 	Engine = new CEngine(argc, argv);
 	Engine->Device->setWindowCaption(L"The Game");
 	Engine->registerForEvents(this);
@@ -56,7 +58,7 @@ void CGame::exitLoop(s32 status)
 
 void CGame::enterState(SAutomataRecord* s, void* data)
 {
-	switch (state)
+	switch (getState())
 	{
 		// create levels when entering
 		case ES_INTRO:
@@ -77,7 +79,7 @@ void CGame::enterState(SAutomataRecord* s, void* data)
 void CGame::exitState(SAutomataRecord* s, void* data)
 {
 	// delete real levels when exiting
-	switch (state)
+	switch (getState())
 	{
 		case ES_INTRO:
 		case ES_PLAY:

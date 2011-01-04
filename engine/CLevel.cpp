@@ -75,11 +75,6 @@ namespace d3
         Engine->Level->nearCallback(data, o1, o2);
     }
 
-    bool CLevel::event(const SEvent & event)
-    {
-        return false;
-    }
-
     void CLevel::step(u32 t)
     {
     	if (Engine->Timer->isStopped())

@@ -1,8 +1,10 @@
 #include "CEngine.h"
 #include "CShuttle.h"
 
-CShuttle::CShuttle() : CAutomata(getAutomataRecords())
+CShuttle::CShuttle()
 {
+	_automata = new CAutomata(getAutomataRecords(), this);
+
 	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
 	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, Game->getIdFromType(getType()));

@@ -15,6 +15,7 @@
 
 // TODO: delete automatic behavior : register instead (for example for event handling)
 
+#include "CppInterface.h"
 
 #include "CEngine.h"
 #include "IEventHandler.h"
@@ -23,8 +24,11 @@
 
 using namespace d3;
 
-class CGame : public IEventHandler, public ILoop, public CAutomata
+class CGame : public IEventHandler, public ILoop, implements IAutomata
 {
+private:
+	IAutomata* _automata;
+
 public:
 	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
 	enum E_ENTITY_TYPE {
@@ -82,6 +86,11 @@ public:
 
 		return automataRecords;
 	}
+
+	// IAutomata
+	virtual void transition(s32 delta) { _automata->transition(delta); };
+	virtual void transition(s32 delta, void* data) { _automata->transition(delta, data); };
+	virtual s32 getState() { return _automata->getState(); };
 	virtual void enterState(SAutomataRecord* s, void* data);
 	virtual void exitState(SAutomataRecord* s, void* data);
 

@@ -1,6 +1,8 @@
 #ifndef CSHUTTLE_H_
 #define CSHUTTLE_H_
 
+#include "CppInterface.h"
+
 #include "CEntity.h"
 #include "CAutomata.h"
 
@@ -8,8 +10,11 @@
 
 using namespace d3;
 
-class CShuttle : public CEntity, public CAutomata
+class CShuttle : public CEntity, implements IAutomata
 {
+private:
+	IAutomata* _automata;
+
 public:
 	CShuttle();
 	virtual ~CShuttle();
@@ -35,8 +40,13 @@ public:
 		return automataRecords;
 	}
 
+	// IAutomata
+	virtual void transition(s32 delta) { _automata->transition(delta); };
+	virtual void transition(s32 delta, void* data) { _automata->transition(delta, data); };
+	virtual s32 getState() { return _automata->getState(); };
 	virtual void enterState(SAutomataRecord* s, void* data) {};
 	virtual void exitState(SAutomataRecord* s, void* data) {};
+
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e);	
 	virtual u32 getType() { return CGame::EET_SHUTTLE; };

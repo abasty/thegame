@@ -238,7 +238,7 @@ void CSpacecraft::step(u32 t)
 
 void CSpacecraft::collision(CEntity* e)
 {
-	if (e->getType() == CGame::EET_METEOR && ((CMeteor*) e)->state != CMeteor::ES_EXPLODED_END)
+	if (e->getType() == CGame::EET_METEOR && ((CMeteor*) e)->getState() != CMeteor::ES_EXPLODED_END)
 	{
 		u32 t = Engine->Timer->getTime();
 

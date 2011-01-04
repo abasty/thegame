@@ -46,11 +46,11 @@ CAutomataGraph::~CAutomataGraph()
 	delete[] stateIndexes;
 }
 
-CAutomata::CAutomata(CAutomataGraph* automataGraph) : graph(automataGraph), isGraphPrivate(false), state(0)
+CAutomata::CAutomata(CAutomataGraph *automataGraph, IAutomata *automataInterface) : graph(automataGraph), isGraphPrivate(false), _automataInterface(automataInterface), state(0)
 {
 }
 
-CAutomata::CAutomata(SAutomataRecord* automataRecords) : isGraphPrivate(true), state(0)
+CAutomata::CAutomata(SAutomataRecord *automataRecords, IAutomata *automataInterface)  : isGraphPrivate(true), _automataInterface(automataInterface), state(0)
 {
 	graph = new CAutomataGraph(automataRecords);
 }
@@ -80,6 +80,19 @@ void CAutomata::transition(s32 delta, void* data)
 	}
 }
 
+void CAutomata::enterState(SAutomataRecord* s, void* data)
+{
+	_automataInterface->enterState(s, data);
+}
 
+void CAutomata::exitState(SAutomataRecord* s, void* data)
+{
+	_automataInterface->exitState(s, data);
+}
+
+s32 CAutomata::getState()
+{
+	return state;
+}
 
 }
