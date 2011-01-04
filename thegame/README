@@ -14,6 +14,15 @@ participant Level
 
 create Engine 
 Game -> Engine : new
+note over Engine
+	Command line options
+	are parsed, graphics
+	device is initialized
+	with the core event
+	receiver, virtual file
+	system is populated,
+	sound system initialized
+end note
 
 Game->Automata : transition(ET_START)
 Automata -> Automata : enterState
@@ -70,6 +79,75 @@ destroy Engine
 title Engine Loop sequence diagram\n<i>Event handling and screen rendering sub-systems</i>
 
 participant Engine
+participant Level
+participant "Core Event\nReceiver" as EventReceiver
+participant "Irrlicht" as Device
+
+note over Engine : isRunning is true
+loop while isRunning
+Engine->Device : run
+note over Device
+	IrrLicht calls the
+	core event receiver
+	if needed and 
+	different callbacks
+	such as animators.
+end note
+Device->EventReceiver : OnEvent
+EventReceiver->Engine : dispatchEvent
+note over Engine
+Engine calls handleEvent
+on each registered object
+end note
+Engine-->EventReceiver : handled
+EventReceiver-->Device : handled
+Device-->Engine : run status
+
+alt status is not ok
+	Engine->Engine : exitLoop
+	note over Engine
+		Engine breaks
+		the loop
+	end note 
+end alt
+
+alt frame rate is high
+	Engine->Device : sleep
+	Device-->Engine : end of sleep 
+	note over Engine
+		Engine continues
+		the loop
+	end note
+end alt
+
+Engine->Level : step
+note over Level
+	The level adds/deletes
+	entities, then calls
+	stepEntities and purgeEntities
+	to update them. The level
+	apply physics forces, and
+	calls collide and physics
+	step functions. Finally
+	the level updates Irrlicht
+	coordinates from ODE ones
+	calling
+	updateEntitiesFromBodies
+end note 
+Level-->Engine : end of step
+
+Engine->Level : draw
+Level->Device : draw all in the scene
+Device-->Level : scene is drawn
+note over Level
+	The level can draw
+	custom information here
+	(i.e. something not in the
+	scene manager like FPS value)
+end note 
+Level-->Engine : end of draw
+
+end loop
 @enduml
 
 = TODO =
