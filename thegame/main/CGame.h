@@ -35,6 +35,16 @@ public:
 		EET_LASER
 	};
 	
+	u32 Score;
+	u32 Record;
+
+	CGame(int argc, char* argv[]);
+	virtual ~CGame();
+
+	// IEventSensible
+	virtual bool handleEvent(const SEvent& event);
+
+	// CAutomata
 	enum E_STATE {
 		ES_START,				// virtual start state
 		ES_INTRO,				// the intro state
@@ -47,18 +57,31 @@ public:
 		ET_STOP					// Stop current level
 	};
 
-	static SAutomataRecord automataDefinition[];
+	static SAutomataRecord* getAutomataRecords()
+	{
+		static SAutomataRecord automataRecords[] =
+		{
+			// Virtual start state
+			{ CGame::ES_START, CGame::ET_START, CGame::ES_INTRO },
 
-	u32 Score;
-	u32 Record;
+			// Intro state
+			{ CGame::ES_INTRO, CGame::ET_START, CGame::ES_PLAY },
+			{ CGame::ES_INTRO, CGame::ET_STOP, CGame::ES_END },
+			{ CGame::ES_INTRO, CGame::ET_ERROR, CGame::ES_END },
 
-	CGame(int argc, char* argv[]);
-	virtual ~CGame();
+			// Playing state
+			{ CGame::ES_PLAY, CGame::ET_STOP, CGame::ES_INTRO },
+			{ CGame::ES_PLAY, CGame::ET_ERROR, CGame::ES_END },
 
-	// IEventSensible
-	virtual bool handleEvent(const SEvent& event);
-	
-	// CAutomata
+			// Virtual end state
+			{ CGame::ES_END, CGame::ET_NONE, CGame::ES_NONE },
+
+			// End of state list
+			{ CGame::ES_NONE, CGame::ET_NONE, CGame::ES_NONE },
+		};
+
+		return automataRecords;
+	}
 	virtual void enterState(SAutomataRecord* s, void* data);
 	virtual void exitState(SAutomataRecord* s, void* data);
 

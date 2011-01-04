@@ -20,28 +20,7 @@ using namespace d3;
 
 CGame* Game = NULL;
 
-SAutomataRecord CGame::automataDefinition[] =
-{
-	// Virtual start state
-	{ CGame::ES_START, CGame::ET_START, CGame::ES_INTRO },
-
-	// Intro state
-	{ CGame::ES_INTRO, CGame::ET_START, CGame::ES_PLAY },
-	{ CGame::ES_INTRO, CGame::ET_STOP, CGame::ES_END },
-	{ CGame::ES_INTRO, CGame::ET_ERROR, CGame::ES_END },
-
-	// Playing state
-	{ CGame::ES_PLAY, CGame::ET_STOP, CGame::ES_INTRO },
-	{ CGame::ES_PLAY, CGame::ET_ERROR, CGame::ES_END },
-
-	// Virtual end state
-	{ CGame::ES_END, CGame::ET_NONE, CGame::ES_NONE },
-
-	// End of state list
-	{ CGame::ES_NONE, CGame::ET_NONE, CGame::ES_NONE },
-};
-
-CGame::CGame(int argc, char* argv[]) : CAutomata(CGame::automataDefinition), Score(0), Record(5000)
+CGame::CGame(int argc, char* argv[]) : CAutomata(CGame::getAutomataRecords()), Score(0), Record(5000)
 {
 	Engine = new CEngine(argc, argv);
 	Engine->Device->setWindowCaption(L"The Game");

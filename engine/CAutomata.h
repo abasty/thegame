@@ -50,7 +50,7 @@ struct SAutomataRecord
 class CAutomataGraph
 {
 private:
-	SAutomataRecord** stateIndexes;
+	SAutomataRecord ** stateIndexes;
 	friend class CAutomata;
 
 public:

@@ -41,6 +41,7 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : CAutom
 	node->getMaterial(0).Shininess = 20.0;
 	//node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
 	
+	node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
 	//node->setDebugDataVisible(EDS_BBOX);
 	
 	// add a body and geom linked to it
@@ -208,13 +209,18 @@ void CMeteor::step(u32 t)
 	{
 		node->getMaterial(0).DiffuseColor = video::SColor(0, 0, 0, 0);
 		node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
+		node->setDebugDataVisible(EDS_BBOX);
 	}
 	else
 	{
 		node->getMaterial(0).DiffuseColor = video::SColor(255, 255, 255, 255);
 		node->getMaterial(0).EmissiveColor = video::SColor(0, 0, 0, 0);
+		node->setDebugDataVisible(0);
 	}
-		
+
+
+
+
 	if (t >= DeathTime)
 		Factory->removeMeteor(this);
 		
@@ -251,26 +257,11 @@ void CMeteor::collision(CEntity* e)
 	}
 }
 
-SAutomataRecord CMeteorFactory::GData[] =
-{
-	{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
-	{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
-	{ CMeteor::ES_START, CMeteor::ET_BIG_THING_COLLISION, CMeteor::ES_EXPLODED_BEGIN },
-	
-	{ CMeteor::ES_FIRED, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_BEGIN },
-	
-	{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_END },	
-
-	{ CMeteor::ES_EXPLODED_END, CMeteor::ET_TIMEOUT, CMeteor::ES_STOP },	
-
-	{ CAutomata::ES_NONE, -1, -1 },
-};
-
 CMeteorFactory::CMeteorFactory() : last_t(0)
 {
 	mesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
 	
-	G = new CAutomataGraph(GData);
+	G = new CAutomataGraph(CMeteor::getAutomataRecords());
 	selected = hilighted = launched = 0;
 	MeteorsSpaceID = dHashSpaceCreate(0);
 }

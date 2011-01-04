@@ -29,7 +29,7 @@ CAutomataGraph::CAutomataGraph(SAutomataRecord* automataRecords)
 	{
 		stateIndexes = new SAutomataRecord*[maxState + 1]; // +1 is because of state 0
 		s32 currentState = CAutomata::ES_NONE;
-		SAutomataRecord** i = stateIndexes;
+		SAutomataRecord **i = stateIndexes;
 		for (SAutomataRecord* s = automataRecords; s->fromState != CAutomata::ES_NONE; s++)
 		{
 			if (s->fromState != currentState)

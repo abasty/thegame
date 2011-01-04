@@ -50,6 +50,26 @@ public:
 		ES_STOP
 	};
 
+	static SAutomataRecord* getAutomataRecords()
+	{
+		static SAutomataRecord automataRecords[] =
+		{
+			{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
+			{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
+			{ CMeteor::ES_START, CMeteor::ET_BIG_THING_COLLISION, CMeteor::ES_EXPLODED_BEGIN },
+
+			{ CMeteor::ES_FIRED, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_BEGIN },
+
+			{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_END },
+
+			{ CMeteor::ES_EXPLODED_END, CMeteor::ET_TIMEOUT, CMeteor::ES_STOP },
+
+			{ CAutomata::ES_NONE, CAutomata::ET_NONE, CAutomata::ES_NONE },
+		};
+
+		return automataRecords;
+	}
+
 	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
 	virtual void collision(CEntity* e);
 
@@ -66,7 +86,7 @@ private:
 	u32 ExplosionLevel;
 	u32 DeathTime;
 	
-	~CMeteor();
+	virtual ~CMeteor();
 		
 	void addFireEffect();
 	void addExplodeEffect();

@@ -11,6 +11,11 @@ using namespace d3;
 class CShuttle : public CEntity, public CAutomata
 {
 public:
+	CShuttle();
+	virtual ~CShuttle();
+
+
+	// CAutomata
 	enum E_TRANSITION {
 		ET_START
 	};
@@ -19,10 +24,16 @@ public:
 		ES_START
 	};
 	
-	CAutomataGraph* G;
-	
-	CShuttle();
-	virtual ~CShuttle();
+	static SAutomataRecord* getAutomataRecords()
+	{
+		static SAutomataRecord automataRecords[] =
+		{
+			{ CShuttle::ES_START, CShuttle::ET_START, CShuttle::ES_START },
+			{ CGame::ES_NONE, CGame::ET_NONE, CGame::ES_NONE },
+		};
+
+		return automataRecords;
+	}
 
 	virtual void enterState(SAutomataRecord* s, void* data) {};
 	virtual void exitState(SAutomataRecord* s, void* data) {};

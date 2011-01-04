@@ -256,7 +256,7 @@ void CBarrelLevel::step(u32 t)
 		line3d<f32> ray(start, end);
 		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
 		ISceneNode* node = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
-		meteors->hilighted = node && node->getID() == ID ? (CMeteor*) node->getUserData() : 0;
+		meteors->hilighted = node && node->getID() == ID ? (CMeteor*) node->getUserData() : meteors->hilighted;
 	}
 }	
 
