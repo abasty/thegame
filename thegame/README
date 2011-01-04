@@ -1,7 +1,80 @@
+= Design =
+
+Please install the PlantUML Eclipse plug-in to see UML diagrams from description
+
+== Main game algorithm, Game automata and level system == 
+
+@startuml
+title : Main game sequence diagram\n<i>Game automata and level system</i>
+
+participant Game
+participant Automata
+participant Engine
+participant Level
+
+create Engine 
+Game -> Engine : new
+
+Game->Automata : transition(ET_START)
+Automata -> Automata : enterState
+Automata -> Level : new (intro level)
+activate Level
+Automata -> Engine : runLevel
+Automata -> Automata : exitState
+
+note over Game
+	Game automata is
+	now in initial state
+	and isRunning is true
+end note
+
+loop while isRunning
+	Game -> Engine : runLoop
+	note over Engine
+		This is the engine loop
+		that handles events and
+		renders things to screen.
+		See "Engine Loop sequence
+		diagram". 
+	end note
+	
+	Engine --> Game : transition ID
+	Game -> Automata : transition(ID)
+	Automata -> Automata : exitState
+	alt state is a level state
+		Automata -> Engine : exitCurrentLevel
+		Engine -> Level : delete
+		deactivate Level
+	end alt
+	note over Automata
+		Game automata
+		state has changed
+	end note
+	Automata -> Automata : enterState
+	alt state is ES_END
+		Automata -> Game :exitLoop
+		note over Game : isRunning becomes false
+	else state is a state level
+		Automata -> Level : new (depending on state)
+		activate Level
+		Automata -> Engine : runLevel
+	end alt
+end loop   
+Game -> Engine : delete
+destroy Engine
+@enduml
+
+== Engine Loop sequence diagram  ==
+
+@startuml
+title Engine Loop sequence diagram\n<i>Event handling and screen rendering sub-systems</i>
+
+participant Engine
+@enduml
+
 = TODO =
 
 * Code cleaning and refactoring : refactor source with new guidelines.
-
 
 = DONE =
 
