@@ -30,7 +30,7 @@ using namespace irr::scene;
 
 using namespace d3;
 
-class CMeteorFactory;
+class CMeteorShared;
 
 class CMeteor : public CEntity, implements IAutomata, implements IAutomataEngine
 {
@@ -72,8 +72,11 @@ public:
 		return automataRecords;
 	}
 
-	CMeteor(CMeteorFactory* theFactory, const vector3df& position);
+	CMeteor(IMesh* mesh, const vector3df& position);
 	virtual ~CMeteor();
+
+	// Fields shared by all CMeteor instances
+	static CMeteorShared* shared;
 
 	virtual void collision(CEntity* e);
 
@@ -94,7 +97,6 @@ private:
 	IParticleSystemSceneNode* ExplodingPS;
 	IParticleSystemSceneNode* FinalPS;
 	u32 StateTime;
-	CMeteorFactory* Factory;
 	u32 ExplosionLevel;
 	u32 DeathTime;
 	IAutomataEngine* _automata;
@@ -108,25 +110,20 @@ private:
 	video::ITexture* getFireTexture();
 };
 
-class CMeteorFactory
+class CMeteorShared
 {
 public:	
-	u32 last_t;
 	dSpaceID MeteorsSpaceID;
-	IMesh* mesh;
-	CRandomGenerator R;
+	CRandomGenerator explosionGenerator;
 	CAutomataGraph* G;
-	static SAutomataRecord GData[];
 	CMeteor* selected;
 	CMeteor* hilighted;
 	CMeteor* launched;
 
-	CMeteorFactory();
-	~CMeteorFactory();
+	CMeteorShared();
+	virtual ~CMeteorShared();
 
-	CMeteor* addMeteor(const vector3df& position);
 	void removeMeteor(CMeteor* meteor);
-	void purge();
 };
 
 #endif

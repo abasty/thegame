@@ -1,13 +1,16 @@
 #include "CEngine.h"
 #include "CShuttle.h"
+#include "CMeteor.h"
 
-CShuttle::CShuttle()
+CShuttle::CShuttle() : last_t(-12000)
 {
 	_automata = new CAutomata(getAutomataRecords(), this);
 
 	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
 	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, Game->getIdFromType(getType()));
+
+	meteorMesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
 	
 //	node = Engine->Smgr->addSphereSceneNode(10, 32);
 
@@ -45,6 +48,19 @@ void CShuttle::step(u32 t)
 	dGeomSetPosition(geomID, bp[0], bp[1], bp[2]);
 	const dReal* br = dBodyGetRotation(bodyID);
 	dGeomSetRotation(geomID, br);
+
+	// create new crates when needed near the shuttle
+	if (t - last_t > 200)
+	{
+		last_t = t;
+		vector3df position(
+			meteorPosition.random(300) - 150,
+			meteorPosition.random(300) - 150,
+			node->getPosition().Z + node->getTransformedBoundingBox().getExtent().Z / 2 + 10
+		);
+		Engine->Level->addEntity(new CMeteor(meteorMesh, position));
+	}
+
 }
 
 void CShuttle::collision(CEntity* e)

@@ -6,6 +6,7 @@
 #include "CEntity.h"
 #include "IAutomata.h"
 #include "CAutomata.h"
+#include "CRandomGenerator.h"
 
 #include "CGame.h"
 
@@ -15,6 +16,9 @@ class CShuttle : public CEntity, implements IAutomata, implements IAutomataEngin
 {
 private:
 	IAutomataEngine* _automata;
+	u32 last_t;
+	CRandomGenerator meteorPosition;
+	IMesh* meteorMesh;
 
 public:
 	CShuttle();

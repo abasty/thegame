@@ -12,10 +12,11 @@
 
 #include <irrlicht.h>
 #include "CEngine.h"
+#include "COrientedBillboardSceneNode.h"
+
 #include "CGame.h"
 #include "CBarrelLevel.h"
-
-#include "COrientedBillboardSceneNode.h"
+#include "CMeteor.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -61,11 +62,9 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	
 //	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000)); 
 		
-	meteors = new CMeteorFactory();
+	CMeteor::shared = new CMeteorShared();
 	addEntity(spacecraft = new CSpacecraft());
 	addEntity(shuttle = new CShuttle());
-	
-	meteors->last_t = -12000;
 	
 	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)
@@ -84,7 +83,8 @@ CBarrelLevel::~CBarrelLevel()
 {
 	dJointGroupDestroy(PhysicsContactGroupID);
 	Engine->unRegisterForEvents(this);
-	delete meteors;
+	delete CMeteor::shared;
+	CMeteor::shared = 0;
 
 	// If the game has been paused in this level
 	if (Engine->Timer->isStopped())
@@ -109,26 +109,26 @@ bool CBarrelLevel::handleEvent(const SEvent& event)
 	// Mouse Buttons
 	if (!Engine->Timer->isStopped())
 	{
-		if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && meteors->hilighted))
+		if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && CMeteor::shared->hilighted))
 		{
-			meteors->selected = meteors->hilighted;
-	//			dBodySetAngularVel(meteors->selected->bodyID, 20, 0, 0);
-			vector3df v = (spacecraft->node->getPosition() - meteors->selected->node->getPosition()).normalize() * 3E5;
-			dBodyAddForce(meteors->selected->bodyID, v.X, v.Y, v.Z);
-			meteors->launched = 0;
+			CMeteor::shared->selected = CMeteor::shared->hilighted;
+	//			dBodySetAngularVel(CMeteor::shared->selected->bodyID, 20, 0, 0);
+			vector3df v = (spacecraft->node->getPosition() - CMeteor::shared->selected->node->getPosition()).normalize() * 3E5;
+			dBodyAddForce(CMeteor::shared->selected->bodyID, v.X, v.Y, v.Z);
+			CMeteor::shared->launched = 0;
 			return true;
 		}
-		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP && meteors->selected))
+		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP && CMeteor::shared->selected))
 		{
 			matrix4 m;
 			m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
 			vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
 			m.transformVect(toZ);						// look forward after applying the node rotation matrix
 			toZ = toZ.normalize() * 500;
-			dBodySetLinearVel(meteors->selected->bodyID, toZ.X, toZ.Y, toZ.Z);
-			meteors->selected->node->setVisible(true);
-			meteors->launched = meteors->selected;
-			meteors->selected = 0;
+			dBodySetLinearVel(CMeteor::shared->selected->bodyID, toZ.X, toZ.Y, toZ.Z);
+			CMeteor::shared->selected->node->setVisible(true);
+			CMeteor::shared->launched = CMeteor::shared->selected;
+			CMeteor::shared->selected = 0;
 			return true;
 		}
 		else if ((event.EventType == EET_MOUSE_INPUT_EVENT && (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)))
@@ -177,13 +177,6 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 
 void CBarrelLevel::step(u32 t)
 {
-	// create new crates when needed near the shuttle // TODO call step() on meteor factory ? Implement Stepable interface
-	if (t - meteors->last_t > 200)
-	{
-		meteors->last_t = t;
-		meteors->addMeteor(vector3df(R.random(300) - 150, R.random(300) - 150, shuttle->node->getPosition().Z + shuttle->node->getTransformedBoundingBox().getExtent().Z / 2 + 10));
-	}
-	
 	// create laser if needed TODO move to spacecraft
 	if (weapon2 && t - weapon2_last_t > 120)
 	{
@@ -214,15 +207,15 @@ void CBarrelLevel::step(u32 t)
 	stepEntities(t);
 	purgeEntities();
 
-	// stop meteors->selected if near spacecraft TODO: move to CMeteor step
-	if (meteors->selected)
+	// stop CMeteor::shared->selected if near spacecraft TODO: move to CMeteor step
+	if (CMeteor::shared->selected)
 	{
 		vector3df spacecraftPosition = spacecraft->node->getPosition();
-		if (meteors->selected->node->getPosition().getDistanceFrom(spacecraftPosition) < 50)
+		if (CMeteor::shared->selected->node->getPosition().getDistanceFrom(spacecraftPosition) < 50)
 		{
-			dBodySetLinearVel(meteors->selected->bodyID, 0, 0, 0);
-			dBodySetPosition(meteors->selected->bodyID, spacecraftPosition.X, spacecraftPosition.Y, spacecraftPosition.Z);
-			meteors->selected->node->setVisible(false);
+			dBodySetLinearVel(CMeteor::shared->selected->bodyID, 0, 0, 0);
+			dBodySetPosition(CMeteor::shared->selected->bodyID, spacecraftPosition.X, spacecraftPosition.Y, spacecraftPosition.Z);
+			CMeteor::shared->selected->node->setVisible(false);
 		}
 	}
 	 
@@ -230,11 +223,11 @@ void CBarrelLevel::step(u32 t)
 	// TODO: move standard collision code to engine
 
 	// collide all crates together and apply collision forces to them
-	dSpaceCollide(meteors->MeteorsSpaceID, 0, &staticNearCallback);
+	dSpaceCollide(CMeteor::shared->MeteorsSpaceID, 0, &staticNearCallback);
 	// collide all crates and shuttle
-	dSpaceCollide2((dGeomID) meteors->MeteorsSpaceID, shuttle->geomID, 0, &staticNearCallback);
+	dSpaceCollide2((dGeomID) CMeteor::shared->MeteorsSpaceID, shuttle->geomID, 0, &staticNearCallback);
 	// collide all crates and space craft
-	dSpaceCollide2((dGeomID) meteors->MeteorsSpaceID, spacecraft->geomID, 0, &staticNearCallback);
+	dSpaceCollide2((dGeomID) CMeteor::shared->MeteorsSpaceID, spacecraft->geomID, 0, &staticNearCallback);
 	// simulation step TODO: move to engine
 	dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 	dJointGroupEmpty(PhysicsContactGroupID);
@@ -242,7 +235,7 @@ void CBarrelLevel::step(u32 t)
 	updateEntitiesFromBodies();
 
 	// compute hilighted crate
-	if (!meteors->selected)
+	if (!CMeteor::shared->selected)
 	{
 		matrix4 m;
 		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
@@ -256,7 +249,7 @@ void CBarrelLevel::step(u32 t)
 		line3d<f32> ray(start, end);
 		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
 		ISceneNode* node = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
-		meteors->hilighted = node && node->getID() == ID ? (CMeteor*) node->getUserData() : meteors->hilighted;
+		CMeteor::shared->hilighted = node && node->getID() == ID ? (CMeteor*) node->getUserData() : CMeteor::shared->hilighted;
 	}
 }	
 

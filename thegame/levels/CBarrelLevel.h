@@ -37,15 +37,12 @@ private:
 	CShuttle* shuttle;
 	video::ITexture* aim;
 	dJointGroupID PhysicsContactGroupID;
-	CRandomGenerator R;
 	gui::IGUIFont* ScoreFont;
 	u32 weapon2_last_t;
 	bool weapon2;
 	ITexture* menu;
 
 public:
-	CMeteorFactory* meteors;
-
 	CBarrelLevel();
 	virtual ~CBarrelLevel();
 	virtual bool handleEvent(const SEvent& event);

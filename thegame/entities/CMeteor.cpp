@@ -17,21 +17,23 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : Factory(theFactory), ExplosionLevel(0)
+CMeteorShared* CMeteor::shared = 0;
+
+CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : ExplosionLevel(0)
 {
 	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 	stringc texturePath;
 	dMass mass;
 	
-	_automata = new CAutomata(theFactory->G, this);
+	_automata = new CAutomata(shared->G, this);
 
-	node = Engine->Smgr->addMeshSceneNode(Factory->mesh, 0, Game->getIdFromType(getType()));
+	node = Engine->Smgr->addMeshSceneNode(mesh, 0, Game->getIdFromType(getType()));
 	node->setPosition(position);
 //	node->setScale(vector3df(0.2, 0.2, 0.2));
 	node->setScale(vector3df(8, 8, 8));
 	node->setUserData(this);
 	
-	texturePath = stringc("media/crates/") + stringc(images[Factory->R.random() % 8]) + stringc(".jpg");
+	texturePath = stringc("media/crates/") + stringc(images[shared->explosionGenerator.random() % 8]) + stringc(".jpg");
 	Texture = Engine->Driver->getTexture(texturePath.c_str());
 	node->getMaterial(0).setTexture(0, Texture);
 //	node->setMaterialFlag(video::EMF_LIGHTING, false);
@@ -47,10 +49,10 @@ CMeteor::CMeteor(CMeteorFactory* theFactory, const vector3df& position) : Factor
 	//node->setDebugDataVisible(EDS_BBOX);
 	
 	// add a body and geom linked to it
-	addBBoxPhysics(Factory->MeteorsSpaceID, (dReal) 10);
+	addBBoxPhysics(shared->MeteorsSpaceID, (dReal) 10);
 
 	// add angular velocity		
-	dBodySetAngularVel(bodyID, Factory->R.randomf() * PI / 4, Factory->R.randomf() * PI / 4, Factory->R.randomf() * PI / 4);
+	dBodySetAngularVel(bodyID, shared->explosionGenerator.randomf() * PI / 4, shared->explosionGenerator.randomf() * PI / 4, shared->explosionGenerator.randomf() * PI / 4);
 	// add angular velocity		
 	//dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 	
@@ -73,7 +75,7 @@ video::ITexture* CMeteor::getFireTexture()
 
 	if (!FireTexture)
 	{
-		stringc texturePath = stringc("media/particles/") + stringc(images[Factory->R.random() % 5]) + stringc(".bmp");
+		stringc texturePath = stringc("media/particles/") + stringc(images[shared->explosionGenerator.random() % 5]) + stringc(".bmp");
 		FireTexture = Engine->Driver->getTexture(texturePath.c_str());
 	}
 	
@@ -85,7 +87,7 @@ void CMeteor::addFireEffect()
 	if (ExplodingPS)
 		return;
 
-	u32 duration = Factory->R.random(1000) + 750;
+	u32 duration = shared->explosionGenerator.random(1000) + 750;
 
 	ExplodingPS = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
 
@@ -123,14 +125,14 @@ void CMeteor::addExplodeEffect()
 		FinalPS->remove();
 	node->setVisible(false);
 	
-	FinalDuration = Factory->R.random(500) + 750;
+	FinalDuration = shared->explosionGenerator.random(500) + 750;
 
 	FinalPS = Engine->Smgr->addParticleSystemSceneNode(false, 0, 0);
 	FinalPS->setPosition(node->getPosition());
 	FinalPS->setRotation(node->getRotation());
 
 	scene::IParticleEmitter* em = FinalPS->createSphereEmitter(
-		core::vector3df(0.0f,0.0f,0.0f), Factory->R.random(10) + 10,
+		core::vector3df(0.0f,0.0f,0.0f), shared->explosionGenerator.random(10) + 10,
 		core::vector3df(0.0f,0.02f,0.0f),   // initial direction
 		100,100,                             // emit rate
 		video::SColor(0,255,255,255),       // darkest color
@@ -197,7 +199,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 			break;
 			
 		case ES_STOP:
-			Factory->removeMeteor(this);
+			shared->removeMeteor(this);
 			break;
 			
 		default:
@@ -207,7 +209,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 
 void CMeteor::step(u32 t)
 {
-	if (Factory->hilighted == this)
+	if (shared->hilighted == this)
 	{
 		node->getMaterial(0).DiffuseColor = video::SColor(0, 0, 0, 0);
 		node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
@@ -224,7 +226,7 @@ void CMeteor::step(u32 t)
 
 
 	if (t >= DeathTime)
-		Factory->removeMeteor(this);
+		shared->removeMeteor(this);
 		
 	if (StateTime < t)
 		transition(ET_TIMEOUT, 0);
@@ -239,7 +241,7 @@ void CMeteor::collision(CEntity* e)
 		case CGame::EET_METEOR:
 		{
 			CMeteor* m = (CMeteor*) e;
-			if (Factory->launched == this || m->ExplodingPS)	// TODO test with m->state once #29 implemented
+			if (shared->launched == this || m->ExplodingPS)	// TODO test with m->state once #29 implemented
 				transition(ET_COLLISION, e); 
 			break;
 		}
@@ -259,16 +261,14 @@ void CMeteor::collision(CEntity* e)
 	}
 }
 
-CMeteorFactory::CMeteorFactory() : last_t(0)
+CMeteorShared::CMeteorShared()
 {
-	mesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
-	
 	G = new CAutomataGraph(CMeteor::getAutomataRecords());
 	selected = hilighted = launched = 0;
 	MeteorsSpaceID = dHashSpaceCreate(0);
 }
 
-CMeteorFactory::~CMeteorFactory()
+CMeteorShared::~CMeteorShared()
 {
 	delete G;
 	// FIXME: the next line will destroy geomID before destroying all meteors => seg fault because a meteor tries to destroy again the geomID
@@ -276,14 +276,7 @@ CMeteorFactory::~CMeteorFactory()
 	// dSpaceDestroy(MeteorsSpaceID);
 }
 
-CMeteor* CMeteorFactory::addMeteor(const vector3df& position)
-{
-	CMeteor* meteor = new CMeteor(this, position);
-	Engine->Level->addEntity(meteor);
-	return meteor; 
-}
-
-void CMeteorFactory::removeMeteor(CMeteor* meteor)
+void CMeteorShared::removeMeteor(CMeteor* meteor)
 {
 	meteor->removeFlag = true;
 	if (meteor == hilighted)
