@@ -78,10 +78,12 @@ destroy Engine
 @startuml
 title Engine Loop sequence diagram\n<i>Event handling and screen rendering sub-systems</i>
 
-participant Engine
+participant Entity
 participant Level
+participant Engine
 participant "Core Event\nReceiver" as EventReceiver
 participant "Irrlicht" as Device
+participant ODE
 
 note over Engine : isRunning is true
 loop while isRunning
@@ -96,8 +98,9 @@ end note
 Device->EventReceiver : OnEvent
 EventReceiver->Engine : dispatchEvent
 note over Engine
-Engine calls handleEvent
-on each registered object
+	Engine calls handleEvent
+	on each registered object
+	(game, entity, level, etc)
 end note
 Engine-->EventReceiver : handled
 EventReceiver-->Device : handled
@@ -121,23 +124,43 @@ alt frame rate is high
 end alt
 
 Engine->Level : step
-note over Level
-	The level adds/deletes
-	entities, then calls
-	stepEntities and purgeEntities
-	to update them. The level
-	apply physics forces, and
-	calls collide and physics
-	step functions. Finally
-	the level updates Irrlicht
-	coordinates from ODE ones
-	calling
-	updateEntitiesFromBodies
-end note 
+
+loop all entities
+	Level->Entity : step
+	note over Entity : Entity can update\nitself and create or\nremove other ones 
+	Level<--Entity : end of step
+end of loop
+
+loop to-remove entities
+	Level->Entity : delete 
+	note over Entity : Entity to remove are\ndeleted and destructor\ncalled
+end of loop
+
+Level->ODE : collide space
+loop for each collision
+	ODE->Level : near callback
+	note over Level : contact group\nis updated
+	loop for the 2 entities
+		Level->Entity : collision
+		Level<--Entity : return of collision
+	end loop
+	ODE<--Level : near callback return
+end of loop 
+Level<--ODE : end of collide
+
+Level->ODE : quick step
+note over ODE : Physics occurs. Collision\ncontacts are resolved.
+Level<--ODE : end of quick step
+note over Level : Collision contacts\ngroup is cleared.
+loop for each entity having an ODE body
+	Level->Device : update Irrlicht node from ODE physics
+end loop
+
 Level-->Engine : end of step
 
 Engine->Level : draw
 Level->Device : draw all in the scene
+note over Device : Irrlicht calls the draw\nmethod on all scene\nnodes in the scene manager.
 Device-->Level : scene is drawn
 note over Level
 	The level can draw
