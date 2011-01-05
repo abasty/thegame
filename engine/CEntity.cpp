@@ -33,7 +33,7 @@ CEntity::~CEntity()
 void CEntity::addBody(const dMass *mass)
 {
 	// create the ODE body
-	bodyID = dBodyCreate(Engine->Level->PhysicsWorldID);
+	bodyID = dBodyCreate(Engine->Level->odeWorldID);
 	
 	// Set body position from irrlicht node.
 	// TODO: This is ok for top level nodes => only top level nodes can have bodies...
@@ -55,33 +55,44 @@ void CEntity::addBody(const dMass *mass)
 	//Engine->Level->EntitiesWithBodies.push_back(this);
 }
 
-void CEntity::addBBoxPhysics(dSpaceID space, dReal total_mass, bool linked, ISceneNode* sceneNode)
+void CEntity::addBBoxPhysics(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
 {
+	// The node to attach physics to
 	if (!sceneNode)
 		sceneNode = node;
 
+	// update the node
 	sceneNode->updateAbsolutePosition();
 
+	// get the bounding box of the node
 	const core::vector3df boundingBoxExtent = sceneNode->getTransformedBoundingBox().getExtent();
 
+	// If we want a geometry to manage collisions, then add it
 	if (space)
 	{
 		geomID = dCreateBox(space, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 		dGeomSetData(geomID, (void*) this);
 	}
-		
-	if (total_mass)
+
+	// if the entity has a mass then create a body to manage velocity, forces, etc.
+	if (total_mass > 0)
 	{
 		dMass mass;
 		dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
 		addBody(&mass);
 	}
 
-	if (geomID && bodyID && linked)
+	// if we want that geometry collisions to impact forces, then link geometry and body
+	if (geomID && bodyID && collisionFeedback == ECF_ACTIVE)
 	{
 		dGeomSetBody(geomID, bodyID);
 	}
 
+}
+
+void CEntity::addBBoxPhysics(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
+{
+	addBBoxPhysics(Engine->Level->odeSpaceID, total_mass, collisionFeedback, sceneNode);
 }
 
 void CEntity::updateNodeFromPhysics()

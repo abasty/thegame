@@ -113,7 +113,6 @@ private:
 class CMeteorShared
 {
 public:	
-	dSpaceID MeteorsSpaceID;
 	CRandomGenerator explosionGenerator;
 	CAutomataGraph* G;
 	CMeteor* selected;

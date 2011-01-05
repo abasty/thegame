@@ -30,9 +30,9 @@ namespace d3
 
         SkyBox = 0;
         Background = video::SColor(255, 180, 180, 180);
-        PhysicsWorldID = 0;
-        PhysicsSpaceID = 0;
-        PhysicsHitboxesSpaceID = 0;
+        odeWorldID = 0;
+        odeSpaceID = 0;
+        odeHitboxesSpaceID = 0;
     }
 
     CLevel::~CLevel()
@@ -57,12 +57,12 @@ namespace d3
         Engine->Sound->removeAllSoundSources();
         AnimatedModels.clear();
 
-        if(PhysicsHitboxesSpaceID)
-            dSpaceDestroy(PhysicsHitboxesSpaceID);
-        if(PhysicsSpaceID)
-            dSpaceDestroy(PhysicsSpaceID);
-        if(PhysicsWorldID)
-            dWorldDestroy(PhysicsWorldID);
+        if(odeHitboxesSpaceID)
+            dSpaceDestroy(odeHitboxesSpaceID);
+        if(odeSpaceID)
+            dSpaceDestroy(odeSpaceID);
+        if(odeWorldID)
+            dWorldDestroy(odeWorldID);
 
         Engine->Level = 0;
     }
@@ -80,15 +80,15 @@ namespace d3
     	if (Engine->Timer->isStopped())
     		return;
 
-        if(PhysicsWorldID)
-            dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
+        if(odeWorldID)
+            dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 
         updateEntitiesFromBodies();
         Engine->updateBones();
         Engine->updateGeoms();
 
-        if(PhysicsHitboxesSpaceID)
-            dSpaceCollide(PhysicsHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
+        if(odeHitboxesSpaceID)
+            dSpaceCollide(odeHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
 
     }
     void CLevel::draw()

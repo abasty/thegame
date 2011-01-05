@@ -49,7 +49,7 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : ExplosionLevel(0)
 	//node->setDebugDataVisible(EDS_BBOX);
 	
 	// add a body and geom linked to it
-	addBBoxPhysics(shared->MeteorsSpaceID, (dReal) 10);
+	addBBoxPhysics((dReal) 10, ECF_ACTIVE);
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, shared->explosionGenerator.randomf() * PI / 4, shared->explosionGenerator.randomf() * PI / 4, shared->explosionGenerator.randomf() * PI / 4);
@@ -265,15 +265,11 @@ CMeteorShared::CMeteorShared()
 {
 	G = new CAutomataGraph(CMeteor::getAutomataRecords());
 	selected = hilighted = launched = 0;
-	MeteorsSpaceID = dHashSpaceCreate(0);
 }
 
 CMeteorShared::~CMeteorShared()
 {
 	delete G;
-	// FIXME: the next line will destroy geomID before destroying all meteors => seg fault because a meteor tries to destroy again the geomID
-	// But this introduces a memory leak
-	// dSpaceDestroy(MeteorsSpaceID);
 }
 
 void CMeteorShared::removeMeteor(CMeteor* meteor)

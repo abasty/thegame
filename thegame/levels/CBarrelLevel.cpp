@@ -35,8 +35,8 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	menu = Engine->Driver->getTexture("media/menu/pause.png");
 	Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));
 
-	PhysicsWorldID = dWorldCreate();
-	PhysicsSpaceID = dSimpleSpaceCreate(0);
+	odeWorldID = dWorldCreate();
+	odeSpaceID = dHashSpaceCreate(0);
 	PhysicsContactGroupID = dJointGroupCreate(0);
 
 //	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/tycho2.jpeg"), 16, 16, 1);
@@ -121,7 +121,7 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 	// add these contacts points to the simulation
 	for(int i = 0; i < num_contacts; i++)
 	{
-		dJointID c = dJointCreateContact(PhysicsWorldID, PhysicsContactGroupID, &contacts[i]);
+		dJointID c = dJointCreateContact(odeWorldID, PhysicsContactGroupID, &contacts[i]);
 		dJointAttach(c, b1, b2);
 	}
 
@@ -142,28 +142,12 @@ void CBarrelLevel::step(u32 t)
 	stepEntities(t);
 	purgeEntities();
 
-	// stop CMeteor::shared->selected if near spacecraft TODO: move to CMeteor step
-	if (CMeteor::shared->selected)
-	{
-		vector3df spacecraftPosition = spacecraft->node->getPosition();
-		if (CMeteor::shared->selected->node->getPosition().getDistanceFrom(spacecraftPosition) < 50)
-		{
-			dBodySetLinearVel(CMeteor::shared->selected->bodyID, 0, 0, 0);
-			dBodySetPosition(CMeteor::shared->selected->bodyID, spacecraftPosition.X, spacecraftPosition.Y, spacecraftPosition.Z);
-			CMeteor::shared->selected->node->setVisible(false);
-		}
-	}
-	 
 	// TODO: move standard collision code to engine
-
 	// collide all crates together and apply collision forces to them
-	dSpaceCollide(CMeteor::shared->MeteorsSpaceID, 0, &staticNearCallback);
-	// collide all crates and shuttle
-	dSpaceCollide2((dGeomID) CMeteor::shared->MeteorsSpaceID, shuttle->geomID, 0, &staticNearCallback);
-	// collide all crates and space craft
-	dSpaceCollide2((dGeomID) CMeteor::shared->MeteorsSpaceID, spacecraft->geomID, 0, &staticNearCallback);
+	dSpaceCollide(odeSpaceID, 0, &staticNearCallback);
+
 	// simulation step TODO: move to engine
-	dWorldQuickStep(PhysicsWorldID, Engine->dt_s * Engine->Timer->getSpeed());
+	dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->Timer->getSpeed());
 	dJointGroupEmpty(PhysicsContactGroupID);
 
 	updateEntitiesFromBodies();

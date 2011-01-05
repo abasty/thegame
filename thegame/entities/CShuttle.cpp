@@ -29,7 +29,7 @@ CShuttle::CShuttle() : last_t(-12000)
 //	node->setDebugDataVisible(EDS_BBOX);
 
 	// Create independent body and geom because we do not want the shuttle to be influenced by collision
-	addBBoxPhysics(Engine->Level->PhysicsSpaceID, 100000, false);
+	addBBoxPhysics(100000, ECF_INACTIVE);
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, 0, 0, 0.02);

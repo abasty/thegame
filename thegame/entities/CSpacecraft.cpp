@@ -60,7 +60,7 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 	node->setRotation(vector3df(0, 180, 0));
 	
-	addBBoxPhysics(Engine->Level->PhysicsSpaceID, 0, false, Ship);
+	addBBoxPhysics(0, ECF_INACTIVE, Ship);
 //	Ship->setDebugDataVisible(EDS_BBOX);
 
 	Camera = Engine->Smgr->addCameraSceneNode(0);

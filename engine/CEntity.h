@@ -30,7 +30,12 @@ private:
 	void addBody(const dMass *mass);
 
 public:
-//	static u8 Type;
+
+	enum E_COLLISION_FEEDBACK {
+		ECF_ACTIVE,
+		ECF_INACTIVE
+	};
+
 	ISceneNode* node;
 	dBodyID bodyID;
 	dGeomID geomID;
@@ -39,7 +44,8 @@ public:
 	CEntity();
 	virtual ~CEntity();
 	
-	void addBBoxPhysics(dSpaceID space, dReal total_mass, bool linked = true, ISceneNode* sceneNode = 0);
+	void addBBoxPhysics(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
+	void addBBoxPhysics(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
 	void updateNodeFromPhysics();
 	void updateGeomFromNode();
 	

@@ -31,9 +31,9 @@ public:
 	scene::ISceneNode* SkyBox;
 	list<CEntity*> Entities;
 	list<scene::IAnimatedMeshSceneNode*> AnimatedModels;
-	dWorldID PhysicsWorldID;
-	dSpaceID PhysicsSpaceID;
-	dSpaceID PhysicsHitboxesSpaceID;
+	dWorldID odeWorldID;
+	dSpaceID odeSpaceID;
+	dSpaceID odeHitboxesSpaceID;
 
 	CLevel();
 	virtual ~CLevel();
