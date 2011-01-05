@@ -43,7 +43,6 @@ COrientedBillboardSceneNode::COrientedBillboardSceneNode(ISceneNode* parent, ISc
 
 COrientedBillboardSceneNode::~COrientedBillboardSceneNode()
 {
-	// TODO Auto-generated destructor stub
 }
 
 
@@ -77,7 +76,7 @@ void COrientedBillboardSceneNode::render()
 
 	// cross product between the camera vector and the laser direction provides a vector // to the width of the laser
 	core::vector3df OW = -OC.crossProduct(OZ).normalize() * 0.5 * Size.Width;
-	// TODO: if OC and OZ are //, OW is null and we cannot view the laser (we are on the same axe)
+	// FIXME: if OC and OZ are //, OW is null and we cannot view the laser (we are on the same axe)
 
 	core::vector3df OH = OZ * 0.5 * Size.Height;
 

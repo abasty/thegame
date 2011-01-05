@@ -45,6 +45,7 @@ CLaser::~CLaser()
  	node->drop();
 }
 
+
 void CLaser::collide(u32 t)
 {
 	// collision space : all entities

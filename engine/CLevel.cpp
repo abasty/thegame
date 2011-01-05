@@ -231,7 +231,6 @@ void CLevel::updateEntitiesFromBodies(void)
 // Update irrlicht nodes from bodies. Also update geometries associated with bodies
 // Update bones in irrlicht nodes
 // Update geometries associated with irrlicth nodes and bones
-// TODO: Collision detection. This will update again irrlicht nodes (avoiding collision, create FX, call collision callbacks, etc)
 // Env->drawAll();
 
 }

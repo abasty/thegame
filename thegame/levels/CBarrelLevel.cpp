@@ -30,7 +30,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
 	Engine->Device->getCursorControl()->setVisible(false);
 	
-	// TODO First texture sometimes fails to load correctly
+	// FIXME First texture sometimes fails to load correctly
 	aim = Engine->Driver->getTexture("media/particles/aim.bmp");
 	menu = Engine->Driver->getTexture("media/menu/pause.png");
 	Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));

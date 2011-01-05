@@ -13,8 +13,6 @@
 #ifndef GAME_H_
 #define GAME_H_
 
-// TODO: delete automatic behavior : register instead (for example for event handling)
-
 #include "CppInterface.h"
 
 #include "CEngine.h"
