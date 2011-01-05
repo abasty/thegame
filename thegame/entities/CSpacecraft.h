@@ -13,6 +13,7 @@
 #define SPACECRAFT_H
 
 #include "irrlicht.h"
+#include "IEventHandler.h"
 #include "CEngine.h"
 #include "CEntity.h"
 #include "CRandomGenerator.h"
@@ -24,7 +25,7 @@ using namespace irr::core;
 using namespace irr::scene;
 using namespace d3;
 
-class CSpacecraft :  public CEntity, public IEventHandler
+class CSpacecraft :  public CEntity, implements IEventHandler
 {
 private:
 	gui::ICursorControl *CursorControl;

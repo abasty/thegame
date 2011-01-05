@@ -177,7 +177,7 @@ void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
 
 void CBarrelLevel::step(u32 t)
 {
-	// create new crates when needed near the shuttle // TODO call step() on meteor factory ?
+	// create new crates when needed near the shuttle // TODO call step() on meteor factory ? Implement Stepable interface
 	if (t - meteors->last_t > 200)
 	{
 		meteors->last_t = t;

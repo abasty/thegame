@@ -13,18 +13,15 @@
 #ifndef IEVENTHANDLER_H_
 #define IEVENTHANDLER_H_
 
-#include "irrlicht.h"
-
-using namespace irr;
+#include "CppInterface.h"
+#include "IEventReceiver.h"
 
 namespace d3
 {
 	
-class IEventHandler
-{
-public:
-	virtual bool handleEvent(const SEvent& event) = 0;
-};
+DeclareInterface(IEventHandler)
+	virtual bool handleEvent(const irr::SEvent& event) = 0;
+EndInterface
 
 }
 #endif /*IEVENTHANDLER_H_*/

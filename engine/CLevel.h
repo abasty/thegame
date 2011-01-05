@@ -13,8 +13,10 @@
 #define CLEVEL_H_
 
 #include "irrlicht.h"
-#include "CEntity.h"
 #include "ode/ode.h"
+
+#include "CEntity.h"
+#include "IStepable.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -22,7 +24,7 @@ using namespace irr::core;
 namespace d3
 {
 
-class CLevel
+class CLevel : implements IStepable
 {
 public:
 	video::SColor Background;

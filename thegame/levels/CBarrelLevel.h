@@ -15,6 +15,7 @@
 
 #include "irrlicht.h"
 #include "CEngine.h"
+#include "IEventHandler.h"
 #include "CLevel.h"
 
 #include "CMeteor.h"
@@ -29,7 +30,7 @@ using namespace irr::video;
 
 using namespace d3;
 
-class CBarrelLevel : public CLevel, public IEventHandler
+class CBarrelLevel : public CLevel, implements IEventHandler
 {
 private:
 	CSpacecraft* spacecraft;

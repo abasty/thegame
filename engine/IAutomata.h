@@ -9,7 +9,7 @@
 #define IAUTOMATA_H_
 
 #include "CppInterface.h"
-#include "irrlicht.h"
+#include "irrTypes.h"
 
 using namespace irr;
 using namespace irr::core;

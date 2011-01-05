@@ -15,6 +15,7 @@
 
 #include "irrlicht.h"
 #include "ode/ode.h"
+#include "IStepable.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -23,7 +24,7 @@ using namespace irr::scene;
 namespace d3
 {
 
-class CEntity
+class CEntity : public IStepable
 {
 private:
 	void addBody(const dMass *mass);
@@ -43,7 +44,6 @@ public:
 	void updateGeomFromNode();
 	
 	virtual u32 getType() = 0;
-	virtual void step(u32 t) = 0;	
 	virtual void collision(CEntity* e) = 0;	
 };
 

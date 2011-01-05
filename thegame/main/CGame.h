@@ -24,7 +24,7 @@
 
 using namespace d3;
 
-class CGame : public IEventHandler, public ILoop, implements IAutomata, implements IAutomataEngine
+class CGame : implements IEventHandler, public ILoop, implements IAutomata, implements IAutomataEngine
 {
 private:
 	IAutomataEngine* _automata;
