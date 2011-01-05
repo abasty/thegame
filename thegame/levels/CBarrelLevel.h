@@ -36,7 +36,6 @@ private:
 	CSpacecraft* spacecraft;
 	CShuttle* shuttle;
 	video::ITexture* aim;
-	dJointGroupID PhysicsContactGroupID;
 	gui::IGUIFont* ScoreFont;
 	ITexture* menu;
 
@@ -44,8 +43,6 @@ public:
 	CBarrelLevel();
 	virtual ~CBarrelLevel();
 	virtual bool handleEvent(const SEvent& event);
-	static const int MaxContacts = 1;
-	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
 	virtual void step(u32 t);
 	virtual void draw();
 };

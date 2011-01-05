@@ -37,7 +37,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
 	odeWorldID = dWorldCreate();
 	odeSpaceID = dHashSpaceCreate(0);
-	PhysicsContactGroupID = dJointGroupCreate(0);
+	odeContactGroupID = dJointGroupCreate(0);
 
 //	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/tycho2.jpeg"), 16, 16, 1);
 //	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/yale8.jpeg"), 16, 16, 1);
@@ -78,8 +78,8 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
 CBarrelLevel::~CBarrelLevel()
 {
-	dJointGroupDestroy(PhysicsContactGroupID);
 	Engine->unRegisterForEvents(this);
+
 	delete CMeteor::shared;
 	CMeteor::shared = 0;
 
@@ -103,72 +103,10 @@ bool CBarrelLevel::handleEvent(const SEvent& event)
 	return false;
 }
 
-void CBarrelLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
-{
-	dBodyID b1 = dGeomGetBody(o1);
-	dBodyID b2 = dGeomGetBody(o2);
-	dContact contacts[MaxContacts];
-	// colliding two non-space geoms, so generate contact
-	// points between o1 and o2
-	for(int i = 0; i < MaxContacts; i++)
-	{		
-		contacts[i].surface.mode = dContactBounce;
-		contacts[i].surface.mu = dInfinity;
-		contacts[i].surface.bounce = 0.1;
-		contacts[i].surface.bounce_vel = 0.1;
-	}
-	int num_contacts = dCollide(o1, o2, MaxContacts, &contacts[0].geom, sizeof(contacts[0]));
-	// add these contacts points to the simulation
-	for(int i = 0; i < num_contacts; i++)
-	{
-		dJointID c = dJointCreateContact(odeWorldID, PhysicsContactGroupID, &contacts[i]);
-		dJointAttach(c, b1, b2);
-	}
-
-	// TODO: Maybe call collision() for each contact point ? Pass the contacts array to the collision method. 
-	if (num_contacts)
-	{
-		CEntity* m1 = (CEntity*) dGeomGetData(o1);
-		CEntity* m2 = (CEntity*) dGeomGetData(o2);
-		if (m1)
-			m1->collision(m2);
-		if (m2)
-			m2->collision(m1);
-	}
-}
-
 void CBarrelLevel::step(u32 t)
 {
-	stepEntities(t);
-	purgeEntities();
-
-	// TODO: move standard collision code to engine
-	// collide all crates together and apply collision forces to them
-	dSpaceCollide(odeSpaceID, 0, &staticNearCallback);
-
-	// simulation step TODO: move to engine
-	dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->Timer->getSpeed());
-	dJointGroupEmpty(PhysicsContactGroupID);
-
-	updateEntitiesFromBodies();
-
-	// compute hilighted crate
-	if (!CMeteor::shared->selected)
-	{
-		matrix4 m;
-		m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
-
-		vector3df target = vector3df(0, 0, 1);			// look forward node relative
-		m.transformVect(target);						// look forward after applying the node rotation matrix
-		target = target.normalize();
-
-		vector3df start(spacecraft->node->getAbsolutePosition());
-		vector3df end(start + target * 2000.0);
-		line3d<f32> ray(start, end);
-		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
-		ISceneNode* node = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
-		CMeteor::shared->hilighted = node && node->getID() == ID ? (CMeteor*) node->getUserData() : CMeteor::shared->hilighted;
-	}
+	// Nothing to do more for now !
+	CLevel::step(t);
 }	
 
 void CBarrelLevel::draw()

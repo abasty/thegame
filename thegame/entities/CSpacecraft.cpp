@@ -198,16 +198,18 @@ void CSpacecraft::step(u32 t)
 {
 	vector3df relativeRotation;
 
+	// Manage speed
 	Speed += Accel * Engine->dt_s;
 	if (Speed < 0)
 		Speed = 0;
 	if (Speed > 300)
 		Speed = 300;
 
+	// Manage perturbation time
 	if (t >= PerturbationTTL)
 		PerturbationTTL = 0;
 
-	// create laser if needed
+	// create laser if needed (i.e. if +attack)
 	if (weapon2 && t - weapon2_last_t > 120)
 	{
 		weapon2_last_t = t;
@@ -234,6 +236,25 @@ void CSpacecraft::step(u32 t)
 		}
 	}
 
+	// compute hilighted crate
+	if (!CMeteor::shared->selected)
+	{
+		matrix4 m;
+		m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
+
+		vector3df target = vector3df(0, 0, 1);			// look forward node relative
+		m.transformVect(target);						// look forward after applying the node rotation matrix
+		target = target.normalize();
+
+		vector3df start(node->getAbsolutePosition());
+		vector3df end(start + target * 2000.0);
+		line3d<f32> ray(start, end);
+		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
+		ISceneNode* collidedNode = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
+		CMeteor::shared->hilighted = collidedNode && collidedNode->getID() == ID ? (CMeteor*) collidedNode->getUserData() : CMeteor::shared->hilighted;
+	}
+
+	// Compute ship rotation
 //	if (CursorPos != CenterCursor)
 	{
 		f32 RotateSpeed = 10;
@@ -252,6 +273,7 @@ void CSpacecraft::step(u32 t)
 		Ship->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
 	}
 
+	// compute ship position
 	node->updateAbsolutePosition();
 	Ship->updateAbsolutePosition();
 
@@ -267,8 +289,10 @@ void CSpacecraft::step(u32 t)
 	node->updateAbsolutePosition();
 	Ship->updateAbsolutePosition();
 
+	// update the ODE geometry from the entity
 	updateGeomFromNode();
 
+	// update camera position and rotation
 	if (CameraInMode)
 		m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
 	else
@@ -296,6 +320,7 @@ void CSpacecraft::step(u32 t)
 	}
 	Camera->updateAbsolutePosition();
 
+	// update sound listener position
 	Engine->Sound->setListenerPosition(Camera->getAbsolutePosition(), Camera->getTarget(), vector3df(0,0,0), Camera->getUpVector());
 }
 

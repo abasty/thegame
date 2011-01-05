@@ -34,11 +34,13 @@ public:
 	dWorldID odeWorldID;
 	dSpaceID odeSpaceID;
 	dSpaceID odeHitboxesSpaceID;
+	dJointGroupID odeContactGroupID;
 
 	CLevel();
 	virtual ~CLevel();
 
-	// default methos to handle collision from ODE
+	// default methods to handle collision from ODE
+	static const int MaxContacts = 1;
 	static void staticNearCallback(void *data, dGeomID o1, dGeomID o2);
 	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
 
