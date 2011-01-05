@@ -31,6 +31,8 @@ private:
 	gui::ICursorControl *CursorControl;
 	u32 PerturbationTTL;
 	CRandomGenerator R;
+	u32 weapon2_last_t;
+	bool weapon2;
 
 public:
 	position2d<f32> CenterCursor, CursorPos;

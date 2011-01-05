@@ -12,6 +12,7 @@
 
 #include "CSpacecraft.h"
 #include "CMeteor.h"
+#include "CLaser.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -67,7 +68,8 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	Camera->setID(0);
 
 	PerturbationTTL = 0;
-
+	weapon2 = false;
+	weapon2_last_t = 0;
 }
 
 CSpacecraft::~CSpacecraft()
@@ -112,6 +114,12 @@ void rotateAround2(scene::ISceneNode *node, const core::vector3df &origin,
 
 bool CSpacecraft::handleEvent(const SEvent& event)
 {
+	if (Engine->Timer->isStopped())
+	{
+		weapon2 = false;
+		return false;
+	}
+
 	switch (event.EventType)
 	{
 		case EET_KEY_INPUT_EVENT:
@@ -143,12 +151,40 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 		}
 
 		case EET_MOUSE_INPUT_EVENT:
+		{
 			if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
 			{
 				CursorPos = CursorControl->getRelativePosition();
 				return true;
 			}
-			break;
+			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && CMeteor::shared->hilighted)
+			{
+				CMeteor::shared->selected = CMeteor::shared->hilighted;
+				vector3df v = (node->getPosition() - CMeteor::shared->selected->node->getPosition()).normalize() * 3E5;
+				dBodyAddForce(CMeteor::shared->selected->bodyID, v.X, v.Y, v.Z);
+				CMeteor::shared->launched = 0;
+				return true;
+			}
+			else if (event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP && CMeteor::shared->selected)
+			{
+				matrix4 m;
+				m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
+				vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
+				m.transformVect(toZ);						// look forward after applying the node rotation matrix
+				toZ = toZ.normalize() * 500;
+				dBodySetLinearVel(CMeteor::shared->selected->bodyID, toZ.X, toZ.Y, toZ.Z);
+				CMeteor::shared->selected->node->setVisible(true);
+				CMeteor::shared->launched = CMeteor::shared->selected;
+				CMeteor::shared->selected = 0;
+				return true;
+			}
+			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
+			{
+				weapon2 = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
+				return true;
+			}
+			return false;
+		}
 
 		default:
 			return false;
@@ -170,6 +206,33 @@ void CSpacecraft::step(u32 t)
 
 	if (t >= PerturbationTTL)
 		PerturbationTTL = 0;
+
+	// create laser if needed
+	if (weapon2 && t - weapon2_last_t > 120)
+	{
+		weapon2_last_t = t;
+		matrix4 m = Ship->getAbsoluteTransformation();
+		vector3df p1(20, 0, 0);
+		vector3df p2(10, 5, 0);
+		vector3df p3(-20, 0, 0);
+		vector3df p4(-10, 5, 0);
+		m.transformVect(p1);
+		m.transformVect(p2);
+		m.transformVect(p3);
+		m.transformVect(p4);
+
+		Engine->Level->addEntity(new CLaser(p1, node->getRotation()));
+		Engine->Level->addEntity(new CLaser(p2, node->getRotation()));
+		Engine->Level->addEntity(new CLaser(p3, node->getRotation()));
+		Engine->Level->addEntity(new CLaser(p4, node->getRotation()));
+
+		irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+		if (snd)
+		{
+			snd->setVolume(0.2);
+			snd->drop();
+		}
+	}
 
 //	if (CursorPos != CenterCursor)
 	{
