@@ -76,7 +76,7 @@ destroy Engine
 == Engine Loop sequence diagram  ==
 
 @startuml
-title Engine Loop sequence diagram\n<i>Event handling and screen rendering sub-systems</i>
+title Engine Loop sequence diagram 1/2\n<i>Event handling and screen rendering sub-systems</i>
 
 participant Entity
 participant Level
@@ -130,6 +130,8 @@ loop all entities
 	note over Entity : Entity can update\nitself and create or\nremove other ones 
 	Level<--Entity : end of step
 end of loop
+
+newpage Engine Loop sequence diagram 2/2\n<i>Event handling and screen rendering sub-systems</i>
 
 loop to-remove entities
 	Level->Entity : delete 
