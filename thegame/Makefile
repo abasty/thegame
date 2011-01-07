@@ -16,7 +16,7 @@ distrib: release win32
 	@mkdir -p $(BUILD_DIR)/$@
 	@$(MAKE) -s $@ -f $(ENGINE_DIR)/Makefile.common TARGET=$@
 
-# Should the prerequite be distrib ? (media files, compressed executables, ...)
+# TODO: Should the prerequite be distrib ? (media files, compressed executables, ...)
 win32-installer: win32	
 	@$(MAKE) -s $@ -f $(ENGINE_DIR)/Makefile.common TARGET=$@
 

@@ -146,8 +146,3 @@ distrib : $(OBJECTS_LUA)
 win32-installer : $(BUILD_DIR)/setup.exe
 
 .PHONY : all debug release clean win32 distrib win32-installer
-
-
-
-
-
