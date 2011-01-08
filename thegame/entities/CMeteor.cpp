@@ -209,22 +209,6 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 
 void CMeteor::step(u32 t)
 {
-	if (shared->hilighted == this)
-	{
-		node->getMaterial(0).DiffuseColor = video::SColor(0, 0, 0, 0);
-		node->getMaterial(0).EmissiveColor = video::SColor(255, 0, 255, 0);
-		node->setDebugDataVisible(EDS_BBOX);
-	}
-	else
-	{
-		node->getMaterial(0).DiffuseColor = video::SColor(255, 255, 255, 255);
-		node->getMaterial(0).EmissiveColor = video::SColor(0, 0, 0, 0);
-		node->setDebugDataVisible(0);
-	}
-
-
-
-
 	if (t >= DeathTime)
 		shared->removeMeteor(this);
 		

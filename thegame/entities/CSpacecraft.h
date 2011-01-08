@@ -13,10 +13,12 @@
 #define SPACECRAFT_H
 
 #include "irrlicht.h"
+
 #include "IEventHandler.h"
 #include "CEngine.h"
 #include "CEntity.h"
 #include "CRandomGenerator.h"
+#include "CLink.h"
 
 #include "CGame.h"
 
@@ -28,11 +30,18 @@ using namespace d3;
 class CSpacecraft :  public CEntity, implements IEventHandler
 {
 private:
+	CLink _targetEntity;
+
 	gui::ICursorControl *CursorControl;
 	u32 PerturbationTTL;
 	CRandomGenerator R;
 	u32 weapon2_last_t;
 	bool weapon2;
+
+	ISceneNode* Ship;
+	ICameraSceneNode* Camera;
+	ILightSceneNode* Light;
+	ISceneNode* _targetNode;
 
 public:
 	position2d<f32> CenterCursor, CursorPos;
@@ -41,15 +50,10 @@ public:
 	f32 Accel;
 	u32 HP;
 	u32 HPTTL;
-	
-	ICameraSceneNode* Camera;
-	ILightSceneNode* Light;
-	ISceneNode* Ship;
-	
 	bool CameraInMode;
 	
 	CSpacecraft();
-	~CSpacecraft();
+	virtual ~CSpacecraft();
 
 	virtual bool handleEvent(const SEvent& event);
 

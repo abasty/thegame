@@ -67,6 +67,17 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	Camera->setFarValue(5000);
 	Camera->setID(0);
 
+	// Target node
+	_targetNode = Engine->Smgr->addSphereSceneNode(20);
+	video::ITexture* texture = Engine->Driver->getTexture("media/images/cloud2.png");
+	_targetNode->setMaterialTexture(0, texture);
+	_targetNode->setMaterialFlag(video::EMF_LIGHTING, false);
+	_targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+	_targetNode->setVisible(false);
+
+	ISceneNodeAnimator* anim = Engine->Smgr->createRotationAnimator(core::vector3df(3.0f, 2.0f, 0.1f));
+	_targetNode->addAnimator(anim);
+
 	PerturbationTTL = 0;
 	weapon2 = false;
 	weapon2_last_t = 0;
@@ -252,7 +263,14 @@ void CSpacecraft::step(u32 t)
 		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
 		ISceneNode* collidedNode = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
 		CMeteor::shared->hilighted = collidedNode && collidedNode->getID() == ID ? (CMeteor*) collidedNode->getUserData() : CMeteor::shared->hilighted;
+
+		if (_targetEntity.getLink() != CMeteor::shared->hilighted)
+			_targetEntity.setLink(CMeteor::shared->hilighted);
 	}
+	CEntity* targeted = (CEntity*) _targetEntity.getLink();
+	_targetNode->setVisible(targeted);
+	if (targeted)
+		_targetNode->setPosition(targeted->node->getAbsolutePosition());
 
 	// Compute ship rotation
 //	if (CursorPos != CenterCursor)

@@ -15,7 +15,9 @@
 
 #include "irrlicht.h"
 #include "ode/ode.h"
+
 #include "IStepable.h"
+#include "CLink.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -24,7 +26,7 @@ using namespace irr::scene;
 namespace d3
 {
 
-class CEntity : public IStepable
+class CEntity : implements IStepable, public CAnchor
 {
 private:
 	void addBody(const dMass *mass);
