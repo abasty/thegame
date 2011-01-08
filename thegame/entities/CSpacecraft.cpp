@@ -68,14 +68,15 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	Camera->setID(0);
 
 	// Target node
-	_targetNode = Engine->Smgr->addSphereSceneNode(20);
-	video::ITexture* texture = Engine->Driver->getTexture("media/images/cloud2.png");
+//	_targetNode = Engine->Smgr->addSphereSceneNode(20);
+	_targetNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
+	video::ITexture* texture = Engine->Driver->getTexture("media/images/cercle-magenta.png");
 	_targetNode->setMaterialTexture(0, texture);
 	_targetNode->setMaterialFlag(video::EMF_LIGHTING, false);
 	_targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 	_targetNode->setVisible(false);
 
-	ISceneNodeAnimator* anim = Engine->Smgr->createRotationAnimator(core::vector3df(3.0f, 2.0f, 0.1f));
+	ISceneNodeAnimator* anim = Engine->Smgr->createRotationAnimator(core::vector3df(1.0f, 1.0f, 1.1f));
 	_targetNode->addAnimator(anim);
 
 	PerturbationTTL = 0;
