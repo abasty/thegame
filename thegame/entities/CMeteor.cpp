@@ -224,8 +224,10 @@ void CMeteor::collision(CEntity* e)
 	{
 		case CGame::EET_METEOR:
 		{
-			CMeteor* m = (CMeteor*) e;
-			if (shared->launched == this || m->ExplodingPS)	// TODO test with m->state once #29 implemented
+			//CMeteor* m = (CMeteor*) e;
+			// FIXME: Why the test against launched ?
+			// TODO test with m->state once #29 implemented
+			//if (shared->launched == this || m->ExplodingPS)
 				transition(ET_COLLISION, e); 
 			break;
 		}
@@ -248,7 +250,6 @@ void CMeteor::collision(CEntity* e)
 CMeteorShared::CMeteorShared()
 {
 	G = new CAutomataGraph(CMeteor::getAutomataRecords());
-	selected = hilighted = launched = 0;
 }
 
 CMeteorShared::~CMeteorShared()
@@ -256,13 +257,8 @@ CMeteorShared::~CMeteorShared()
 	delete G;
 }
 
+// TODO: remove removeMeteor and add a removeEntity in CLevel, removeFlag should go private
 void CMeteorShared::removeMeteor(CMeteor* meteor)
 {
 	meteor->removeFlag = true;
-	if (meteor == hilighted)
-		hilighted = 0;
-	if (meteor == selected)
-		selected = 0;
-	if (meteor == launched)
-		launched = 0;
 }

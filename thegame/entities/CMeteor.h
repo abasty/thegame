@@ -115,9 +115,6 @@ class CMeteorShared
 public:	
 	CRandomGenerator explosionGenerator;
 	CAutomataGraph* G;
-	CMeteor* selected;
-	CMeteor* hilighted;
-	CMeteor* launched;
 
 	CMeteorShared();
 	virtual ~CMeteorShared();

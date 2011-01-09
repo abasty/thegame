@@ -20,6 +20,9 @@ CLink::~CLink()
 
 void CLink::setLink(CAnchor* newAnchor)
 {
+	if (anchor == newAnchor)
+		return;
+
 	if (anchor)
 		anchor->removeBacklink(this);
 

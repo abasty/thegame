@@ -169,16 +169,20 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 				CursorPos = CursorControl->getRelativePosition();
 				return true;
 			}
-			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && CMeteor::shared->hilighted)
+			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
 			{
+				//TODO here lock the target
+				/*
 				CMeteor::shared->selected = CMeteor::shared->hilighted;
 				vector3df v = (node->getPosition() - CMeteor::shared->selected->node->getPosition()).normalize() * 3E5;
 				dBodyAddForce(CMeteor::shared->selected->bodyID, v.X, v.Y, v.Z);
-				CMeteor::shared->launched = 0;
+				CMeteor::shared->launched = 0; */
 				return true;
 			}
-			else if (event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP && CMeteor::shared->selected)
+			else if (event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP)
 			{
+				// TODO: Nothing
+				/*
 				matrix4 m;
 				m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
 				vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
@@ -188,6 +192,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 				CMeteor::shared->selected->node->setVisible(true);
 				CMeteor::shared->launched = CMeteor::shared->selected;
 				CMeteor::shared->selected = 0;
+				*/
 				return true;
 			}
 			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
@@ -249,7 +254,6 @@ void CSpacecraft::step(u32 t)
 	}
 
 	// compute hilighted crate
-	if (!CMeteor::shared->selected)
 	{
 		matrix4 m;
 		m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
@@ -263,10 +267,8 @@ void CSpacecraft::step(u32 t)
 		line3d<f32> ray(start, end);
 		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
 		ISceneNode* collidedNode = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
-		CMeteor::shared->hilighted = collidedNode && collidedNode->getID() == ID ? (CMeteor*) collidedNode->getUserData() : CMeteor::shared->hilighted;
-
-		if (_targetEntity.getLink() != CMeteor::shared->hilighted)
-			_targetEntity.setLink(CMeteor::shared->hilighted);
+		if (collidedNode && collidedNode->getID() == ID)
+			_targetEntity.setLink((CEntity*) collidedNode->getUserData());
 	}
 	CEntity* targeted = (CEntity*) _targetEntity.getLink();
 	_targetNode->setVisible(targeted);
