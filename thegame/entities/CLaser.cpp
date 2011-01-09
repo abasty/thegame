@@ -43,7 +43,7 @@ CLaser::CLaser(const vector3df& aPosition, const vector3df& aRotation, const dim
 CLaser::~CLaser()
 {
 	node->remove();
- 	node->drop();
+ 	node->drop(); // drop it because we have not created it with a add() method. new is like create() methods.
 }
 
 

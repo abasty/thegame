@@ -39,6 +39,7 @@ CShuttle::CShuttle() : last_t(-12000)
 
 CShuttle::~CShuttle()
 {
+	node->remove();
 }
 
 void CShuttle::step(u32 t)

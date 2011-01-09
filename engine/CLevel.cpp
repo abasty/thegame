@@ -196,11 +196,10 @@ void CLevel::purgeEntities()
 
 		if ((*entityToRemove)->removeFlag)
 		{
-			// TODO: Should go to the entity destructor
-			(*entityToRemove)->node->remove();
 			delete *entityToRemove;
-			// The above line assumes an implicit call to the following (commented) line
-			// Entities.erase(entityToRemove);
+			// NOTE: the entity destructor (CEntity::~CEntity()) makes a call to
+			// Entities.erase(this), which delete an element in the current list
+			// Fortunately, currentEntity already points to next entity.
 		}
 	}
 }

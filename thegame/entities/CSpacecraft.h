@@ -31,6 +31,7 @@ class CSpacecraft :  public CEntity, implements IEventHandler
 {
 private:
 	CLink _targetEntity;
+	CLink _lockedEntity;
 
 	gui::ICursorControl *CursorControl;
 	u32 PerturbationTTL;
@@ -42,6 +43,7 @@ private:
 	ICameraSceneNode* Camera;
 	ILightSceneNode* Light;
 	ISceneNode* _targetNode;
+	ISceneNode* _lockedNode;
 
 public:
 	position2d<f32> CenterCursor, CursorPos;

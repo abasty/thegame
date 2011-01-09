@@ -67,6 +67,7 @@ CMeteor::~CMeteor()
 {
 	if (FinalPS)
 		FinalPS->remove();
+	node->remove();
 }
 
 video::ITexture* CMeteor::getFireTexture()

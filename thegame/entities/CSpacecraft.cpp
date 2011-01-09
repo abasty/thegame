@@ -87,6 +87,9 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 CSpacecraft::~CSpacecraft()
 {
 	Engine->unRegisterForEvents(this);
+	_targetNode->remove();
+//	_lockedNode->remove();
+	node->remove();
 }
 
 void rotateAround2(scene::ISceneNode *node, const core::vector3df &origin,
