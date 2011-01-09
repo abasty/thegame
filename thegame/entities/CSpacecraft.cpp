@@ -68,7 +68,6 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	Camera->setID(0);
 
 	// Target node
-//	_targetNode = Engine->Smgr->addSphereSceneNode(20);
 	_targetNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
 	video::ITexture* texture = Engine->Driver->getTexture("media/images/cercle-magenta.png");
 	_targetNode->setMaterialTexture(0, texture);
@@ -76,8 +75,16 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	_targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 	_targetNode->setVisible(false);
 
-	ISceneNodeAnimator* anim = Engine->Smgr->createRotationAnimator(core::vector3df(1.0f, 1.0f, 1.1f));
-	_targetNode->addAnimator(anim);
+//	ISceneNodeAnimator* anim = Engine->Smgr->createRotationAnimator(core::vector3df(1.0f, 1.0f, 1.1f));
+//	_targetNode->addAnimator(anim);
+//	anim->drop();
+
+	_lockedNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
+	texture = Engine->Driver->getTexture("media/images/cercle-red.png");
+	_lockedNode->setMaterialTexture(0, texture);
+	_lockedNode->setMaterialFlag(video::EMF_LIGHTING, false);
+	_lockedNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+	_lockedNode->setVisible(false);
 
 	PerturbationTTL = 0;
 	weapon2 = false;
@@ -88,7 +95,7 @@ CSpacecraft::~CSpacecraft()
 {
 	Engine->unRegisterForEvents(this);
 	_targetNode->remove();
-//	_lockedNode->remove();
+	_lockedNode->remove();
 	node->remove();
 }
 
@@ -174,28 +181,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			}
 			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
 			{
-				//TODO here lock the target
-				/*
-				CMeteor::shared->selected = CMeteor::shared->hilighted;
-				vector3df v = (node->getPosition() - CMeteor::shared->selected->node->getPosition()).normalize() * 3E5;
-				dBodyAddForce(CMeteor::shared->selected->bodyID, v.X, v.Y, v.Z);
-				CMeteor::shared->launched = 0; */
-				return true;
-			}
-			else if (event.MouseInput.Event == EMIE_RMOUSE_LEFT_UP)
-			{
-				// TODO: Nothing
-				/*
-				matrix4 m;
-				m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
-				vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
-				m.transformVect(toZ);						// look forward after applying the node rotation matrix
-				toZ = toZ.normalize() * 500;
-				dBodySetLinearVel(CMeteor::shared->selected->bodyID, toZ.X, toZ.Y, toZ.Z);
-				CMeteor::shared->selected->node->setVisible(true);
-				CMeteor::shared->launched = CMeteor::shared->selected;
-				CMeteor::shared->selected = 0;
-				*/
+				_lockedEntity.setLink(_targetEntity.getLink());
 				return true;
 			}
 			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
@@ -256,55 +242,55 @@ void CSpacecraft::step(u32 t)
 		}
 	}
 
-	// compute hilighted crate
-	{
-		matrix4 m;
-		m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
+	// compute target entity
+	matrix4 m;
+	m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
+	vector3df target = vector3df(0, 0, 1);			// look forward node relative
+	m.transformVect(target);						// look forward after applying the node rotation matrix
+	target = target.normalize();
 
-		vector3df target = vector3df(0, 0, 1);			// look forward node relative
-		m.transformVect(target);						// look forward after applying the node rotation matrix
-		target = target.normalize();
+	vector3df start(node->getAbsolutePosition());
+	vector3df end(start + target * 2000.0);
+	line3d<f32> ray(start, end);
+	s32 ID = Game->getIdFromType(CGame::EET_METEOR);
+	ISceneNode* collidedNode = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
+	if (collidedNode && collidedNode->getID() == ID)
+		_targetEntity.setLink((CEntity*) collidedNode->getUserData());
 
-		vector3df start(node->getAbsolutePosition());
-		vector3df end(start + target * 2000.0);
-		line3d<f32> ray(start, end);
-		s32 ID = Game->getIdFromType(CGame::EET_METEOR);
-		ISceneNode* collidedNode = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
-		if (collidedNode && collidedNode->getID() == ID)
-			_targetEntity.setLink((CEntity*) collidedNode->getUserData());
-	}
-	CEntity* targeted = (CEntity*) _targetEntity.getLink();
-	_targetNode->setVisible(targeted);
-	if (targeted)
-		_targetNode->setPosition(targeted->node->getAbsolutePosition());
+	// update target node
+	CEntity* entity = (CEntity*) _targetEntity.getLink();
+	_targetNode->setVisible(entity);
+	if (entity)
+		_targetNode->setPosition(entity->node->getAbsolutePosition());
+
+	// update locked node
+	entity = (CEntity*) _lockedEntity.getLink();
+	_lockedNode->setVisible(entity);
+	if (entity)
+		_lockedNode->setPosition(entity->node->getAbsolutePosition());
 
 	// Compute ship rotation
-//	if (CursorPos != CenterCursor)
-	{
-		f32 RotateSpeed = 10;
-		
-		relativeRotation.Y = -(0.5f - CursorPos.X) * RotateSpeed;
+	f32 RotateSpeed = 10;
 
-		if (PerturbationTTL)
-			relativeRotation.Y += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
+	relativeRotation.Y = -(0.5f - CursorPos.X) * RotateSpeed;
 
-		relativeRotation.X = -(0.5f - CursorPos.Y) * RotateSpeed;
+	if (PerturbationTTL)
+		relativeRotation.Y += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
 
-		if (PerturbationTTL)
-			relativeRotation.X += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
+	relativeRotation.X = -(0.5f - CursorPos.Y) * RotateSpeed;
 
-		rotateAround2(node, node->getPosition(), relativeRotation);
-		Ship->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
-	}
+	if (PerturbationTTL)
+		relativeRotation.X += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
+
+	rotateAround2(node, node->getPosition(), relativeRotation);
+	Ship->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
 
 	// compute ship position
 	node->updateAbsolutePosition();
 	Ship->updateAbsolutePosition();
 
-	matrix4 m;
 	m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
-
-	vector3df target = vector3df(0, 0, 1);			// look forward node relative
+	target = vector3df(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize();
 
