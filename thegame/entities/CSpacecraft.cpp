@@ -229,10 +229,32 @@ void CSpacecraft::step(u32 t)
 		m.transformVect(p3);
 		m.transformVect(p4);
 
-		Engine->Level->addEntity(new CLaser(p1, node->getRotation()));
-		Engine->Level->addEntity(new CLaser(p2, node->getRotation()));
-		Engine->Level->addEntity(new CLaser(p3, node->getRotation()));
-		Engine->Level->addEntity(new CLaser(p4, node->getRotation()));
+		if (_lockedEntity.getLink())
+		{
+			CEntity* entity = (CEntity*) _lockedEntity.getLink();
+			vector3df t = entity->node->getAbsolutePosition();
+			/*
+			 * 		const vector3df toTarget(target->getAbsolutePosition() - seeker->getAbsolutePosition());
+			const vector3df requiredRotation = toTarget.getHorizontalAngle();
+			seeker->setRotation(requiredRotation);
+			 *
+			 *
+			 */
+			Engine->Level->addEntity(new CLaser(p1, node->getRotation()));
+//			Engine->Level->addEntity(new CLaser(p1, (t - p1).getHorizontalAngle()));
+			Engine->Level->addEntity(new CLaser(p2, (t - p2).getHorizontalAngle()));
+			Engine->Level->addEntity(new CLaser(p3, node->getRotation()));
+//			Engine->Level->addEntity(new CLaser(p3, (t - p3).getHorizontalAngle()));
+			Engine->Level->addEntity(new CLaser(p4, (t - p4).getHorizontalAngle()));
+		}
+		else
+		{
+			Engine->Level->addEntity(new CLaser(p1, node->getRotation()));
+			Engine->Level->addEntity(new CLaser(p2, node->getRotation()));
+			Engine->Level->addEntity(new CLaser(p3, node->getRotation()));
+			Engine->Level->addEntity(new CLaser(p4, node->getRotation()));
+		}
+
 
 		irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
 		if (snd)
