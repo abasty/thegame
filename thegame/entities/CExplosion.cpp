@@ -9,11 +9,9 @@
 
 CExplosion::CExplosion()
 {
-	// TODO Auto-generated constructor stub
 
 }
 
 CExplosion::~CExplosion()
 {
-	// TODO Auto-generated destructor stub
 }

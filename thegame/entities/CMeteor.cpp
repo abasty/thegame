@@ -194,6 +194,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 			break;
 		
 		case ES_EXPLODED_BEGIN:
+			// TODO: score should be handled by the spacecraft I think
 			Game->addScore(10 * ExplosionLevel);
 			addExplodeEffect();
 			break;
@@ -205,7 +206,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 			break;
 			
 		case ES_STOP:
-			shared->removeMeteor(this);
+			markForRemoval();
 			break;
 			
 		default:
@@ -216,7 +217,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 void CMeteor::step(u32 t)
 {
 	if (t >= DeathTime)
-		shared->removeMeteor(this);
+		markForRemoval();
 		
 	if (StateTime < t)
 		transition(ET_TIMEOUT, 0);
@@ -232,7 +233,7 @@ void CMeteor::collision(CEntity* e)
 		{
 			//CMeteor* m = (CMeteor*) e;
 			// FIXME: Why the test against launched ?
-			// TODO test with m->state once #29 implemented
+			// TODO test with m->state once #29 implemented, NO : the explosion will remove the CMeteor entity
 			//if (shared->launched == this || m->ExplodingPS)
 				transition(ET_COLLISION, e); 
 			break;
@@ -261,10 +262,4 @@ CMeteorShared::CMeteorShared()
 CMeteorShared::~CMeteorShared()
 {
 	delete G;
-}
-
-// TODO: remove removeMeteor and add a removeEntity in CLevel, removeFlag should go private
-void CMeteorShared::removeMeteor(CMeteor* meteor)
-{
-	meteor->removeFlag = true;
 }

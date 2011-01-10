@@ -118,7 +118,7 @@ void CLevel::step(u32 t)
 	//	Engine->Device->getLogger()->log("tototototot", ELL_WARNING);
 
 	stepEntities(t);
-	purgeEntities();
+	deleteMarkedForRemovalEntities();
 
 	if (odeSpaceID)
 	{
@@ -187,19 +187,17 @@ void CLevel::eraseEntity(CEntity *anEntity)
 	}
 }
 
-void CLevel::purgeEntities()
+void CLevel::deleteMarkedForRemovalEntities()
 {
-	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); )
+	for(list<CEntity*>::Iterator nextEntity = Entities.begin(); nextEntity != Entities.end(); )
 	{
-		list<CEntity*>::Iterator entityToRemove = currentEntity;
-		currentEntity++;
+		list<CEntity*>::Iterator currentEntity = nextEntity;
+		nextEntity++;
 
-		if ((*entityToRemove)->removeFlag)
+		if ((*currentEntity)->isMarkedForRemoval())
 		{
-			delete *entityToRemove;
-			// NOTE: the entity destructor (CEntity::~CEntity()) makes a call to
-			// Entities.erase(this), which delete an element in the current list
-			// Fortunately, currentEntity already points to next entity.
+			delete *currentEntity;
+			Entities.erase(currentEntity);
 		}
 	}
 }

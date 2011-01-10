@@ -120,8 +120,6 @@ public:
 
 	CMeteorShared();
 	virtual ~CMeteorShared();
-
-	void removeMeteor(CMeteor* meteor);
 };
 
 #endif

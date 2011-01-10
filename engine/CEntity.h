@@ -30,6 +30,7 @@ class CEntity : implements IStepable, public CAnchor
 {
 private:
 	void addBody(const dMass *mass);
+	bool markedForRemoval;
 
 public:
 
@@ -41,7 +42,6 @@ public:
 	ISceneNode* node;
 	dBodyID bodyID;
 	dGeomID geomID;
-	bool removeFlag;
 	
 	CEntity();
 	virtual ~CEntity();
@@ -51,6 +51,9 @@ public:
 	void updateNodeFromPhysics();
 	void updateGeomFromNode();
 	
+	void markForRemoval();
+	bool isMarkedForRemoval();
+
 	virtual u32 getType() = 0;
 	virtual void collision(CEntity* e) = 0;	
 };

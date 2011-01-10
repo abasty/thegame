@@ -58,7 +58,7 @@ void CLaser::collide(u32 t)
 	if (collided && collided->getID() == ID)
 	{
 		// laser stops on collision
-		removeFlag = true;
+		markForRemoval();
 		CMeteor* meteor = (CMeteor*) collided->getUserData();
 		meteor->collision(this);
 	}
@@ -72,10 +72,8 @@ void CLaser::step(u32 t)
 	collide(t);
 
 	if (t >= DeathTime)
-		removeFlag = true;
+		markForRemoval();
 	else
-	{
 		node->setPosition(StartPoint + (t - StartTime) * SpeedVector);
-	}
 }
 

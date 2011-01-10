@@ -16,7 +16,7 @@
 namespace d3
 {
 
-CEntity::CEntity() : node(0), bodyID(0), geomID(0), removeFlag(false)
+CEntity::CEntity() : markedForRemoval(false), node(0), bodyID(0), geomID(0)
 {
 }
 
@@ -26,8 +26,6 @@ CEntity::~CEntity()
 		dGeomDestroy(geomID);
 	if (bodyID)
 		dBodyDestroy(bodyID);
-
-	Engine->Level->eraseEntity(this);
 }
 
 void CEntity::addBody(const dMass *mass)
@@ -123,5 +121,16 @@ void CEntity::updateGeomFromNode()
 	dQuaternion odeQuaternion = { irrQuaternion.W, irrQuaternion.X, irrQuaternion.Y, irrQuaternion.Z };
 	dGeomSetQuaternion(geomID, odeQuaternion);
 }
+
+void CEntity::markForRemoval()
+{
+	markedForRemoval = true;
+}
+
+bool CEntity::isMarkedForRemoval()
+{
+	return markedForRemoval;
+}
+
 
 }

@@ -26,10 +26,22 @@ namespace d3
 
 class CLevel : implements IStepable
 {
+private:
+	list<CEntity*> Entities;
+
+	// default methods to handle collision from ODE
+	static const int MaxContacts = 1;
+	static void staticNearCallback(void *data, dGeomID o1, dGeomID o2);
+	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
+
+	void eraseEntity(CEntity* anEntity);
+	void deleteMarkedForRemovalEntities();
+	void stepEntities(u32 t);
+	void updateEntitiesFromBodies(void);
+
 public:
 	video::SColor Background;
 	scene::ISceneNode* SkyBox;
-	list<CEntity*> Entities;
 	list<scene::IAnimatedMeshSceneNode*> AnimatedModels;
 	dWorldID odeWorldID;
 	dSpaceID odeSpaceID;
@@ -39,21 +51,12 @@ public:
 	CLevel();
 	virtual ~CLevel();
 
-	// default methods to handle collision from ODE
-	static const int MaxContacts = 1;
-	static void staticNearCallback(void *data, dGeomID o1, dGeomID o2);
-	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
-
 	// Level related methods
 	virtual void step(u32 t);
 	virtual void draw();
 
 	// Entity related methods
 	CEntity* addEntity(CEntity* anEntity);
-	void eraseEntity(CEntity* anEntity);
-	void purgeEntities();
-	void stepEntities(u32 t);
-	void updateEntitiesFromBodies(void);
 };
 
 }
