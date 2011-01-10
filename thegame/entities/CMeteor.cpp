@@ -12,6 +12,7 @@
 
 #include "CGame.h"
 #include "CMeteor.h"
+#include "CExplosion.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -122,10 +123,14 @@ void CMeteor::addFireEffect()
 
 void CMeteor::addExplodeEffect()
 {
+	// TODO: Should be node->remove()
 	if (FinalPS)
 		FinalPS->remove();
 	node->setVisible(false);
 	
+	// TODO should be
+	// Engine->Level->addEntity(new CExplosion());
+
 	FinalDuration = shared->explosionGenerator.random(500) + 750;
 
 	FinalPS = Engine->Smgr->addParticleSystemSceneNode(false, 0, 0);

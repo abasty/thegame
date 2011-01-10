@@ -78,6 +78,7 @@ public:
 	// Fields shared by all CMeteor instances
 	static CMeteorShared* shared;
 
+	// From CEntity
 	virtual void collision(CEntity* e);
 
 	// IAutomataEngine wrapper
@@ -104,6 +105,7 @@ private:
 	void addFireEffect();
 	void addExplodeEffect();
 	
+	// From CEntity and IStepable
 	virtual void step(u32 t);
 	virtual u32 getType() { return CGame::EET_METEOR; };
 	
