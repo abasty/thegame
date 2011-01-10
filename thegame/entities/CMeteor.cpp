@@ -123,12 +123,11 @@ void CMeteor::addFireEffect()
 
 void CMeteor::addExplodeEffect()
 {
-	// TODO: Should be node->remove()
+	// TODO: Move explosion code to new explosion object
 	if (FinalPS)
 		FinalPS->remove();
 	node->setVisible(false);
 	
-	// TODO should be
 	// Engine->Level->addEntity(new CExplosion());
 
 	FinalDuration = shared->explosionGenerator.random(500) + 750;
