@@ -28,21 +28,27 @@ private:
 	IAutomataEngine* _automata;
 
 public:
-	// TODO this type should not be enum but matched to Irrlicht ID (i.e. flags) and must go to the level definition, not the game/engine
 	enum E_ENTITY_TYPE {
 		EET_UNKNOWN,
 		EET_METEOR,
 		EET_SPACECRAFT,
 		EET_SHUTTLE,
-		EET_LASER
+		EET_LASER,
+		EET_EXPLOSION
 	};
 	
 	enum E_NODE_ID {
-		ENID_UNKNOWN = 1 << EET_UNKNOWN,
-		ENID_METEOR = 1 << EET_METEOR,
-		ENID_SPACECRAFT = 1 << EET_SPACECRAFT,
-		ENID_SHUTTLE = 1 << EET_SHUTTLE,
-		ENID_LASER = 1 << EET_LASER
+		// Must be power of 2 to enable irrlicht collision test
+		ENID_UNKNOWN = 0X0000,
+		ENID_LASERABLE = 0x0001,
+		ENID_NON_LASERALE = 0X0002,
+
+		// Convenient shortcuts to node ID
+		ENID_METEOR = ENID_LASERABLE,
+		ENID_SPACECRAFT = ENID_NON_LASERALE,
+		ENID_SHUTTLE = ENID_NON_LASERALE,
+		ENID_LASER = ENID_NON_LASERALE,
+		ENID_EXPLOSION = ENID_NON_LASERALE
 	};
 
 	u32 Score;

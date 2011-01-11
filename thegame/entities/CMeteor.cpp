@@ -218,8 +218,8 @@ void CMeteor::step(u32 t)
 	if (t >= DeathTime)
 		markForRemoval();
 		
-	if (StateTime < t)
-		transition(ET_TIMEOUT, 0);
+	if (t >= StateTime)
+		transition(ET_TIMEOUT);
 }
 
 void CMeteor::collision(CEntity* e)
