@@ -28,7 +28,9 @@ public:
 
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e) {};
+
 	virtual u32 getType() { return CGame::EET_LASER; };
+	virtual u32 getNodeID() { return CGame::ENID_LASER; };
 
 private:
 	vector3df StartPoint;

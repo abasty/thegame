@@ -37,6 +37,14 @@ public:
 		EET_LASER
 	};
 	
+	enum E_NODE_ID {
+		ENID_UNKNOWN = 1 << EET_UNKNOWN,
+		ENID_METEOR = 1 << EET_METEOR,
+		ENID_SPACECRAFT = 1 << EET_SPACECRAFT,
+		ENID_SHUTTLE = 1 << EET_SHUTTLE,
+		ENID_LASER = 1 << EET_LASER
+	};
+
 	u32 Score;
 	u32 Record;
 
@@ -95,7 +103,6 @@ public:
 
 	// CGame
 	void addScore(u32 points);
-	s32 getIdFromType(u32 type) { return 1 << type; };
 
 	// IRunnable
 	virtual s32 runLoop();

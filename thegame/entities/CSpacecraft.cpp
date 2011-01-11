@@ -38,7 +38,7 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	s.setScale(4.0);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, r);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, s);
-	Ship = Engine->Smgr->addMeshSceneNode(mesh, node, Game->getIdFromType(getType()));
+	Ship = Engine->Smgr->addMeshSceneNode(mesh, node, getNodeID());
 	Ship->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
 	Ship->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
 	Ship->setMaterialType(video::EMT_REFLECTION_2_LAYER);
@@ -274,7 +274,7 @@ void CSpacecraft::step(u32 t)
 	vector3df start(node->getAbsolutePosition());
 	vector3df end(start + target * 2000.0);
 	line3d<f32> ray(start, end);
-	s32 ID = Game->getIdFromType(CGame::EET_METEOR);
+	s32 ID = CGame::ENID_METEOR;
 	ISceneNode* collidedNode = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
 	if (collidedNode && collidedNode->getID() == ID)
 		_targetEntity.setLink((CEntity*) collidedNode->getUserData());

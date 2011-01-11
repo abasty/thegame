@@ -28,7 +28,7 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : ExplosionLevel(0)
 	
 	_automata = new CAutomata(shared->G, this);
 
-	node = Engine->Smgr->addMeshSceneNode(mesh, 0, Game->getIdFromType(getType()));
+	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 	node->setPosition(position);
 //	node->setScale(vector3df(0.2, 0.2, 0.2));
 	node->setScale(vector3df(8, 8, 8));

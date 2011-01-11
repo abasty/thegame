@@ -56,6 +56,8 @@ public:
 	virtual void step(u32 t);
 	virtual void collision(CEntity* e);	
 	virtual u32 getType() { return CGame::EET_SHUTTLE; };
+	virtual u32 getNodeID() { return CGame::ENID_SHUTTLE; };
+
 };
 
 #endif /*CSHUTTLE_H_*/

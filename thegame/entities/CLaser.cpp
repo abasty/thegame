@@ -53,7 +53,7 @@ void CLaser::collide(u32 t)
 
 	// compute laser segment between last position and new one
 	line3d<f32> ray(LastPoint - HalfSizeVector, node->getPosition() + HalfSizeVector);
-	s32 ID = Game->getIdFromType(CGame::EET_METEOR);	// TODO for now only meteor but should be "laserable"
+	s32 ID = CGame::ENID_METEOR;
 	ISceneNode* collided = Engine->Collisions->getSceneNodeFromRayBB(ray, ID);
 	if (collided && collided->getID() == ID)
 	{

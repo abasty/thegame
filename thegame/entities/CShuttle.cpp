@@ -8,7 +8,7 @@ CShuttle::CShuttle() : last_t(-12000)
 
 	IMesh* mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
 	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
-	node = Engine->Smgr->addMeshSceneNode(mesh, 0, Game->getIdFromType(getType()));
+	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 
 	meteorMesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
 	

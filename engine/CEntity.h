@@ -55,6 +55,8 @@ public:
 	bool isMarkedForRemoval();
 
 	virtual u32 getType() = 0;
+	virtual u32 getNodeID() = 0;
+
 	virtual void collision(CEntity* e) = 0;	
 };
 

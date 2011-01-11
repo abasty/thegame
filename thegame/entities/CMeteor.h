@@ -34,6 +34,22 @@ class CMeteorShared;
 
 class CMeteor : public CEntity, implements IAutomata, implements IAutomataEngine
 {
+private:
+	u32 FinalDuration;
+	vector3df V;
+	video::ITexture* Texture;
+	video::ITexture* FireTexture;
+	IParticleSystemSceneNode* ExplodingPS;
+	IParticleSystemSceneNode* FinalPS;
+	u32 StateTime;
+	u32 ExplosionLevel;
+	u32 DeathTime;
+	IAutomataEngine* _automata;
+
+	void addFireEffect();
+	void addExplodeEffect();
+	video::ITexture* getFireTexture();
+
 public:
 
 	enum E_TRANSITION {
@@ -89,35 +105,20 @@ public:
 	virtual void enterState(SAutomataRecord* s, void* data);
 	virtual void exitState(SAutomataRecord* s, void* data) {};
 
-private:
-	
-	u32 FinalDuration;
-	vector3df V;
-	video::ITexture* Texture;
-	video::ITexture* FireTexture;
-	IParticleSystemSceneNode* ExplodingPS;
-	IParticleSystemSceneNode* FinalPS;
-	u32 StateTime;
-	u32 ExplosionLevel;
-	u32 DeathTime;
-	IAutomataEngine* _automata;
-		
-	void addFireEffect();
-	void addExplodeEffect();
-	
 	// From CEntity and IStepable
 	virtual void step(u32 t);
 	virtual u32 getType() { return CGame::EET_METEOR; };
-	
-	video::ITexture* getFireTexture();
+	virtual u32 getNodeID() { return CGame::ENID_METEOR; };
 };
 
 class CMeteorShared
 {
-public:	
+private:
+	friend class CMeteor;
 	CRandomGenerator explosionGenerator;
 	CAutomataGraph* G;
 
+public:
 	CMeteorShared();
 	virtual ~CMeteorShared();
 };
