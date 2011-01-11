@@ -38,17 +38,17 @@ public:
 	};
 	
 	enum E_NODE_ID {
-		// Must be power of 2 to enable irrlicht collision test
-		ENID_UNKNOWN = 0X0000,
-		ENID_LASERABLE = 0x0001,
-		ENID_NON_LASERALE = 0X0002,
+		// Must be power of 2 to enable irrlicht collision test. Can be
+		// or-ed in convenient shortcuts depending on the object type
+		ENID_NONE = 0X0000,					// node is not affected by irrlicht collision test
+		ENID_LASERABLE = 0x0001,			// node is affected by laser irrlicht ray collision test
 
 		// Convenient shortcuts to node ID
 		ENID_METEOR = ENID_LASERABLE,
-		ENID_SPACECRAFT = ENID_NON_LASERALE,
-		ENID_SHUTTLE = ENID_NON_LASERALE,
-		ENID_LASER = ENID_NON_LASERALE,
-		ENID_EXPLOSION = ENID_NON_LASERALE
+		ENID_SPACECRAFT = ENID_NONE,
+		ENID_SHUTTLE = ENID_NONE,
+		ENID_LASER = ENID_NONE,
+		ENID_EXPLOSION = ENID_NONE
 	};
 
 	u32 Score;

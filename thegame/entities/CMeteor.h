@@ -35,19 +35,15 @@ class CMeteorShared;
 class CMeteor : public CEntity, implements IAutomata, implements IAutomataEngine
 {
 private:
-	u32 FinalDuration;
-	vector3df V;
-	video::ITexture* Texture;
-	video::ITexture* FireTexture;
-	IParticleSystemSceneNode* ExplodingPS;
-	IParticleSystemSceneNode* FinalPS;
-	u32 StateTime;
-	u32 ExplosionLevel;
-	u32 DeathTime;
+	video::ITexture* _texture;
+	video::ITexture* _fireTexture;
+	IParticleSystemSceneNode* _fireEffect;
+	u32 _stateTime;
+	u32 _explosionLevel;
+	u32 _deathTime;
 	IAutomataEngine* _automata;
 
 	void addFireEffect();
-	void addExplodeEffect();
 	video::ITexture* getFireTexture();
 
 public:

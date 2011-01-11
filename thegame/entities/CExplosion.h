@@ -10,18 +10,28 @@
 
 #include "CEntity.h"
 
+#include "CGame.h"
+
+using namespace irr;
+using namespace irr::core;
+using namespace irr::video;
+
 using namespace d3;
 
 class CExplosion : public CEntity
 {
 private:
+	u32 _endTime;
+
 	// From CEntity and IStepable
-	virtual void step(u32 t) {};
-	virtual u32 getType() { return 0; };
+	virtual u32 getType() { return CGame::EET_EXPLOSION; };
+	virtual u32 getNodeID() { return CGame::ENID_EXPLOSION; };
+
+	virtual void step(u32 t);
 	virtual void collision(CEntity* e) {};
 
 public:
-	CExplosion();
+	CExplosion(vector3df position, u32 duration, f32 radius, ITexture* texture);
 	virtual ~CExplosion();
 };
 

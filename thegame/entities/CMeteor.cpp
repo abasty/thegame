@@ -20,7 +20,7 @@ using namespace d3;
 
 CMeteorShared* CMeteor::shared = 0;
 
-CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : ExplosionLevel(0)
+CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 {
 	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
 	stringc texturePath;
@@ -35,8 +35,8 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : ExplosionLevel(0)
 	node->setUserData(this);
 	
 	texturePath = stringc("media/crates/") + stringc(images[shared->explosionGenerator.random() % 8]) + stringc(".jpg");
-	Texture = Engine->Driver->getTexture(texturePath.c_str());
-	node->getMaterial(0).setTexture(0, Texture);
+	_texture = Engine->Driver->getTexture(texturePath.c_str());
+	node->getMaterial(0).setTexture(0, _texture);
 //	node->setMaterialFlag(video::EMF_LIGHTING, false);
 	node->setMaterialFlag(video::EMF_GOURAUD_SHADING, true);
 	node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
@@ -57,17 +57,15 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : ExplosionLevel(0)
 	// add angular velocity		
 	//dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 	
-	FinalPS = ExplodingPS = 0;
-	StateTime = -1;
-	DeathTime = Engine->Timer->getTime() + 60 * 1000; // time to death
+	_fireEffect = 0;
+	_stateTime = -1;
+	_deathTime = Engine->Timer->getTime() + 60 * 1000; // time to death
 	
-	FireTexture = 0;
+	_fireTexture = 0;
 }
 
 CMeteor::~CMeteor()
 {
-	if (FinalPS)
-		FinalPS->remove();
 	node->remove();
 }
 
@@ -75,25 +73,25 @@ video::ITexture* CMeteor::getFireTexture()
 {
 	static const char* images[] = { "particlered", "particlewhite", "particlegreen", "particlemagenta", "particlecyan" };
 
-	if (!FireTexture)
+	if (!_fireTexture)
 	{
 		stringc texturePath = stringc("media/particles/") + stringc(images[shared->explosionGenerator.random() % 5]) + stringc(".bmp");
-		FireTexture = Engine->Driver->getTexture(texturePath.c_str());
+		_fireTexture = Engine->Driver->getTexture(texturePath.c_str());
 	}
 	
-	return FireTexture;
+	return _fireTexture;
 }
 
 void CMeteor::addFireEffect()
 {
-	if (ExplodingPS)
+	if (_fireEffect)
 		return;
 
 	u32 duration = shared->explosionGenerator.random(1000) + 750;
 
-	ExplodingPS = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
+	_fireEffect = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
 
-	scene::IParticleEmitter* em = ExplodingPS->createBoxEmitter(
+	scene::IParticleEmitter* em = _fireEffect->createBoxEmitter(
 		node->getBoundingBox(), // emitter size
 		core::vector3df(0.0f,0.0f,0.0f),   // initial direction
 		80,100,                             // emit rate
@@ -103,71 +101,19 @@ void CMeteor::addFireEffect()
 		core::dimension2df(10.f,10.f),         // min size
 		core::dimension2df(10.f,10.f));        // max size
 	
-	ExplodingPS->setEmitter(em); // this grabs the emitter
+	_fireEffect->setEmitter(em); // this grabs the emitter
 	em->drop(); // so we can drop it here without deleting it
 	
-	scene::IParticleAffector* paf = ExplodingPS->createFadeOutParticleAffector();
-	
-	ExplodingPS->addAffector(paf); // same goes for the affector
+	scene::IParticleAffector* paf = _fireEffect->createFadeOutParticleAffector();
+	_fireEffect->addAffector(paf); // same goes for the affector
 	paf->drop();
 	
-//		ps->setPosition(core::vector3df(-70,60,40));
-//		ps->setScale(core::vector3df(2,2,2));
-	ExplodingPS->setMaterialFlag(video::EMF_LIGHTING, false);
-	ExplodingPS->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
-	ExplodingPS->setMaterialTexture(0, getFireTexture());
-	ExplodingPS->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
+	_fireEffect->setMaterialFlag(video::EMF_LIGHTING, false);
+	_fireEffect->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
+	_fireEffect->setMaterialTexture(0, getFireTexture());
+	_fireEffect->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 
-	StateTime = Engine->Timer->getTime() + duration;
-}
-
-void CMeteor::addExplodeEffect()
-{
-	// TODO: Move explosion code to new explosion object
-	if (FinalPS)
-		FinalPS->remove();
-	node->setVisible(false);
-	
-	// Engine->Level->addEntity(new CExplosion());
-
-	FinalDuration = shared->explosionGenerator.random(500) + 750;
-
-	FinalPS = Engine->Smgr->addParticleSystemSceneNode(false, 0, 0);
-	FinalPS->setPosition(node->getPosition());
-	FinalPS->setRotation(node->getRotation());
-
-	scene::IParticleEmitter* em = FinalPS->createSphereEmitter(
-		core::vector3df(0.0f,0.0f,0.0f), shared->explosionGenerator.random(10) + 10,
-		core::vector3df(0.0f,0.02f,0.0f),   // initial direction
-		100,100,                             // emit rate
-		video::SColor(0,255,255,255),       // darkest color
-		video::SColor(0,255,255,255),       // brightest color
-		FinalDuration,FinalDuration,360,                         // min and max age, angle
-		core::dimension2df(40.f,40.f),         // min size
-		core::dimension2df(40.f,40.f));        // max size
-	
-	FinalPS->setEmitter(em); // this grabs the emitter
-	em->drop(); // so we can drop it here without deleting it
-	
-	scene::IParticleAffector* paf = FinalPS->createFadeOutParticleAffector(video::SColor(0,0,0,0), FinalDuration);
-	
-	FinalPS->addAffector(paf); // same goes for the affector
-	paf->drop();
-	
-	FinalPS->setMaterialFlag(video::EMF_LIGHTING, false);
-	FinalPS->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
-	FinalPS->setMaterialTexture(0, getFireTexture());
-	FinalPS->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
-
-	StateTime = Engine->Timer->getTime() + FinalDuration;
-	
-	irrklang::ISound* snd = Engine->Sound->play3D("media/sound/explosion.wav", node->getAbsolutePosition(), false, true);
-	if (snd)
-	{
-		snd->setMinDistance(100.0f);
-		snd->setIsPaused(false);
-		snd->drop();
-	}
+	_stateTime = Engine->Timer->getTime() + duration;
 }
 
 void CMeteor::enterState(SAutomataRecord* s, void* data) 
@@ -183,7 +129,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 			snd->drop();
 		}
 		if (((CEntity*) data)->getType() == CGame::EET_METEOR)
-			ExplosionLevel = ((CMeteor*) data)->ExplosionLevel + 1;
+			_explosionLevel = ((CMeteor*) data)->_explosionLevel + 1;
 	}
 	
 	switch (getState())
@@ -194,14 +140,19 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 		
 		case ES_EXPLODED_BEGIN:
 			// TODO: score should be handled by the spacecraft I think
-			Game->addScore(10 * ExplosionLevel);
-			addExplodeEffect();
+			Game->addScore(10 * _explosionLevel);
+			Engine->Level->addEntity(new CExplosion(
+				node->getPosition(),
+				shared->explosionGenerator.random(500) + 750,
+				shared->explosionGenerator.random(10),
+				getFireTexture()
+			));
+			markForRemoval();
 			break;
 			
 		case ES_EXPLODED_END:
-			FinalPS->getEmitter()->setMaxParticlesPerSecond(0);
-			FinalPS->getEmitter()->setMinParticlesPerSecond(0);
-			StateTime = Engine->Timer->getTime() + FinalDuration;
+//			FinalPS->getEmitter()->setMaxParticlesPerSecond(0);
+			//FinalPS->getEmitter()->setMinParticlesPerSecond(0);
 			break;
 			
 		case ES_STOP:
@@ -215,10 +166,10 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 
 void CMeteor::step(u32 t)
 {
-	if (t >= DeathTime)
+	if (t >= _deathTime)
 		markForRemoval();
 		
-	if (t >= StateTime)
+	if (t >= _stateTime)
 		transition(ET_TIMEOUT);
 }
 
