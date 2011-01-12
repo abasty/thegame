@@ -1,6 +1,7 @@
 #include "CEngine.h"
 #include "CShuttle.h"
 #include "CMeteor.h"
+#include "CExplosion.h"
 
 CShuttle::CShuttle() : last_t(-12000)
 {
@@ -27,6 +28,8 @@ CShuttle::CShuttle() : last_t(-12000)
 //	node->getMaterial(0).Shininess = 20.0;
 	
 //	node->setDebugDataVisible(EDS_BBOX);
+
+	_fireTexture = Engine->Driver->getTexture("media/particles/particlegreen.bmp");
 
 	// Create independent body and geom because we do not want the shuttle to be influenced by collision
 	addBBoxPhysics(100000, ECF_INACTIVE);
@@ -59,12 +62,20 @@ void CShuttle::step(u32 t)
 			meteorPosition.random(300) - 150,
 			node->getPosition().Z + node->getTransformedBoundingBox().getExtent().Z / 2 + 10
 		);
-		Engine->Level->addEntity(new CMeteor(meteorMesh, position));
+		Engine->Level->markForAddEntity(new CMeteor(meteorMesh, position));
 	}
 
 }
 
 void CShuttle::collision(CEntity* e)
 {
-	
+	if (e->getType() == CGame::EET_LASER)
+	{
+		Engine->Level->markForAddEntity(new CExplosion(
+			e->node->getPosition(),
+			1000,
+			1,
+			_fireTexture
+		));
+	}
 }

@@ -118,7 +118,7 @@ void CLevel::step(u32 t)
 	//	Engine->Device->getLogger()->log("tototototot", ELL_WARNING);
 
 	stepEntities(t);
-	deleteMarkedForRemovalEntities();
+	deleteAndAddMarkedEntities();
 
 	if (odeSpaceID)
 	{
@@ -172,25 +172,15 @@ void CLevel::draw()
 	}
 }
 
-CEntity *CLevel::addEntity(CEntity *anEntity)
+CEntity *CLevel::markForAddEntity(CEntity *anEntity)
 {
-	Entities.push_back(anEntity);
+	if (anEntity->node)
+		anEntity->node->setUserData(anEntity);
+	_addedEntities.push_back(anEntity);
 	return anEntity;
 }
 
-void CLevel::eraseEntity(CEntity *anEntity)
-{
-	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); currentEntity++)
-	{
-		if (*currentEntity == anEntity)
-		{
-			Entities.erase(currentEntity);
-			break;
-		}
-	}
-}
-
-void CLevel::deleteMarkedForRemovalEntities()
+void CLevel::deleteAndAddMarkedEntities()
 {
 	for(list<CEntity*>::Iterator nextEntity = Entities.begin(); nextEntity != Entities.end(); )
 	{
@@ -203,6 +193,11 @@ void CLevel::deleteMarkedForRemovalEntities()
 			Entities.erase(currentEntity);
 		}
 	}
+
+	for(list<CEntity*>::Iterator currentEntity = _addedEntities.begin(); currentEntity != _addedEntities.end(); currentEntity++)
+		Entities.push_back(*currentEntity);
+
+	_addedEntities.clear();
 }
 
 void CLevel::stepEntities(u32 t)

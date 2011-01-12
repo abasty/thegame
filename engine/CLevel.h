@@ -28,14 +28,14 @@ class CLevel : implements IStepable
 {
 private:
 	list<CEntity*> Entities;
+	list<CEntity*> _addedEntities;
 
 	// default methods to handle collision from ODE
 	static const int MaxContacts = 1;
 	static void staticNearCallback(void *data, dGeomID o1, dGeomID o2);
 	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
 
-	void eraseEntity(CEntity* anEntity);
-	void deleteMarkedForRemovalEntities();
+	void deleteAndAddMarkedEntities();
 	void stepEntities(u32 t);
 	void collideEntities(u32 t);
 	void updateEntitiesFromBodies(void);
@@ -57,7 +57,7 @@ public:
 	virtual void draw();
 
 	// Entity related methods
-	CEntity* addEntity(CEntity* anEntity);
+	CEntity* markForAddEntity(CEntity* anEntity);
 };
 
 }

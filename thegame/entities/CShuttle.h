@@ -19,6 +19,7 @@ private:
 	u32 last_t;
 	CRandomGenerator meteorPosition;
 	IMesh* meteorMesh;
+	video::ITexture* _fireTexture;
 
 public:
 	CShuttle();

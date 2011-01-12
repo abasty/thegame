@@ -63,8 +63,8 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 //	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000)); 
 		
 	CMeteor::shared = new CMeteorShared();
-	addEntity(spacecraft = new CSpacecraft());
-	addEntity(shuttle = new CShuttle());
+	markForAddEntity(spacecraft = new CSpacecraft());
+	markForAddEntity(shuttle = new CShuttle());
 	
 	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)

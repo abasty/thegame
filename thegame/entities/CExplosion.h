@@ -22,6 +22,8 @@ class CExplosion : public CEntity
 {
 private:
 	u32 _endTime;
+	u32 _middleTime;
+	IParticleSystemSceneNode* _particleNode;
 
 	// From CEntity and IStepable
 	virtual u32 getType() { return CGame::EET_EXPLOSION; };

@@ -240,19 +240,19 @@ void CSpacecraft::step(u32 t)
 			 *
 			 *
 			 */
-			Engine->Level->addEntity(new CLaser(p1, node->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p1, node->getRotation()));
 //			Engine->Level->addEntity(new CLaser(p1, (t - p1).getHorizontalAngle()));
-			Engine->Level->addEntity(new CLaser(p2, (t - p2).getHorizontalAngle()));
-			Engine->Level->addEntity(new CLaser(p3, node->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p2, (t - p2).getHorizontalAngle()));
+			Engine->Level->markForAddEntity(new CLaser(p3, node->getRotation()));
 //			Engine->Level->addEntity(new CLaser(p3, (t - p3).getHorizontalAngle()));
-			Engine->Level->addEntity(new CLaser(p4, (t - p4).getHorizontalAngle()));
+			Engine->Level->markForAddEntity(new CLaser(p4, (t - p4).getHorizontalAngle()));
 		}
 		else
 		{
-			Engine->Level->addEntity(new CLaser(p1, node->getRotation()));
-			Engine->Level->addEntity(new CLaser(p2, node->getRotation()));
-			Engine->Level->addEntity(new CLaser(p3, node->getRotation()));
-			Engine->Level->addEntity(new CLaser(p4, node->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p1, node->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p2, node->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p3, node->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p4, node->getRotation()));
 		}
 
 
@@ -358,7 +358,7 @@ void CSpacecraft::step(u32 t)
 
 void CSpacecraft::collision(CEntity* e)
 {
-	if (e->getType() == CGame::EET_METEOR && ((CMeteor*) e)->getState() != CMeteor::ES_EXPLODED_END)
+	if (e->getType() == CGame::EET_METEOR)
 	{
 		u32 t = Engine->Timer->getTime();
 

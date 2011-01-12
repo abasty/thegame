@@ -32,7 +32,6 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 	node->setPosition(position);
 //	node->setScale(vector3df(0.2, 0.2, 0.2));
 	node->setScale(vector3df(8, 8, 8));
-	node->setUserData(this);
 	
 	texturePath = stringc("media/crates/") + stringc(images[shared->explosionGenerator.random() % 8]) + stringc(".jpg");
 	_texture = Engine->Driver->getTexture(texturePath.c_str());
@@ -141,10 +140,10 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 		case ES_EXPLODED_BEGIN:
 			// TODO: score should be handled by the spacecraft I think
 			Game->addScore(10 * _explosionLevel);
-			Engine->Level->addEntity(new CExplosion(
+			Engine->Level->markForAddEntity(new CExplosion(
 				node->getPosition(),
 				shared->explosionGenerator.random(500) + 750,
-				shared->explosionGenerator.random(10),
+				shared->explosionGenerator.random(20) + 20,
 				getFireTexture()
 			));
 			markForRemoval();
