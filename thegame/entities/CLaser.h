@@ -24,9 +24,8 @@ public:
 	CLaser(const vector3df& aPosition, const vector3df& aRotation, const dimension2df& aSize = dimension2df(1, 15), f32 aSpeed = 500);
 	virtual ~CLaser();
 
-	virtual void collide(u32 t);
-
 	virtual void step(u32 t);
+	virtual CEntity* collide(u32 t);
 	virtual void collision(CEntity* e) {};
 
 	virtual u32 getType() { return CGame::EET_LASER; };

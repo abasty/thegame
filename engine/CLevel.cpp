@@ -126,6 +126,9 @@ void CLevel::step(u32 t)
 		dSpaceCollide(odeSpaceID, 0, &staticNearCallback);
 	}
 
+	// For entities that do not use ODE
+	collideEntities(t);
+
 	if (odeWorldID)
 	{
 		// simulation step
@@ -206,6 +209,21 @@ void CLevel::stepEntities(u32 t)
 {
 	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); currentEntity++)
 		(*currentEntity)->step(t);
+}
+
+void CLevel::collideEntities(u32 t)
+{
+	CEntity* e;
+
+	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); currentEntity++)
+	{
+		e = (*currentEntity)->collide(t);
+		if (e)
+		{
+			(*currentEntity)->collision(e);
+			e->collision(*currentEntity);
+		}
+	}
 }
 
 // apply bodies position / rotation to irrlicht associated nodes

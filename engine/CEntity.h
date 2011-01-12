@@ -57,6 +57,7 @@ public:
 	virtual u32 getType() = 0;
 	virtual u32 getNodeID() = 0;
 
+	virtual CEntity* collide(u32 t) = 0;
 	virtual void collision(CEntity* e) = 0;	
 };
 

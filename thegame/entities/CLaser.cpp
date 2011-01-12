@@ -46,9 +46,9 @@ CLaser::~CLaser()
  	node->drop(); // drop it because we have not created it with a add() method. new is like create() methods.
 }
 
-
-void CLaser::collide(u32 t)
+CEntity* CLaser::collide(u32 t)
 {
+	CEntity* e = 0;
 	// collision space : all entities
 
 	// compute laser segment between last position and new one
@@ -59,18 +59,14 @@ void CLaser::collide(u32 t)
 	{
 		// laser stops on collision
 		markForRemoval();
-		CMeteor* meteor = (CMeteor*) collided->getUserData();
-		meteor->collision(this);
+		e = (CEntity*) collided->getUserData();
 	}
-
 	LastPoint = node->getPosition();
+	return e;
 }
 
 void CLaser::step(u32 t)
 {
-	// do collision detection
-	collide(t);
-
 	if (t >= DeathTime)
 		markForRemoval();
 	else

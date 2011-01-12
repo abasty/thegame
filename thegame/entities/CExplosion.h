@@ -28,6 +28,7 @@ private:
 	virtual u32 getNodeID() { return CGame::ENID_EXPLOSION; };
 
 	virtual void step(u32 t);
+	virtual CEntity* collide(u32 t) { return 0; };
 	virtual void collision(CEntity* e) {};
 
 public:

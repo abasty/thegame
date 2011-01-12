@@ -60,6 +60,7 @@ public:
 	virtual bool handleEvent(const SEvent& event);
 
 	virtual void step(u32 t);
+	virtual CEntity* collide(u32 t) { return 0; };
 	virtual void collision(CEntity* e);	
 
 	virtual u32 getType() { return CGame::EET_SPACECRAFT; };

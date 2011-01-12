@@ -90,9 +90,6 @@ public:
 	// Fields shared by all CMeteor instances
 	static CMeteorShared* shared;
 
-	// From CEntity
-	virtual void collision(CEntity* e);
-
 	// IAutomataEngine wrapper
 	virtual void transition(s32 delta, void* data = 0) { _automata->transition(delta, data); };
 	virtual s32 getState() { return _automata->getState(); };
@@ -102,6 +99,9 @@ public:
 	virtual void exitState(SAutomataRecord* s, void* data) {};
 
 	// From CEntity and IStepable
+	virtual CEntity* collide(u32 t) { return 0; };
+	virtual void collision(CEntity* e);
+
 	virtual void step(u32 t);
 	virtual u32 getType() { return CGame::EET_METEOR; };
 	virtual u32 getNodeID() { return CGame::ENID_METEOR; };

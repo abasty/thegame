@@ -37,6 +37,7 @@ private:
 	void eraseEntity(CEntity* anEntity);
 	void deleteMarkedForRemovalEntities();
 	void stepEntities(u32 t);
+	void collideEntities(u32 t);
 	void updateEntitiesFromBodies(void);
 
 public:
