@@ -15,6 +15,7 @@ h1. TODO
 * -Décorréler les explosions et les bidons (nouvelle entité "explosion")-
 * Faire billboard tournant pour la selection de la cible
 * -Ajouter des explosions quand on tire sur le shuttle-
+* Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une fonction comme "addEmptyTransition()"
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 * Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une classe à part). Tous les dispositifs échangent des données dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG : HP, Energie, habilités (% de réussite etc)
 * -Ajouter une rotation sur Oz quand on tourne autour de Oy-
@@ -22,7 +23,7 @@ h1. TODO
 * Implémenter les TODO (refactoring pour reprendre pied avec le projet)
 * Changer les entêtes des fichiers (voir doxygen?)
 * Ajouter collision du spaceship avec l'environnement => perte de HP, perturbations
-* Ajouter tableaux aléatoires. Le objets genre météorites peuvent être de simple debug objects (spheres, cubes, etc). Faire un générateur de "quêtes" (but du tableau)
+* Ajouter tableaux aléatoires. Le objets genre météorites peuvent être de simples debug objects (spheres, cubes, etc). Faire un générateur de "quêtes" (but du tableau)
 * -Ajouter une pause (touche)-
 * Ajouter sélection des armes
 * Ajouter capacités (HP, fuel, field, etc)

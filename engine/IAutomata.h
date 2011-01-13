@@ -37,6 +37,8 @@ struct SAutomataRecord
 	s32 toState;
 };
 
+#define EndAutomata { IAutomata::ES_NONE, IAutomata::ET_NONE, IAutomata::ES_NONE }
+
 // The IAutomata interface defines a simple automata interface
 DeclareInterface(IAutomataEngine)
 	virtual void transition(s32 delta, void* data = 0) = 0;

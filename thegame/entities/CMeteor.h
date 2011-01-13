@@ -38,9 +38,8 @@ private:
 	video::ITexture* _texture;
 	video::ITexture* _fireTexture;
 	IParticleSystemSceneNode* _fireEffect;
-	u32 _stateTime;
 	u32 _explosionLevel;
-	u32 _deathTime;
+	u32 _endTime;
 	IAutomataEngine* _automata;
 
 	void addFireEffect();
@@ -49,36 +48,28 @@ private:
 public:
 
 	enum E_TRANSITION {
-		ET_START,
-		ET_COLLISION,
-		ET_TIMEOUT,
-		ET_STOP,
-		ET_BIG_THING_COLLISION,
+		ET_SMALL_COLLISION,
+		ET_END_TIME_REACHED,
+		ET_BIG_COLLISION,
 	};
 	
 	enum E_STATE {
-		ES_START,
+		ES_ALIVE,
 		ES_FIRED,
-		ES_EXPLODED_BEGIN,
-		ES_EXPLODED_END,
-		ES_STOP
+		ES_EXPLODED,
+		ES_DIED
 	};
 
 	static SAutomataRecord* getAutomataRecords()
 	{
 		static SAutomataRecord automataRecords[] =
 		{
-			{ CMeteor::ES_START, CMeteor::ET_START, CMeteor::ES_START },
-			{ CMeteor::ES_START, CMeteor::ET_COLLISION, CMeteor::ES_FIRED },
-			{ CMeteor::ES_START, CMeteor::ET_BIG_THING_COLLISION, CMeteor::ES_EXPLODED_BEGIN },
-
-			{ CMeteor::ES_FIRED, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_BEGIN },
-
-			{ CMeteor::ES_EXPLODED_BEGIN, CMeteor::ET_TIMEOUT, CMeteor::ES_EXPLODED_END },
-
-			{ CMeteor::ES_EXPLODED_END, CMeteor::ET_TIMEOUT, CMeteor::ES_STOP },
-
-			{ IAutomata::ES_NONE, IAutomata::ET_NONE, IAutomata::ES_NONE },
+			{ CMeteor::ES_ALIVE, CMeteor::ET_SMALL_COLLISION, CMeteor::ES_FIRED },
+			{ CMeteor::ES_ALIVE, CMeteor::ET_BIG_COLLISION, CMeteor::ES_EXPLODED },
+			{ CMeteor::ES_ALIVE, CMeteor::ET_END_TIME_REACHED, CMeteor::ES_DIED },
+			{ CMeteor::ES_FIRED, CMeteor::ET_END_TIME_REACHED, CMeteor::ES_EXPLODED },
+			{ CMeteor::ES_EXPLODED, IAutomata::ET_NONE, CMeteor::ES_DIED },
+			EndAutomata
 		};
 
 		return automataRecords;
@@ -111,12 +102,14 @@ class CMeteorShared
 {
 private:
 	friend class CMeteor;
-	CRandomGenerator explosionGenerator;
+	CRandomGenerator R;
 	CAutomataGraph* G;
 
 public:
 	CMeteorShared();
 	virtual ~CMeteorShared();
 };
+
+
 
 #endif

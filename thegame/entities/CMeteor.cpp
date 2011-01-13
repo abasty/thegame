@@ -33,7 +33,7 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 //	node->setScale(vector3df(0.2, 0.2, 0.2));
 	node->setScale(vector3df(8, 8, 8));
 	
-	texturePath = stringc("media/crates/") + stringc(images[shared->explosionGenerator.random() % 8]) + stringc(".jpg");
+	texturePath = stringc("media/crates/") + stringc(images[shared->R.random() % 8]) + stringc(".jpg");
 	_texture = Engine->Driver->getTexture(texturePath.c_str());
 	node->getMaterial(0).setTexture(0, _texture);
 //	node->setMaterialFlag(video::EMF_LIGHTING, false);
@@ -52,13 +52,11 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 	addBBoxPhysics((dReal) 10, ECF_ACTIVE);
 
 	// add angular velocity		
-	dBodySetAngularVel(bodyID, shared->explosionGenerator.randomf() * PI / 4, shared->explosionGenerator.randomf() * PI / 4, shared->explosionGenerator.randomf() * PI / 4);
-	// add angular velocity		
-	//dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
+	dBodySetAngularVel(bodyID, shared->R.randomf() * PI / 4, shared->R.randomf() * PI / 4, shared->R.randomf() * PI / 4);
+//	dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 	
 	_fireEffect = 0;
-	_stateTime = -1;
-	_deathTime = Engine->Timer->getTime() + 60 * 1000; // time to death
+	_endTime = Engine->Timer->getTime() + 60 * 1000; // time to death
 	
 	_fireTexture = 0;
 }
@@ -74,7 +72,7 @@ video::ITexture* CMeteor::getFireTexture()
 
 	if (!_fireTexture)
 	{
-		stringc texturePath = stringc("media/particles/") + stringc(images[shared->explosionGenerator.random() % 5]) + stringc(".bmp");
+		stringc texturePath = stringc("media/particles/") + stringc(images[shared->R.random() % 5]) + stringc(".bmp");
 		_fireTexture = Engine->Driver->getTexture(texturePath.c_str());
 	}
 	
@@ -86,7 +84,8 @@ void CMeteor::addFireEffect()
 	if (_fireEffect)
 		return;
 
-	u32 duration = shared->explosionGenerator.random(1000) + 750;
+	u32 duration = shared->R.random(1000) + 750;
+	_endTime = Engine->Timer->getTime() + duration;
 
 	_fireEffect = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
 
@@ -111,13 +110,11 @@ void CMeteor::addFireEffect()
 	_fireEffect->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
 	_fireEffect->setMaterialTexture(0, getFireTexture());
 	_fireEffect->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
-
-	_stateTime = Engine->Timer->getTime() + duration;
 }
 
 void CMeteor::enterState(SAutomataRecord* s, void* data) 
 {
-	if (s->delta == ET_COLLISION)
+	if (s->delta == ET_SMALL_COLLISION)
 	{
 		// FIXME: The sound is played twice because two collision occur when two meteor collide
 		irrklang::ISound* snd = Engine->Sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
@@ -133,28 +130,24 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 	
 	switch (getState())
 	{
+		case ES_ALIVE:
+			break;
+
 		case ES_FIRED:
 			addFireEffect();
 			break;
 		
-		case ES_EXPLODED_BEGIN:
+		case ES_EXPLODED:
 			// TODO: score should be handled by the spacecraft I think
 			Game->addScore(10 * _explosionLevel);
 			Engine->Level->markForAddEntity(new CExplosion(
 				node->getPosition(),
-				shared->explosionGenerator.random(500) + 750,
-				shared->explosionGenerator.random(20) + 20,
+				shared->R.random(500) + 750,
+				40, //shared->explosionGenerator.random(20) + 20,
 				getFireTexture()
 			));
-			markForRemoval();
-			break;
 			
-		case ES_EXPLODED_END:
-//			FinalPS->getEmitter()->setMaxParticlesPerSecond(0);
-			//FinalPS->getEmitter()->setMinParticlesPerSecond(0);
-			break;
-			
-		case ES_STOP:
+		case ES_DIED:
 			markForRemoval();
 			break;
 			
@@ -165,11 +158,8 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 
 void CMeteor::step(u32 t)
 {
-	if (t >= _deathTime)
-		markForRemoval();
-		
-	if (t >= _stateTime)
-		transition(ET_TIMEOUT);
+	if (t >= _endTime)
+		transition(ET_END_TIME_REACHED);
 }
 
 void CMeteor::collision(CEntity* e)
@@ -179,23 +169,20 @@ void CMeteor::collision(CEntity* e)
 	switch (type)
 	{
 		case CGame::EET_METEOR:
-		{
-			//CMeteor* m = (CMeteor*) e;
-			// FIXME: Why the test against launched ?
-			// TODO test with m->state once #29 implemented, NO : the explosion will remove the CMeteor entity
-			//if (shared->launched == this || m->ExplodingPS)
-				transition(ET_COLLISION, e); 
+			transition(ET_SMALL_COLLISION, e);
 			break;
-		}
 		
 		case CGame::EET_LASER:
 			Game->addScore(15);
+			transition(ET_BIG_COLLISION, e);
+			break;
+
 		case CGame::EET_SHUTTLE:
-			transition(ET_BIG_THING_COLLISION, e);
+			transition(ET_BIG_COLLISION, e);
 			break;
 			
 		case CGame::EET_SPACECRAFT:
-			transition(ET_BIG_THING_COLLISION, e);
+			transition(ET_BIG_COLLISION, e);
 			break;
 
 		default:			
