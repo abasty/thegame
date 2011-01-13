@@ -20,10 +20,19 @@ using namespace d3;
 
 class CLaser : public CEntity
 {
+private:
+	vector3df _startPoint;
+	vector3df _speedVector;
+	vector3df _lastPoint;
+	vector3df _halfSizeVector;
+	u32 _startTime;
+	u32 _deathTime;
+
 public:
 	CLaser(const vector3df& aPosition, const vector3df& aRotation, const dimension2df& aSize = dimension2df(1, 15), f32 aSpeed = 500);
 	virtual ~CLaser();
 
+	// From CEntity and IStepable
 	virtual void step(u32 t);
 	virtual CEntity* collide(u32 t);
 	virtual void collision(CEntity* e) {};
@@ -31,13 +40,6 @@ public:
 	virtual u32 getType() { return CGame::EET_LASER; };
 	virtual u32 getNodeID() { return CGame::ENID_LASER; };
 
-private:
-	vector3df StartPoint;
-	vector3df SpeedVector;
-	vector3df LastPoint;
-	vector3df HalfSizeVector;
-	u32 StartTime;
-	u32 DeathTime;
 };
 
 #endif /*CLASER_H_*/

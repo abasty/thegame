@@ -102,8 +102,8 @@ class CMeteorShared
 {
 private:
 	friend class CMeteor;
-	CRandomGenerator R;
-	CAutomataGraph* G;
+	CRandomGenerator _random;
+	CAutomataGraph* _automataGraph;
 
 public:
 	CMeteorShared();

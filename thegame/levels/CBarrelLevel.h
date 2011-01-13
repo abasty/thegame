@@ -33,16 +33,20 @@ using namespace d3;
 class CBarrelLevel : public CLevel, implements IEventHandler
 {
 private:
-	CSpacecraft* spacecraft;
-	CShuttle* shuttle;
-	video::ITexture* aim;
-	gui::IGUIFont* ScoreFont;
-	ITexture* menu;
+	CSpacecraft* _spacecraft;
+	CShuttle* _shuttle;
+	video::ITexture* _aim;
+	gui::IGUIFont* _scoreFont;
+	ITexture* _menu;
 
 public:
 	CBarrelLevel();
 	virtual ~CBarrelLevel();
+
+	// IEventHandler related methods
 	virtual bool handleEvent(const SEvent& event);
+
+	// CLevel related methods
 	virtual void step(u32 t);
 	virtual void draw();
 };

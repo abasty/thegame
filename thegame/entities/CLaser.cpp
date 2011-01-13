@@ -32,12 +32,12 @@ CLaser::CLaser(const vector3df& aPosition, const vector3df& aRotation, const dim
 	m.setRotationDegrees(aRotation);			// get the rotation matrix of the node
 	vector3df target(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
-	SpeedVector = target.normalize() * aSpeed / 1000.0;
-	HalfSizeVector = target.normalize() * aSize.Height / 2.0;
-	LastPoint = StartPoint = aPosition;
+	_speedVector = target.normalize() * aSpeed / 1000.0;
+	_halfSizeVector = target.normalize() * aSize.Height / 2.0;
+	_lastPoint = _startPoint = aPosition;
 
-	StartTime = Engine->Timer->getTime();
-	DeathTime = StartTime + 2000;
+	_startTime = Engine->Timer->getTime();
+	_deathTime = _startTime + 2000;
 }
 
 CLaser::~CLaser()
@@ -52,7 +52,7 @@ CEntity* CLaser::collide(u32 t)
 	// collision space : all entities
 
 	// compute laser segment between last position and new one
-	line3d<f32> ray(LastPoint - HalfSizeVector, node->getPosition() + HalfSizeVector);
+	line3d<f32> ray(_lastPoint - _halfSizeVector, node->getPosition() + _halfSizeVector);
 	s32 ID = CGame::ENID_LASERABLE;
 	ISceneNode* collided = Engine->Collisions->getSceneNodeFromRayBB(ray, ID);
 	if (collided && collided->getID() == ID)
@@ -61,15 +61,15 @@ CEntity* CLaser::collide(u32 t)
 		markForRemoval();
 		e = (CEntity*) collided->getUserData();
 	}
-	LastPoint = node->getPosition();
+	_lastPoint = node->getPosition();
 	return e;
 }
 
 void CLaser::step(u32 t)
 {
-	if (t >= DeathTime)
+	if (t >= _deathTime)
 		markForRemoval();
 	else
-		node->setPosition(StartPoint + (t - StartTime) * SpeedVector);
+		node->setPosition(_startPoint + (t - _startTime) * _speedVector);
 }
 

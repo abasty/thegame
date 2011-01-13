@@ -14,8 +14,8 @@ CIntroLevel::CIntroLevel()
 {
 	Engine->registerForEvents(this);
 
-	menu = Engine->Driver->getTexture("media/menu/menu.png");
-	back = Engine->Driver->getTexture("media/images/M42.jpeg");
+	_menu = Engine->Driver->getTexture("media/menu/menu.png");
+	_back = Engine->Driver->getTexture("media/images/M42.jpeg");
 }
 
 CIntroLevel::~CIntroLevel()
@@ -51,15 +51,15 @@ void CIntroLevel::draw()
 	CLevel::draw();
 	core::dimension2d<u32> screenSize = Engine->Driver->getScreenSize();
 	Engine->Driver->draw2DImage(
-		back,
+		_back,
 		rect<s32>(0, 0, screenSize.Width, screenSize.Height),
-		rect<s32>(0, 0, back->getOriginalSize().Width, back->getOriginalSize().Height),
+		rect<s32>(0, 0, _back->getOriginalSize().Width, _back->getOriginalSize().Height),
 		0, 0, true
 	);
 	Engine->Driver->draw2DImage(
-		menu,
+		_menu,
 		rect<s32>(0, 0, screenSize.Width, screenSize.Height),
-		rect<s32>(0, 0, menu->getOriginalSize().Width, menu->getOriginalSize().Height),
+		rect<s32>(0, 0, _menu->getOriginalSize().Width, _menu->getOriginalSize().Height),
 		0, 0, true
 	);
 }

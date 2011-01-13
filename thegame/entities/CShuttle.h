@@ -16,9 +16,9 @@ class CShuttle : public CEntity, implements IAutomata, implements IAutomataEngin
 {
 private:
 	IAutomataEngine* _automata;
-	u32 last_t;
-	CRandomGenerator meteorPosition;
-	IMesh* meteorMesh;
+	u32 _lastT;
+	CRandomGenerator _meteorPosition;
+	IMesh* _meteorMesh;
 	video::ITexture* _fireTexture;
 
 public:
@@ -54,6 +54,7 @@ public:
 	virtual void enterState(SAutomataRecord* s, void* data) {};
 	virtual void exitState(SAutomataRecord* s, void* data) {};
 
+	// From CEntity and IStepable
 	virtual void step(u32 t);
 	virtual CEntity* collide(u32 t) { return 0; };
 	virtual void collision(CEntity* e);	

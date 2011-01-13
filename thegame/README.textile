@@ -10,12 +10,13 @@ h1. TODO
 * -Ajouter verrouillage- / auto-verrouillage
 * -Revoir le type d'entités / type de node. Chaque entité doit avoir les deux. On doit pouvoir compiler en no rtti. Faut il une hash table entre les noeuds et les entités ? ID irrlicht : pour les collisions IrrLicht 32 valeurs. ID engine pour le type d'objet, 2^32, classes engine/game tous descendants d'une classe commune avec getType, getIrrCollisionID => pas de conversion ?. #512-
 * -L'engine doit aussi gérer les collisions qui ne sont pas ODE : virtual collide() function appelée automatiquement, qui doit appeler collision() avec les mêmes paramètres que ce que fait la nearcallback ? Voir le code de CLaser::collide()-
-* Code refactoring pour les champs private. Essayer de mettre le plus de champs/méthodes private.
+* -Code refactoring pour les champs private.-
+* Essayer de mettre le plus de champs/méthodes private.
 * -Ajouter Laser convergent vers une cible verrouillée-
 * -Décorréler les explosions et les bidons (nouvelle entité "explosion")-
 * Faire billboard tournant pour la selection de la cible
 * -Ajouter des explosions quand on tire sur le shuttle-
-* Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une fonction comme "addEmptyTransition()"
+* Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une fonction comme "addEmptyTransition()" ou même addTransition()
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 * Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une classe à part). Tous les dispositifs échangent des données dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG : HP, Energie, habilités (% de réussite etc)
 * -Ajouter une rotation sur Oz quand on tourne autour de Oy-

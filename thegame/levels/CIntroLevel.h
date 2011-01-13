@@ -8,9 +8,10 @@
 #ifndef CINTROLEVEL_H_
 #define CINTROLEVEL_H_
 
+#include "irrlicht.h"
+
 #include "CLevel.h"
 #include "IEventHandler.h"
-#include "irrlicht.h"
 
 using namespace d3;
 using namespace irr;
@@ -19,8 +20,8 @@ using namespace irr::video;
 class CIntroLevel : public CLevel, implements IEventHandler
 {
 private:
-	ITexture* menu;
-	ITexture* back;
+	ITexture* _menu;
+	ITexture* _back;
 
 public:
 	CIntroLevel();

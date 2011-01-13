@@ -26,14 +26,14 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 	stringc texturePath;
 	dMass mass;
 	
-	_automata = new CAutomata(shared->G, this);
+	_automata = new CAutomata(shared->_automataGraph, this);
 
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 	node->setPosition(position);
 //	node->setScale(vector3df(0.2, 0.2, 0.2));
 	node->setScale(vector3df(8, 8, 8));
 	
-	texturePath = stringc("media/crates/") + stringc(images[shared->R.random() % 8]) + stringc(".jpg");
+	texturePath = stringc("media/crates/") + stringc(images[shared->_random.random() % 8]) + stringc(".jpg");
 	_texture = Engine->Driver->getTexture(texturePath.c_str());
 	node->getMaterial(0).setTexture(0, _texture);
 //	node->setMaterialFlag(video::EMF_LIGHTING, false);
@@ -52,7 +52,7 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 	addBBoxPhysics((dReal) 10, ECF_ACTIVE);
 
 	// add angular velocity		
-	dBodySetAngularVel(bodyID, shared->R.randomf() * PI / 4, shared->R.randomf() * PI / 4, shared->R.randomf() * PI / 4);
+	dBodySetAngularVel(bodyID, shared->_random.randomf() * PI / 4, shared->_random.randomf() * PI / 4, shared->_random.randomf() * PI / 4);
 //	dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 	
 	_fireEffect = 0;
@@ -72,7 +72,7 @@ video::ITexture* CMeteor::getFireTexture()
 
 	if (!_fireTexture)
 	{
-		stringc texturePath = stringc("media/particles/") + stringc(images[shared->R.random() % 5]) + stringc(".bmp");
+		stringc texturePath = stringc("media/particles/") + stringc(images[shared->_random.random() % 5]) + stringc(".bmp");
 		_fireTexture = Engine->Driver->getTexture(texturePath.c_str());
 	}
 	
@@ -84,7 +84,7 @@ void CMeteor::addFireEffect()
 	if (_fireEffect)
 		return;
 
-	u32 duration = shared->R.random(1000) + 750;
+	u32 duration = shared->_random.random(1000) + 750;
 	_endTime = Engine->Timer->getTime() + duration;
 
 	_fireEffect = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
@@ -142,7 +142,7 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 			Game->addScore(10 * _explosionLevel);
 			Engine->Level->markForAddEntity(new CExplosion(
 				node->getPosition(),
-				shared->R.random(500) + 750,
+				shared->_random.random(500) + 750,
 				40, //shared->explosionGenerator.random(20) + 20,
 				getFireTexture()
 			));
@@ -192,10 +192,10 @@ void CMeteor::collision(CEntity* e)
 
 CMeteorShared::CMeteorShared()
 {
-	G = new CAutomataGraph(CMeteor::getAutomataRecords());
+	_automataGraph = new CAutomataGraph(CMeteor::getAutomataRecords());
 }
 
 CMeteorShared::~CMeteorShared()
 {
-	delete G;
+	delete _automataGraph;
 }

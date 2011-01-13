@@ -21,9 +21,9 @@ using namespace d3;
 CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMode(false)
 {
 	Engine->registerForEvents(this);
-	CursorControl = Engine->Device->getCursorControl();
-	CursorControl->setPosition(0.5f, 0.5f);
-	CursorPos = CenterCursor = CursorControl->getRelativePosition();
+	_cursorControl = Engine->Device->getCursorControl();
+	_cursorControl->setPosition(0.5f, 0.5f);
+	CursorPos = CenterCursor = _cursorControl->getRelativePosition();
 	 	
 	node = Engine->Smgr->addEmptySceneNode();
 	node->setID(0);
@@ -38,17 +38,17 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	s.setScale(4.0);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, r);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, s);
-	Ship = Engine->Smgr->addMeshSceneNode(mesh, node, getNodeID());
-	Ship->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
-	Ship->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
-	Ship->setMaterialType(video::EMT_REFLECTION_2_LAYER);
+	_shipNode = Engine->Smgr->addMeshSceneNode(mesh, node, getNodeID());
+	_shipNode->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
+	_shipNode->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
+	_shipNode->setMaterialType(video::EMT_REFLECTION_2_LAYER);
 
 //	ship->setMaterialFlag(video::EMF_LIGHTING, false);
 
-	Light = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
-	Light->setID(0);
-	Light->setLightType(video::ELT_SPOT);
-	video::SLight& ligthData = Light->getLightData(); 
+	_lightNode = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
+	_lightNode->setID(0);
+	_lightNode->setLightType(video::ELT_SPOT);
+	video::SLight& ligthData = _lightNode->getLightData(); 
 	ligthData.AmbientColor = video::SColor(0);
 //	ligthData.DiffuseColor = video::SColor(255, 255, 255, 255);
 //	ligthData.SpecularColor = video::SColor(255, 255, 255, 255);
@@ -60,12 +60,12 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 	node->setRotation(vector3df(0, 180, 0));
 	
-	addBBoxPhysics(0, ECF_INACTIVE, Ship);
+	addBBoxPhysics(0, ECF_INACTIVE, _shipNode);
 //	Ship->setDebugDataVisible(EDS_BBOX);
 
-	Camera = Engine->Smgr->addCameraSceneNode(0);
-	Camera->setFarValue(5000);
-	Camera->setID(0);
+	_cameraNode = Engine->Smgr->addCameraSceneNode(0);
+	_cameraNode->setFarValue(5000);
+	_cameraNode->setID(0);
 
 	// Target node
 	_targetNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
@@ -86,9 +86,9 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	_lockedNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 	_lockedNode->setVisible(false);
 
-	PerturbationTTL = 0;
-	weapon2 = false;
-	weapon2_last_t = 0;
+	_perturbationTTL = 0;
+	_weapon2 = false;
+	_weapon2LastT = 0;
 }
 
 CSpacecraft::~CSpacecraft()
@@ -138,7 +138,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 {
 	if (Engine->Timer->isStopped())
 	{
-		weapon2 = false;
+		_weapon2 = false;
 		return false;
 	}
 
@@ -176,7 +176,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 		{
 			if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
 			{
-				CursorPos = CursorControl->getRelativePosition();
+				CursorPos = _cursorControl->getRelativePosition();
 				return true;
 			}
 			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
@@ -186,7 +186,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			}
 			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
 			{
-				weapon2 = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
+				_weapon2 = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
 				return true;
 			}
 			return false;
@@ -212,14 +212,14 @@ void CSpacecraft::step(u32 t)
 		Speed = 300;
 
 	// Manage perturbation time
-	if (t >= PerturbationTTL)
-		PerturbationTTL = 0;
+	if (t >= _perturbationTTL)
+		_perturbationTTL = 0;
 
 	// create laser if needed (i.e. if +attack)
-	if (weapon2 && t - weapon2_last_t > 120)
+	if (_weapon2 && t - _weapon2LastT > 120)
 	{
-		weapon2_last_t = t;
-		matrix4 m = Ship->getAbsoluteTransformation();
+		_weapon2LastT = t;
+		matrix4 m = _shipNode->getAbsoluteTransformation();
 		vector3df p1(20, 0, 0);
 		vector3df p2(10, 5, 0);
 		vector3df p3(-20, 0, 0);
@@ -296,22 +296,22 @@ void CSpacecraft::step(u32 t)
 
 	relativeRotation.Y = -(0.5f - CursorPos.X) * RotateSpeed;
 
-	if (PerturbationTTL)
-		relativeRotation.Y += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
+	if (_perturbationTTL)
+		relativeRotation.Y += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
 
 	relativeRotation.X = -(0.5f - CursorPos.Y) * RotateSpeed;
 
-	if (PerturbationTTL)
-		relativeRotation.X += R.randomf() * (f32) (PerturbationTTL - t) / 500 - 0.5;
+	if (_perturbationTTL)
+		relativeRotation.X += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
 
 	rotateAround2(node, node->getPosition(), relativeRotation);
-	Ship->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
+	_shipNode->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
 
 	// compute ship position
 	node->updateAbsolutePosition();
-	Ship->updateAbsolutePosition();
+	_shipNode->updateAbsolutePosition();
 
-	m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
+	m.setRotationDegrees(_shipNode->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
 	target = vector3df(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize();
@@ -319,14 +319,14 @@ void CSpacecraft::step(u32 t)
 	node->setPosition(node->getPosition() + target * Speed * Engine->dt_s);
 
 	node->updateAbsolutePosition();
-	Ship->updateAbsolutePosition();
+	_shipNode->updateAbsolutePosition();
 
 	// update the ODE geometry from the entity
 	updateGeomFromNode();
 
 	// update camera position and rotation
 	if (CameraInMode)
-		m.setRotationDegrees(Ship->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
+		m.setRotationDegrees(_shipNode->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
 	else
 		m.setRotationDegrees(node->getRotation());
 
@@ -340,20 +340,20 @@ void CSpacecraft::step(u32 t)
 
 	if (CameraInMode)
 	{
-		Camera->setPosition(node->getPosition());
-		Camera->setUpVector(up);
-		Camera->setTarget(target * 10 + node->getPosition());
+		_cameraNode->setPosition(node->getPosition());
+		_cameraNode->setUpVector(up);
+		_cameraNode->setTarget(target * 10 + node->getPosition());
 	}
 	else
 	{
-		Camera->setPosition(node->getPosition() + target * -50 + up * 20);
-		Camera->setUpVector(up);
-		Camera->setTarget(node->getPosition());
+		_cameraNode->setPosition(node->getPosition() + target * -50 + up * 20);
+		_cameraNode->setUpVector(up);
+		_cameraNode->setTarget(node->getPosition());
 	}
-	Camera->updateAbsolutePosition();
+	_cameraNode->updateAbsolutePosition();
 
 	// update sound listener position
-	Engine->Sound->setListenerPosition(Camera->getAbsolutePosition(), Camera->getTarget(), vector3df(0,0,0), Camera->getUpVector());
+	Engine->Sound->setListenerPosition(_cameraNode->getAbsolutePosition(), _cameraNode->getTarget(), vector3df(0,0,0), _cameraNode->getUpVector());
 }
 
 void CSpacecraft::collision(CEntity* e)
@@ -362,7 +362,7 @@ void CSpacecraft::collision(CEntity* e)
 	{
 		u32 t = Engine->Timer->getTime();
 
-		PerturbationTTL = t + 2000;
+		_perturbationTTL = t + 2000;
 
 		if (HPTTL < t)
 			HPTTL = 0;

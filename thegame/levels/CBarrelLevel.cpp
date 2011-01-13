@@ -31,9 +31,9 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	Engine->Device->getCursorControl()->setVisible(false);
 	
 	// FIXME First texture sometimes fails to load correctly
-	aim = Engine->Driver->getTexture("media/particles/aim.bmp");
-	menu = Engine->Driver->getTexture("media/menu/pause.png");
-	Engine->Driver->makeColorKeyTexture(aim, core::position2d<s32>(0,0));
+	_aim = Engine->Driver->getTexture("media/particles/aim.bmp");
+	_menu = Engine->Driver->getTexture("media/menu/pause.png");
+	Engine->Driver->makeColorKeyTexture(_aim, core::position2d<s32>(0,0));
 
 	odeWorldID = dWorldCreate();
 	odeSpaceID = dHashSpaceCreate(0);
@@ -63,8 +63,8 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 //	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000)); 
 		
 	CMeteor::shared = new CMeteorShared();
-	markForAddEntity(spacecraft = new CSpacecraft());
-	markForAddEntity(shuttle = new CShuttle());
+	markForAddEntity(_spacecraft = new CSpacecraft());
+	markForAddEntity(_shuttle = new CShuttle());
 	
 	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)
@@ -73,7 +73,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 		snd->drop();
 	}
 	
-	ScoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");
+	_scoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");
 }
 
 CBarrelLevel::~CBarrelLevel()
@@ -120,9 +120,9 @@ void CBarrelLevel::draw()
 		// Sometimes displays a white texture. Does not rely on sizes nor use of alpha, nor color
 		// Like the texture itself is corrupted. Memory problem on the device ?
 		Engine->Driver->draw2DImage(
-			menu,
+			_menu,
 			rect<s32>(0, 0, screenSize.Width, screenSize.Height),
-			rect<s32>(0, 0, menu->getOriginalSize().Width, menu->getOriginalSize().Height),
+			rect<s32>(0, 0, _menu->getOriginalSize().Width, _menu->getOriginalSize().Height),
 			0, 0, true
 		);
 
@@ -130,23 +130,23 @@ void CBarrelLevel::draw()
 		Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
 	}
 
-	Engine->Driver->draw2DImage(aim, position2d<s32>(screenSize.Width / 2 - 16,screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
+	Engine->Driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16,screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
 
 	wchar_t scoreStr[64];
 	swprintf(scoreStr, 64, L"SCORE: %07u", Game->Score);
-	core::dimension2d<u32> scoreSize = ScoreFont->getDimension(scoreStr);
+	core::dimension2d<u32> scoreSize = _scoreFont->getDimension(scoreStr);
 //	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
-	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, 0, 0, 0), video::SColor(200,255,255,255));
+	_scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, 0, 0, 0), video::SColor(200,255,255,255));
 
 	swprintf(scoreStr, 64, L"RECORD: %07u", Game->Record);
-	scoreSize = ScoreFont->getDimension(scoreStr);
-	ScoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	scoreSize = _scoreFont->getDimension(scoreStr);
+	_scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 
-	swprintf(scoreStr, 64, L"SPEED: %04u", (u32) spacecraft->Speed);
-	ScoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200,255,255,255));
+	swprintf(scoreStr, 64, L"SPEED: %04u", (u32) _spacecraft->Speed);
+	_scoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200,255,255,255));
 
-	swprintf(scoreStr, 64, L"HP: %04u", (u32) spacecraft->HP);
-	ScoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	swprintf(scoreStr, 64, L"HP: %04u", (u32) _spacecraft->HP);
+	_scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 
 /*
 	matrix4 m;
@@ -176,8 +176,8 @@ void CBarrelLevel::draw()
 	if (!Engine->Timer->isStopped())
 	{
 		video::SColor moveHudColor(0xff7a69b8);
-		Engine->Driver->draw2DPolygon(position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
-		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(spacecraft->CursorPos.X * screenSize.Width, spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
+		Engine->Driver->draw2DPolygon(position2di(_spacecraft->CursorPos.X * screenSize.Width, _spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
+		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->CursorPos.X * screenSize.Width, _spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
 	}
 
 }

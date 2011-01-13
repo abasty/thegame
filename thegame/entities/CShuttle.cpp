@@ -3,7 +3,7 @@
 #include "CMeteor.h"
 #include "CExplosion.h"
 
-CShuttle::CShuttle() : last_t(-12000)
+CShuttle::CShuttle() : _lastT(-12000)
 {
 	_automata = new CAutomata(getAutomataRecords(), this);
 
@@ -11,7 +11,7 @@ CShuttle::CShuttle() : last_t(-12000)
 	Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 
-	meteorMesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
+	_meteorMesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
 	
 //	node = Engine->Smgr->addSphereSceneNode(10, 32);
 
@@ -54,15 +54,15 @@ void CShuttle::step(u32 t)
 	dGeomSetRotation(geomID, br);
 
 	// create new crates when needed near the shuttle
-	if (t - last_t > 200)
+	if (t - _lastT > 200)
 	{
-		last_t = t;
+		_lastT = t;
 		vector3df position(
-			meteorPosition.random(300) - 150,
-			meteorPosition.random(300) - 150,
+			_meteorPosition.random(300) - 150,
+			_meteorPosition.random(300) - 150,
 			node->getPosition().Z + node->getTransformedBoundingBox().getExtent().Z / 2 + 10
 		);
-		Engine->Level->markForAddEntity(new CMeteor(meteorMesh, position));
+		Engine->Level->markForAddEntity(new CMeteor(_meteorMesh, position));
 	}
 
 }

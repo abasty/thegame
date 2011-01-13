@@ -15,6 +15,14 @@ using namespace irr::scene;
 
 class COrientedBillboardSceneNode : public ISceneNode
 {
+private:
+	core::dimension2d<f32> Size;
+	core::aabbox3d<f32> BBox;
+	video::SMaterial Material;
+
+	video::S3DVertex vertices[4];
+	u16 indices[6];
+
 public:
 	//! constructor
 	COrientedBillboardSceneNode(ISceneNode* parent, ISceneManager* mgr, s32 id,
@@ -60,14 +68,6 @@ public:
 	//! Creates a clone of this scene node and its children.
 	virtual ISceneNode* clone(ISceneNode* newParent=0, ISceneManager* newManager=0);
 
-private:
-
-	core::dimension2d<f32> Size;
-	core::aabbox3d<f32> BBox;
-	video::SMaterial Material;
-
-	video::S3DVertex vertices[4];
-	u16 indices[6];
 };
 
 #endif /* CROTATIVEFACESCENENODE_H_ */

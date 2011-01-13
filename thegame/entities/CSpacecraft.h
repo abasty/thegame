@@ -33,15 +33,15 @@ private:
 	CLink _targetEntity;
 	CLink _lockedEntity;
 
-	gui::ICursorControl *CursorControl;
-	u32 PerturbationTTL;
-	CRandomGenerator R;
-	u32 weapon2_last_t;
-	bool weapon2;
+	gui::ICursorControl *_cursorControl;
+	u32 _perturbationTTL;
+	CRandomGenerator _random;
+	u32 _weapon2LastT;
+	bool _weapon2;
 
-	ISceneNode* Ship;
-	ICameraSceneNode* Camera;
-	ILightSceneNode* Light;
+	ISceneNode* _shipNode;
+	ICameraSceneNode* _cameraNode;
+	ILightSceneNode* _lightNode;
 	ISceneNode* _targetNode;
 	ISceneNode* _lockedNode;
 
