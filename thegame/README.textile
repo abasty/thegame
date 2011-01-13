@@ -49,7 +49,6 @@ Des combinaisons plus complexes peuvent être imaginées: on jette un bidon sur 
 C'est une sorte de tetris de l espace en 3D....
 
 h1. Design diagrams
-
 h2. Main game algorithm, Game automata and level system 
 
 @startuml
@@ -266,4 +265,23 @@ end note
 
 @enduml
 
+h2. Meteor automata
+
+@startuml
+title CMeteor state automata
+[*] --> Alive
+Alive : Compute end time =
+Alive : t + life duration
+Alive --> Died : end time\nreached
+Alive --> Fired : small\ncollision
+Fired : Compute end time =
+Fired : t + fire time
+Fired : Create fire
+Fired --> Exploded : end time\nreached
+Exploded : Create explosion
+Exploded --> Died
+Died --> [*]
+Died : Remove meteor
+Alive --> Exploded :  big\ncollision
+@enduml
 
