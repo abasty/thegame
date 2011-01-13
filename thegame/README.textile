@@ -49,7 +49,8 @@ Des combinaisons plus complexes peuvent être imaginées: on jette un bidon sur 
 C'est une sorte de tetris de l espace en 3D....
 
 h1. Design diagrams
-h2. Main game algorithm, Game automata and level system 
+
+h2. Main game sequence diagram 
 
 @startuml
 title : Main game sequence diagram\n<i>Game automata and level system</i>
@@ -265,7 +266,7 @@ end note
 
 @enduml
 
-h2. Meteor automata
+h2. CMeteor state automata
 
 @startuml
 title CMeteor state automata
