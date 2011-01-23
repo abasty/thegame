@@ -35,8 +35,8 @@ private:
 public:
 
 	enum E_COLLISION_FEEDBACK {
-		ECF_ACTIVE,
-		ECF_INACTIVE
+		ECF_ACTIVE,					// Link geometry and body
+		ECF_INACTIVE				// Do not link geometry and body
 	};
 
 	ISceneNode* node;

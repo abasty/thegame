@@ -25,44 +25,44 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	_cursorControl->setPosition(0.5f, 0.5f);
 	CursorPos = CenterCursor = _cursorControl->getRelativePosition();
 	 	
-	node = Engine->Smgr->addEmptySceneNode();
-	node->setID(0);
+	// The entity node defines only the position of the spacecraft (empty node)
+	node = Engine->Smgr->addEmptySceneNode(0, 0);
 
-//	ship = Engine->Smgr->addAnimatedMeshSceneNode(Engine->Smgr->getMesh("media/fighter/fighter2.3ds"), node);
-//	ship->setRotation(vector3df(0.0, 90.0, 0.0));
-//	ship->setScale(vector3df(0.4, 0.4, 0.4));
+	// The ship node that defines XY rotation (empty node), i.e the direction
+	_shipNodeXY = Engine->Smgr->addEmptySceneNode(node, 0);
 
+	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
 	IMesh* mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
 	matrix4 r, s;
 	r.setRotationDegrees(vector3df(0, -90.0, 0.0));
 	s.setScale(4.0);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, r);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, s);
-	_shipNode = Engine->Smgr->addMeshSceneNode(mesh, node, getNodeID());
-	_shipNode->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
-	_shipNode->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
-	_shipNode->setMaterialType(video::EMT_REFLECTION_2_LAYER);
+	_shipNodeZ = Engine->Smgr->addMeshSceneNode(mesh, _shipNodeXY, getNodeID());
+	_shipNodeZ->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
+	_shipNodeZ->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
+	_shipNodeZ->setMaterialType(video::EMT_REFLECTION_2_LAYER);
 
-//	ship->setMaterialFlag(video::EMF_LIGHTING, false);
+	// go the reverse way
+	_shipNodeXY->setRotation(vector3df(0, 180, 0));
 
-	_lightNode = Engine->Smgr->addLightSceneNode(node, vector3df(0.0, 0.0, -30.0));
+	// The light on the ship
+	_lightNode = Engine->Smgr->addLightSceneNode(_shipNodeXY, vector3df(0.0, 0.0, -30.0));
 	_lightNode->setID(0);
 	_lightNode->setLightType(video::ELT_SPOT);
 	video::SLight& ligthData = _lightNode->getLightData(); 
 	ligthData.AmbientColor = video::SColor(0);
-//	ligthData.DiffuseColor = video::SColor(255, 255, 255, 255);
-//	ligthData.SpecularColor = video::SColor(255, 255, 255, 255);
 	ligthData.DiffuseColor = video::SColor(0xFF8080FF);
 	ligthData.SpecularColor = video::SColor(0xFF8080FF);
 	ligthData.SpecularColor = video::SColor(0);
 	ligthData.InnerCone = 0;
 	ligthData.OuterCone = 10;
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
-	node->setRotation(vector3df(0, 180, 0));
-	
-	addBBoxPhysics(0, ECF_INACTIVE, _shipNode);
-//	Ship->setDebugDataVisible(EDS_BBOX);
 
+	// add a geometry to the ship node to detect collision (but do not interact w/ physics)
+	addBBoxPhysics(0, ECF_INACTIVE, _shipNodeXY);
+
+	// camera node
 	_cameraNode = Engine->Smgr->addCameraSceneNode(0);
 	_cameraNode->setFarValue(5000);
 	_cameraNode->setID(0);
@@ -75,10 +75,7 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	_targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
 	_targetNode->setVisible(false);
 
-//	ISceneNodeAnimator* anim = Engine->Smgr->createRotationAnimator(core::vector3df(1.0f, 1.0f, 1.1f));
-//	_targetNode->addAnimator(anim);
-//	anim->drop();
-
+	// Locked node
 	_lockedNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
 	texture = Engine->Driver->getTexture("media/images/cercle-red.png");
 	_lockedNode->setMaterialTexture(0, texture);
@@ -202,8 +199,6 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 
 void CSpacecraft::step(u32 t)
 {
-	vector3df relativeRotation;
-
 	// Manage speed
 	Speed += Accel * Engine->dt_s;
 	if (Speed < 0)
@@ -215,58 +210,9 @@ void CSpacecraft::step(u32 t)
 	if (t >= _perturbationTTL)
 		_perturbationTTL = 0;
 
-	// create laser if needed (i.e. if +attack)
-	if (_weapon2 && t - _weapon2LastT > 120)
-	{
-		_weapon2LastT = t;
-		matrix4 m = _shipNode->getAbsoluteTransformation();
-		vector3df p1(20, 0, 0);
-		vector3df p2(10, 5, 0);
-		vector3df p3(-20, 0, 0);
-		vector3df p4(-10, 5, 0);
-		m.transformVect(p1);
-		m.transformVect(p2);
-		m.transformVect(p3);
-		m.transformVect(p4);
-
-		if (_lockedEntity.getLink())
-		{
-			CEntity* entity = (CEntity*) _lockedEntity.getLink();
-			vector3df t = entity->node->getAbsolutePosition();
-			/*
-			 * 		const vector3df toTarget(target->getAbsolutePosition() - seeker->getAbsolutePosition());
-			const vector3df requiredRotation = toTarget.getHorizontalAngle();
-			seeker->setRotation(requiredRotation);
-			 *
-			 *
-			 */
-			Engine->Level->markForAddEntity(new CLaser(p1, node->getRotation()));
-//			Engine->Level->addEntity(new CLaser(p1, (t - p1).getHorizontalAngle()));
-			Engine->Level->markForAddEntity(new CLaser(p2, (t - p2).getHorizontalAngle()));
-			Engine->Level->markForAddEntity(new CLaser(p3, node->getRotation()));
-//			Engine->Level->addEntity(new CLaser(p3, (t - p3).getHorizontalAngle()));
-			Engine->Level->markForAddEntity(new CLaser(p4, (t - p4).getHorizontalAngle()));
-		}
-		else
-		{
-			Engine->Level->markForAddEntity(new CLaser(p1, node->getRotation()));
-			Engine->Level->markForAddEntity(new CLaser(p2, node->getRotation()));
-			Engine->Level->markForAddEntity(new CLaser(p3, node->getRotation()));
-			Engine->Level->markForAddEntity(new CLaser(p4, node->getRotation()));
-		}
-
-
-		irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
-		if (snd)
-		{
-			snd->setVolume(0.2);
-			snd->drop();
-		}
-	}
-
 	// compute target entity
 	matrix4 m;
-	m.setRotationDegrees(node->getRotation());		// get the rotation matrix of the node
+	m.setRotationDegrees(_shipNodeXY->getRotation());		// get the rotation matrix of the node
 	vector3df target = vector3df(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize();
@@ -291,47 +237,97 @@ void CSpacecraft::step(u32 t)
 	if (entity)
 		_lockedNode->setPosition(entity->node->getAbsolutePosition());
 
-	// Compute ship rotation
+	// Compute ship rotation given mouse position
 	f32 RotateSpeed = 10;
-
+	vector3df relativeRotation;
 	relativeRotation.Y = -(0.5f - CursorPos.X) * RotateSpeed;
-
-	if (_perturbationTTL)
-		relativeRotation.Y += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
-
 	relativeRotation.X = -(0.5f - CursorPos.Y) * RotateSpeed;
 
+	// apply perturbation if needed
 	if (_perturbationTTL)
+	{
+		relativeRotation.Y += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
 		relativeRotation.X += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
+	}
 
-	rotateAround2(node, node->getPosition(), relativeRotation);
-	_shipNode->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
+	// Finally apply the XY rotation that defines the direction of the ship
+	// TODO: as _shipNodeXY is the center of the rotation, we can simplify this expression
+	rotateAround2(_shipNodeXY, _shipNodeXY->getPosition(), relativeRotation);
 
-	// compute ship position
+	// The next line just adjust Z rotation of the ship
+	_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
+
+	// update ship position
 	node->updateAbsolutePosition();
-	_shipNode->updateAbsolutePosition();
+	_shipNodeXY->updateAbsolutePosition();
+	_shipNodeZ->updateAbsolutePosition();
 
-	m.setRotationDegrees(_shipNode->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
-	target = vector3df(0, 0, 1);			// look forward node relative
-	m.transformVect(target);						// look forward after applying the node rotation matrix
+	// get a vector to "go ahead (Z)", related to the ship XY rotation
+	m.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());
+	target = vector3df(0, 0, 1);
+	m.transformVect(target);
 	target = target.normalize();
 
+	// node manages the position of the ship, so apply the speed vector to the current position to have the new one
 	node->setPosition(node->getPosition() + target * Speed * Engine->dt_s);
 
+	// update ship position
 	node->updateAbsolutePosition();
-	_shipNode->updateAbsolutePosition();
+	_shipNodeXY->updateAbsolutePosition();
+	_shipNodeZ->updateAbsolutePosition();
 
 	// update the ODE geometry from the entity
+	// TODO: this should take _shipNodeZ position / rotation
 	updateGeomFromNode();
+
+	// create laser if needed (i.e. if +attack)
+	if (_weapon2 && t - _weapon2LastT > 120)
+	{
+		_weapon2LastT = t;
+		matrix4 m = _shipNodeZ->getAbsoluteTransformation();
+		vector3df p1(20, 0, 0);
+		vector3df p2(10, 5, 0);
+		vector3df p3(-20, 0, 0);
+		vector3df p4(-10, 5, 0);
+		m.transformVect(p1);
+		m.transformVect(p2);
+		m.transformVect(p3);
+		m.transformVect(p4);
+
+		if (_lockedEntity.getLink())
+		{
+			CEntity* entity = (CEntity*) _lockedEntity.getLink();
+			vector3df t = entity->node->getAbsolutePosition();
+			Engine->Level->markForAddEntity(new CLaser(p1, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p2, (t - p2).getHorizontalAngle()));
+			Engine->Level->markForAddEntity(new CLaser(p3, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p4, (t - p4).getHorizontalAngle()));
+		}
+		else
+		{
+			Engine->Level->markForAddEntity(new CLaser(p1, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p2, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p3, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p4, _shipNodeXY->getRotation()));
+		}
+
+
+		irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+		if (snd)
+		{
+			snd->setVolume(0.2);
+			snd->drop();
+		}
+	}
 
 	// update camera position and rotation
 	if (CameraInMode)
-		m.setRotationDegrees(_shipNode->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
+		m.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
 	else
-		m.setRotationDegrees(node->getRotation());
+		m.setRotationDegrees(_shipNodeXY->getRotation());
 
-	target = vector3df(0, 0, 1);			// look forward node relative
-	m.transformVect(target);						// look forward after applying the node rotation matrix
+	target = vector3df(0, 0, 1);
+	m.transformVect(target);
 	target = target.normalize();
 
 	vector3df up = vector3df(0, 1, 0);				// same thing for the up vector

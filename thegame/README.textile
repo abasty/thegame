@@ -6,31 +6,34 @@ h1. Table Of Contents
 
 h1. TODO
 
-* -Ajouter sélection avec une carré autour de la cible-
-* -Ajouter verrouillage- / auto-verrouillage
-* -Revoir le type d'entités / type de node. Chaque entité doit avoir les deux. On doit pouvoir compiler en no rtti. Faut il une hash table entre les noeuds et les entités ? ID irrlicht : pour les collisions IrrLicht 32 valeurs. ID engine pour le type d'objet, 2^32, classes engine/game tous descendants d'une classe commune avec getType, getIrrCollisionID => pas de conversion ?. #512-
-* -L'engine doit aussi gérer les collisions qui ne sont pas ODE : virtual collide() function appelée automatiquement, qui doit appeler collision() avec les mêmes paramètres que ce que fait la nearcallback ? Voir le code de CLaser::collide()-
-* -Code refactoring pour les champs private.-
 * Essayer de mettre le plus de champs/méthodes private.
-* -Ajouter Laser convergent vers une cible verrouillée-
-* -Décorréler les explosions et les bidons (nouvelle entité "explosion")-
-* Faire billboard tournant pour la selection de la cible
-* -Ajouter des explosions quand on tire sur le shuttle-
 * Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une fonction comme "addEmptyTransition()" ou même addTransition()
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 * Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une classe à part). Tous les dispositifs échangent des données dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG : HP, Energie, habilités (% de réussite etc)
-* -Ajouter une rotation sur Oz quand on tourne autour de Oy-
-* -Gérer la vitesse (molette + touches)-
 * Implémenter les TODO (refactoring pour reprendre pied avec le projet)
 * Changer les entêtes des fichiers (voir doxygen?)
 * Ajouter collision du spaceship avec l'environnement => perte de HP, perturbations
 * Ajouter tableaux aléatoires. Le objets genre météorites peuvent être de simples debug objects (spheres, cubes, etc). Faire un générateur de "quêtes" (but du tableau)
-* -Ajouter une pause (touche)-
 * Ajouter sélection des armes
 * Ajouter capacités (HP, fuel, field, etc)
 * Ajouter possibilité de fin du jeu (HP <= 0) avec affichage de cette capacité + nbr de vies ?
 * Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)
 * Simulation step: prendre un step plus petit et appeler plusieurs fois la physique de façon à ne pas être influencé par une chute de FPS : A l'instant t on doit avoir fait n intégrations d'un pas commun à tous, et on render quand on peut. C'est possible si on considère que le temps de rendering est >> au temps de la physique.
+
+h1. Done
+
+* -Ajouter sélection avec une carré autour de la cible-
+* -Ajouter verrouillage- / auto-verrouillage
+* -Revoir le type d'entités / type de node. Chaque entité doit avoir les deux. On doit pouvoir compiler en no rtti. Faut il une hash table entre les noeuds et les entités ? ID irrlicht : pour les collisions IrrLicht 32 valeurs. ID engine pour le type d'objet, 2^32, classes engine/game tous descendants d'une classe commune avec getType, getIrrCollisionID => pas de conversion ?. #512-
+* -L'engine doit aussi gérer les collisions qui ne sont pas ODE : virtual collide() function appelée automatiquement, qui doit appeler collision() avec les mêmes paramètres que ce que fait la nearcallback ? Voir le code de CLaser::collide()-
+* -Code refactoring pour les champs private.-
+* -Ajouter Laser convergent vers une cible verrouillée-
+* -Décorréler les explosions et les bidons (nouvelle entité "explosion")-
+* Faire billboard tournant pour la selection de la cible
+* -Ajouter des explosions quand on tire sur le shuttle-
+* -Ajouter une rotation sur Oz quand on tourne autour de Oy-
+* -Gérer la vitesse (molette + touches)-
+* -Ajouter une pause (touche)-
 * -Rayon laser: la détection de collision se fait en lançant un rayon antre la position initiale du laser et la position actuelle (+ sa longueur), ne devrait donc pas être géré par ODE mais en calculant une droite au départ du tir et en calculant la position sur cette droite à chaque step. Pour le rendering, on peut faire un nouvel objet ILaserSceneNode: il faut un  rectangle qui s'oriente en fonction de la caméra-
 * -Static geom (comme le vaisseau): ne doit pas avoir de body. On peut peut etre créé deux objects non liés: un geom pour les collisions, un body pour la physique).-
 
