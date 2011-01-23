@@ -284,11 +284,20 @@ void CSpacecraft::step(u32 t)
 	if (_weapon2 && t - _weapon2LastT > 120)
 	{
 		_weapon2LastT = t;
+
+		// absolute pos / rot of the ship
 		matrix4 m = _shipNodeZ->getAbsoluteTransformation();
+
+		// relative laser gun positions
 		vector3df p1(20, 0, 0);
 		vector3df p2(10, 5, 0);
 		vector3df p3(-20, 0, 0);
 		vector3df p4(-10, 5, 0);
+
+		// default laser direction (i.e. where the ship look at)
+		vector3df rotation = m.getRotationDegrees();
+
+		// absolute position of the laser guns
 		m.transformVect(p1);
 		m.transformVect(p2);
 		m.transformVect(p3);
@@ -297,18 +306,19 @@ void CSpacecraft::step(u32 t)
 		if (_lockedEntity.getLink())
 		{
 			CEntity* entity = (CEntity*) _lockedEntity.getLink();
+			// laser direction to the targeted
 			vector3df t = entity->node->getAbsolutePosition();
-			Engine->Level->markForAddEntity(new CLaser(p1, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p1, rotation));
 			Engine->Level->markForAddEntity(new CLaser(p2, (t - p2).getHorizontalAngle()));
-			Engine->Level->markForAddEntity(new CLaser(p3, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p3, rotation));
 			Engine->Level->markForAddEntity(new CLaser(p4, (t - p4).getHorizontalAngle()));
 		}
 		else
 		{
-			Engine->Level->markForAddEntity(new CLaser(p1, _shipNodeXY->getRotation()));
-			Engine->Level->markForAddEntity(new CLaser(p2, _shipNodeXY->getRotation()));
-			Engine->Level->markForAddEntity(new CLaser(p3, _shipNodeXY->getRotation()));
-			Engine->Level->markForAddEntity(new CLaser(p4, _shipNodeXY->getRotation()));
+			Engine->Level->markForAddEntity(new CLaser(p1, rotation));
+			Engine->Level->markForAddEntity(new CLaser(p2, rotation));
+			Engine->Level->markForAddEntity(new CLaser(p3, rotation));
+			Engine->Level->markForAddEntity(new CLaser(p4, rotation));
 		}
 
 
