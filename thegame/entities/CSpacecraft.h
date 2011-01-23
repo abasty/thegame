@@ -40,6 +40,7 @@ private:
 	bool _weapon2;
 
 											// The entity node defines only the position of the spacecraft (empty node)
+	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
 	ISceneNode* _shipNodeXY;				// The ship node that defines XY rotation (empty node), i.e the direction
 	ISceneNode* _shipNodeZ;					// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
 	ICameraSceneNode* _cameraNode;
