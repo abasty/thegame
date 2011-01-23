@@ -18,7 +18,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMode(false)
+CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMode(true)
 {
 	Engine->registerForEvents(this);
 	_cursorControl = Engine->Device->getCursorControl();
@@ -27,6 +27,9 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	 	
 	// The entity node defines only the position of the spacecraft (empty node)
 	node = Engine->Smgr->addEmptySceneNode(0, 0);
+
+	// The aim node
+	_aimNode = Engine->Smgr->addEmptySceneNode(node, 0);
 
 	// The ship node that defines XY rotation (empty node), i.e the direction
 	_shipNodeXY = Engine->Smgr->addEmptySceneNode(node, 0);
@@ -199,6 +202,8 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 
 void CSpacecraft::step(u32 t)
 {
+	ISceneNode* controledNode = CameraInMode ? _shipNodeXY : _aimNode;
+
 	// Manage speed
 	Speed += Accel * Engine->dt_s;
 	if (Speed < 0)
@@ -212,7 +217,7 @@ void CSpacecraft::step(u32 t)
 
 	// compute target entity
 	matrix4 m;
-	m.setRotationDegrees(_shipNodeXY->getRotation());		// get the rotation matrix of the node
+	m.setRotationDegrees(controledNode->getRotation());		// get the rotation matrix of the node
 	vector3df target = vector3df(0, 0, 1);			// look forward node relative
 	m.transformVect(target);						// look forward after applying the node rotation matrix
 	target = target.normalize();
@@ -237,28 +242,29 @@ void CSpacecraft::step(u32 t)
 	if (entity)
 		_lockedNode->setPosition(entity->node->getAbsolutePosition());
 
-	// Compute ship rotation given mouse position
+	// Compute ship / aim rotation given mouse position
 	f32 RotateSpeed = 10;
 	vector3df relativeRotation;
 	relativeRotation.Y = -(0.5f - CursorPos.X) * RotateSpeed;
 	relativeRotation.X = -(0.5f - CursorPos.Y) * RotateSpeed;
 
-	// apply perturbation if needed
+	// apply perturbation if needed FIXME : should apply to _shipNodeXY only not _aimNode
 	if (_perturbationTTL)
 	{
 		relativeRotation.Y += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
 		relativeRotation.X += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
 	}
 
-	// Finally apply the XY rotation that defines the direction of the ship
-	// TODO: as _shipNodeXY is the center of the rotation, we can simplify this expression
-	rotateAround2(_shipNodeXY, _shipNodeXY->getPosition(), relativeRotation);
+	// Finally apply the XY rotation that defines the direction of the ship / aim
+	// TODO: as the node is the center of the rotation, we can simplify this expression
+	rotateAround2(controledNode, controledNode->getPosition(), relativeRotation);
 
 	// The next line just adjust Z rotation of the ship
 	_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
 
 	// update ship position
 	node->updateAbsolutePosition();
+	_aimNode->updateAbsolutePosition();
 	_shipNodeXY->updateAbsolutePosition();
 	_shipNodeZ->updateAbsolutePosition();
 
@@ -273,6 +279,7 @@ void CSpacecraft::step(u32 t)
 
 	// update ship position
 	node->updateAbsolutePosition();
+	_aimNode->updateAbsolutePosition();
 	_shipNodeXY->updateAbsolutePosition();
 	_shipNodeZ->updateAbsolutePosition();
 
@@ -286,7 +293,7 @@ void CSpacecraft::step(u32 t)
 		_weapon2LastT = t;
 
 		// absolute pos / rot of the ship
-		matrix4 m = _shipNodeZ->getAbsoluteTransformation();
+		matrix4 m = (CameraInMode ? _shipNodeZ : _aimNode)->getAbsoluteTransformation();
 
 		// relative laser gun positions
 		vector3df p1(20, 0, 0);
@@ -330,32 +337,19 @@ void CSpacecraft::step(u32 t)
 		}
 	}
 
-	// update camera position and rotation
-	if (CameraInMode)
-		m.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());		// get the rotation matrix of the node
-	else
-		m.setRotationDegrees(_shipNodeXY->getRotation());
+	// update camera position and rotation given the controled node (aim or ship)
+	m.setRotationDegrees(controledNode->getAbsoluteTransformation().getRotationDegrees());
 
 	target = vector3df(0, 0, 1);
 	m.transformVect(target);
 	target = target.normalize();
-
-	vector3df up = vector3df(0, 1, 0);				// same thing for the up vector
+	vector3df up = vector3df(0, 1, 0);
 	m.transformVect(up);
 	up = up.normalize();
 
-	if (CameraInMode)
-	{
-		_cameraNode->setPosition(node->getPosition());
-		_cameraNode->setUpVector(up);
-		_cameraNode->setTarget(target * 10 + node->getPosition());
-	}
-	else
-	{
-		_cameraNode->setPosition(node->getPosition() + target * -50 + up * 20);
-		_cameraNode->setUpVector(up);
-		_cameraNode->setTarget(node->getPosition());
-	}
+	_cameraNode->setPosition(node->getPosition());
+	_cameraNode->setUpVector(up);
+	_cameraNode->setTarget(target * 10 + node->getPosition());
 	_cameraNode->updateAbsolutePosition();
 
 	// update sound listener position
