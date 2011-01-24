@@ -344,7 +344,10 @@ void CSpacecraft::step(u32 t)
 	}
 
 	// update camera position and rotation given the controled node (aim or ship)
-	m.setRotationDegrees((CameraInMode ? _shipNodeZ : _aimNode)->getAbsoluteTransformation().getRotationDegrees());
+	vector3df r = (CameraInMode ? _shipNodeZ : _aimNode)->getAbsoluteTransformation().getRotationDegrees();
+	vector3df p = node->getPosition();
+
+	m.setRotationDegrees(r);
 
 	target = vector3df(0, 0, 1);
 	m.transformVect(target);
@@ -353,16 +356,22 @@ void CSpacecraft::step(u32 t)
 	m.transformVect(up);
 	up = up.normalize();
 
-	_cameraNode->setPosition(node->getPosition());
+	_cameraNode->setPosition(p);
 	_cameraNode->setUpVector(up);
-	_cameraNode->setTarget(target * 10 + node->getPosition());
+	_cameraNode->setTarget(p + target * 2);
 	_cameraNode->updateAbsolutePosition();
 
-	_cockpitNode->setVisible(CameraInMode);
-	if (_cockpitNode->isVisible())
+	// update cockpit node and aim node if needed
+	if (CameraInMode)
 	{
-		_cockpitNode->setPosition(_cameraNode->getPosition() + target * 2);
-		_cockpitNode->setRotation(m.getRotationDegrees());
+		_aimNode->setRotation(r);
+		_cockpitNode->setVisible(true);
+		_cockpitNode->setPosition(p + target * 2);
+		_cockpitNode->setRotation(r);
+	}
+	else
+	{
+		_cockpitNode->setVisible(false);
 	}
 
 	// update sound listener position
