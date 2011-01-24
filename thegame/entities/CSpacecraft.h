@@ -47,6 +47,7 @@ private:
 	ILightSceneNode* _lightNode;
 	ISceneNode* _targetNode;
 	ISceneNode* _lockedNode;
+	ISceneNode* _cockpitNode;
 
 public:
 	position2d<f32> CenterCursor, CursorPos;

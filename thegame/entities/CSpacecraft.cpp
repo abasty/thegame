@@ -33,6 +33,7 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 
 	// The ship node that defines XY rotation (empty node), i.e the direction
 	_shipNodeXY = Engine->Smgr->addEmptySceneNode(node, 0);
+	_shipNodeXY->setVisible(false);
 
 	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
 	IMesh* mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
@@ -69,6 +70,10 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	_cameraNode = Engine->Smgr->addCameraSceneNode(0);
 	_cameraNode->setFarValue(5000);
 	_cameraNode->setID(0);
+
+	// cockpit node
+	mesh = Engine->Smgr->getMesh("media/cockpits/cockpit2.obj");
+	_cockpitNode = Engine->Smgr->addMeshSceneNode(mesh, 0, 0);
 
 	// Target node
 	_targetNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
@@ -260,7 +265,8 @@ void CSpacecraft::step(u32 t)
 	rotateAround2(controledNode, controledNode->getPosition(), relativeRotation);
 
 	// The next line just adjust Z rotation of the ship
-	_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
+	if (CameraInMode)
+		_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
 
 	// update ship position
 	node->updateAbsolutePosition();
@@ -338,7 +344,7 @@ void CSpacecraft::step(u32 t)
 	}
 
 	// update camera position and rotation given the controled node (aim or ship)
-	m.setRotationDegrees(controledNode->getAbsoluteTransformation().getRotationDegrees());
+	m.setRotationDegrees((CameraInMode ? _shipNodeZ : _aimNode)->getAbsoluteTransformation().getRotationDegrees());
 
 	target = vector3df(0, 0, 1);
 	m.transformVect(target);
@@ -351,6 +357,13 @@ void CSpacecraft::step(u32 t)
 	_cameraNode->setUpVector(up);
 	_cameraNode->setTarget(target * 10 + node->getPosition());
 	_cameraNode->updateAbsolutePosition();
+
+	_cockpitNode->setVisible(CameraInMode);
+	if (_cockpitNode->isVisible())
+	{
+		_cockpitNode->setPosition(_cameraNode->getPosition() + target * 2);
+		_cockpitNode->setRotation(m.getRotationDegrees());
+	}
 
 	// update sound listener position
 	Engine->Sound->setListenerPosition(_cameraNode->getAbsolutePosition(), _cameraNode->getTarget(), vector3df(0,0,0), _cameraNode->getUpVector());
