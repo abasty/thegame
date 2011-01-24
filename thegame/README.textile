@@ -9,6 +9,8 @@ h1. TODO
 * Essayer de mettre le plus de champs/méthodes private.
 * Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une fonction comme "addEmptyTransition()" ou même addTransition()
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
+** -Séparer controle / tir-
+** Controle : pouvoir indiquer une target + comportement (orbiter autour = aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du grand axe), régulateur vitesse 
 * Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une classe à part). Tous les dispositifs échangent des données dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG : HP, Energie, habilités (% de réussite etc)
 * Implémenter les TODO (refactoring pour reprendre pied avec le projet)
 * Changer les entêtes des fichiers (voir doxygen?)
