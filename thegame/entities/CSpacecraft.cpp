@@ -159,9 +159,16 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			{
 				return true;
 			}
-			else if (event.KeyInput.Key == 'C' && event.KeyInput.PressedDown)
+			else if (event.KeyInput.Key == KEY_LSHIFT)
 			{
-				CameraInMode = !CameraInMode;
+				CameraInMode = !event.KeyInput.PressedDown;
+				if (CameraInMode)
+					_cursorControl->setPosition(0.5f, 0.5f);
+				return true;
+			}
+			else if (event.KeyInput.Key == KEY_LCONTROL)
+			{
+				_weapon2 = event.KeyInput.PressedDown;
 				return true;
 			}
 			else if (event.KeyInput.Key == KEY_UP)
