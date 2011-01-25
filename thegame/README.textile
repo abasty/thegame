@@ -6,32 +6,49 @@ h1. Table Of Contents
 
 h1. TODO
 
-* Essayer de mettre le plus de champs/méthodes private.
-* Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une fonction comme "addEmptyTransition()" ou même addTransition()
+h2. Controle
+
+* objets = controlé par le device (clavier, souris, etc), par l'IA, par le réseau : IControler. Chaque type de controler propose une callback appelée par l'input (réseau, event receiver, engine pour l'ia) transforme l'input en verbe + param et appelle _controled->control(verbe + param)
+* 1 fichiers de config, touche ou autre action device vers verbe + param pour le CPlayerControler
+* CEntity est IControlable (control() = 0)
+
+h2. Gameplay
+
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 ** -Séparer controle / tir-
 ** Controle : pouvoir indiquer une target + comportement (orbiter autour = aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du grand axe), régulateur vitesse 
 * Tir = une boule d'énergie au dessus ou en dessous de l'appareil
 * Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une classe à part). Tous les dispositifs échangent des données dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG : HP, Energie, habilités (% de réussite etc)
-* Implémenter les TODO (refactoring pour reprendre pied avec le projet)
-* Changer les entêtes des fichiers (voir doxygen?)
 * Ajouter collision du spaceship avec l'environnement => perte de HP, perturbations
-* Ajouter tableaux aléatoires. Le objets genre météorites peuvent être de simples debug objects (spheres, cubes, etc). Faire un générateur de "quêtes" (but du tableau)
 * Ajouter sélection des armes
 * Ajouter capacités (HP, fuel, field, etc)
 * Ajouter possibilité de fin du jeu (HP <= 0) avec affichage de cette capacité + nbr de vies ?
-* Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)
+
+h2. Engine - Level
+
+* EnitityFactory : static methods createLaser(), createSpacecraft(), etc. register() permet de publier des fonctions Lua sur les fonctions create. Un script Lua permet de créer un level en créant des entities.
+* Ajouter tableaux aléatoires. Le objets genre météorites peuvent être de simples debug objects (spheres, cubes, etc). Faire un générateur de "quêtes" (but du tableau)
+
+h2. Engine
+
+* Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une fonction comme "addEmptyTransition()" ou même addTransition(). L'engine peut appeler l'automate tant qu'il reste des transitions à exécuter (transition = (automata, transition) dans une liste, le step du level parcours et déclenche les transitions de cette liste jusqu'à épuisement) 
 * Simulation step: prendre un step plus petit et appeler plusieurs fois la physique de façon à ne pas être influencé par une chute de FPS : A l'instant t on doit avoir fait n intégrations d'un pas commun à tous, et on render quand on peut. C'est possible si on considère que le temps de rendering est >> au temps de la physique.
-* Controle
-** objets = controlé par le device (clavier, souris, etc), par l'IA, par le réseau : IControler. Chaque type de controler propose une callback appelée par l'input (réseau, event receiver, engine pour l'ia) transforme l'input en verbe + param et appelle _controled->control(verbe + param)
-** 1 fichiers de config, touche ou autre action device vers verbe + param pour le CPlayerControler
-** CEntity est IControlable (control() = 0)
-* Réseau
-** messages de synchro pour évaluer le délain entre chaque machine, + infos sur les éléments créés sur une autre machine
-** il faut un CNetworkControler
-** quand une entité est crée sur une machine, elle envoie un message aux autres machines. ensuite elle update sa position/rotation et ça part dans le message de sync. lors de la destruction, un message est aussi envoyé.
-** une entité contrôlé par le network s'update simplement par le réseau. Il peut y avoir de la prédiction grâce à une moyenne flotante sur le temps de réception d'un message entre d'une machine. la moyenne est constament mise à jour sur chaque machine en réception des messages de synchro
-** synchronization des machines et départ des machines en même temps au debut d'un niveau
+
+h2. Refactoring
+
+* Essayer de mettre le plus de champs/méthodes private.
+* Implémenter les TODO (refactoring pour reprendre pied avec le projet)
+* Changer les entêtes des fichiers (voir doxygen?)
+* Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)
+
+h2. Réseau
+
+* messages de synchro pour évaluer le délain entre chaque machine, + infos sur les éléments créés sur une autre machine
+* il faut un CNetworkControler
+* quand une entité est crée sur une machine, elle envoie un message aux autres machines. ensuite elle update sa position/rotation et ça part dans le message de sync. lors de la destruction, un message est aussi envoyé. creation (constructeur) / suppression (destructeur) / modif (message) d'entités en Lua ?
+* une entité contrôlé par le network s'update simplement par le réseau. Il peut y avoir de la prédiction grâce à une moyenne flotante sur le temps de réception d'un message entre d'une machine. la moyenne est constament mise à jour sur chaque machine en réception des messages de synchro
+* synchronization des machines et départ des machines en même temps au debut d'un niveau
+* format de la communication entre machines : scripts lua ? (createXXX, nom et paramètres de l'entité contrôlée ? ou alors une sorte d'ioctl(<nom de l'entité>, <structure récursive qui définit les nouveaux paramètres>
 
 h1. Done
 
@@ -142,7 +159,7 @@ destroy Engine
 h2. Engine Loop sequence diagram
 
 @startuml
-title Engine Loop sequence diagram 1/2\n<i>Event handling and screen rendering sub-systems</i>
+title Engine Loop sequence diagram 1/2\n<i>Events, frame control, non-ODE physics</i>
 
 participant Entity
 participant Level
@@ -168,8 +185,6 @@ note over Engine
 	on each registered object
 	(game, entity, level, etc)
 end note
-Engine-->EventReceiver : handled
-EventReceiver-->Device : handled
 Device-->Engine : run status
 
 alt status is not ok
@@ -193,50 +208,56 @@ Engine->Level : step
 
 loop all entities
 	Level->Entity : step
-	note over Entity : Entity can update\nitself and create or\nremove other ones 
+	note over Entity : Entity can apply\nnon-ODE physics to itself\nand mark for add or\nremove other entities 
 	Level<--Entity : end of step
 end of loop
 
-newpage Engine Loop sequence diagram 2/2\n<i>Event handling and screen rendering sub-systems</i>
+newpage Engine Loop sequence diagram 2/2\n<i>Collisions, ODE Physics, Entities update, Rendering</i>
 
-loop to-remove entities
-	Level->Entity : delete 
-	note over Entity : Entity to remove are\ndeleted and destructor\ncalled
-end of loop
-
-Level->ODE : collide space
+Level->ODE : collide ODE space
 loop for each collision
 	ODE->Level : near callback
 	note over Level : contact group\nis updated
 	loop for the 2 entities
 		Level->Entity : collision
-		Level<--Entity : return of collision
 	end loop
-	ODE<--Level : near callback return
 end of loop 
-Level<--ODE : end of collide
+
+loop for each entity
+	Level->Entity : collide
+	note over Entity : non ODE\ncollision test
+	Entity-->Level : collide result
+	alt collide result is true
+		loop for the 2 entities
+			Level->Entity : collision
+		end loop
+	end alt
+end of loop 
 
 Level->ODE : quick step
-note over ODE : Physics occurs. Collision\ncontacts are resolved.
+note over ODE : ODE Physics occurs. Collision\ncontacts are resolved.
 Level<--ODE : end of quick step
 note over Level : Collision contacts\ngroup is cleared.
 loop for each entity having an ODE body
 	Level->Device : update Irrlicht node from ODE physics
 end loop
 
+loop remove/add entities
+	Level->Level : delete entity if\nmarked for remove
+	Level->Level : add entity if\nmarked for add
+end of loop
+
 Level-->Engine : end of step
 
 Engine->Level : draw
 Level->Device : draw all in the scene
 note over Device : Irrlicht calls the draw\nmethod on all scene\nnodes in the scene manager.
-Device-->Level : scene is drawn
 note over Level
 	The level can draw
 	custom information here
 	(i.e. something not in the
-	scene manager like FPS value)
+	scene manager like FPS or GUI)
 end note 
-Level-->Engine : end of draw
 
 end loop
 @enduml

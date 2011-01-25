@@ -118,12 +118,18 @@ void CLevel::step(u32 t)
 	//	Engine->Device->getLogger()->log("tototototot", ELL_WARNING);
 
 	stepEntities(t);
-	deleteAndAddMarkedEntities();
 
+	// collide ODE entities
 	if (odeSpaceID)
 	{
 		// collide all crates together and apply collision forces to them
 		dSpaceCollide(odeSpaceID, 0, &staticNearCallback);
+	}
+
+	// TODO: not sure we need anothe space
+	if(odeHitboxesSpaceID)
+	{
+		dSpaceCollide(odeHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
 	}
 
 	// For entities that do not use ODE
@@ -144,22 +150,9 @@ void CLevel::step(u32 t)
 	Engine->updateBones();
 	Engine->updateGeoms();
 
-	if(odeHitboxesSpaceID)
-	{
-		dSpaceCollide(odeHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
-	}
-
-	/*	if(odeWorldID)
-		dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->Timer->getSpeed());
-
-	updateEntitiesFromBodies();
-	Engine->updateBones();
-	Engine->updateGeoms();
-
-	if(odeHitboxesSpaceID)
-		dSpaceCollide(odeHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
-	 */
+	deleteAndAddMarkedEntities();
 }
+
 void CLevel::draw()
 {
 	Engine->Smgr->drawAll();
@@ -229,18 +222,5 @@ void CLevel::updateEntitiesFromBodies(void)
 		if ((*iter)->bodyID)
 			(*iter)->updateNodeFromPhysics();
 }
-
-// clear irrlicht caches
-// irrlicht bug see http://irrlicht.sourceforge.net/phpBB2/viewtopic.php?t=32865&highlight=removealltextures
-// clear irrklang caches
-// Clear related data structures
-//EntitiesWithBodies.clear();
-//	Geoms.clear();
-// Here is game logic...
-// Run ODE integrator (i.e. move ODE bodies) and update irrlicht nodes (+ associated ODE geometries or done in updateGeoms?)
-// Update irrlicht nodes from bodies. Also update geometries associated with bodies
-// Update bones in irrlicht nodes
-// Update geometries associated with irrlicth nodes and bones
-// Env->drawAll();
 
 }
