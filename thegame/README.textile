@@ -11,6 +11,7 @@ h1. TODO
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 ** -Séparer controle / tir-
 ** Controle : pouvoir indiquer une target + comportement (orbiter autour = aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du grand axe), régulateur vitesse 
+* Tir = une boule d'énergie au dessus ou en dessous de l'appareil
 * Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une classe à part). Tous les dispositifs échangent des données dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG : HP, Energie, habilités (% de réussite etc)
 * Implémenter les TODO (refactoring pour reprendre pied avec le projet)
 * Changer les entêtes des fichiers (voir doxygen?)
@@ -21,6 +22,16 @@ h1. TODO
 * Ajouter possibilité de fin du jeu (HP <= 0) avec affichage de cette capacité + nbr de vies ?
 * Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)
 * Simulation step: prendre un step plus petit et appeler plusieurs fois la physique de façon à ne pas être influencé par une chute de FPS : A l'instant t on doit avoir fait n intégrations d'un pas commun à tous, et on render quand on peut. C'est possible si on considère que le temps de rendering est >> au temps de la physique.
+* Controle
+** objets = controlé par le device (clavier, souris, etc), par l'IA, par le réseau : IControler. Chaque type de controler propose une callback appelée par l'input (réseau, event receiver, engine pour l'ia) transforme l'input en verbe + param et appelle _controled->control(verbe + param)
+** 1 fichiers de config, touche ou autre action device vers verbe + param pour le CPlayerControler
+** CEntity est IControlable (control() = 0)
+* Réseau
+** messages de synchro pour évaluer le délain entre chaque machine, + infos sur les éléments créés sur une autre machine
+** il faut un CNetworkControler
+** quand une entité est crée sur une machine, elle envoie un message aux autres machines. ensuite elle update sa position/rotation et ça part dans le message de sync. lors de la destruction, un message est aussi envoyé.
+** une entité contrôlé par le network s'update simplement par le réseau. Il peut y avoir de la prédiction grâce à une moyenne flotante sur le temps de réception d'un message entre d'une machine. la moyenne est constament mise à jour sur chaque machine en réception des messages de synchro
+** synchronization des machines et départ des machines en même temps au debut d'un niveau
 
 h1. Done
 
