@@ -49,7 +49,7 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 	//node->setDebugDataVisible(EDS_BBOX);
 	
 	// add a body and geom linked to it
-	addBBoxPhysics((dReal) 10, ECF_ACTIVE);
+	addBodyAndGeom((dReal) 10, ECF_ACTIVE);
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, shared->_random.randomf() * PI / 4, shared->_random.randomf() * PI / 4, shared->_random.randomf() * PI / 4);

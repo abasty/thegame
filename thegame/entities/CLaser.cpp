@@ -54,12 +54,12 @@ CEntity* CLaser::collide(u32 t)
 	// compute laser segment between last position and new one
 	line3d<f32> ray(_lastPoint - _halfSizeVector, node->getPosition() + _halfSizeVector);
 	s32 ID = CGame::ENID_LASERABLE;
-	ISceneNode* collided = Engine->Collisions->getSceneNodeFromRayBB(ray, ID);
-	if (collided && collided->getID() == ID)
+	ISceneNode* collidedNode = Engine->Collisions->getSceneNodeFromRayBB(ray, ID);
+	if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & ID) != 0)
 	{
 		// laser stops on collision
 		markForRemoval();
-		e = (CEntity*) collided->getUserData();
+		e = (CEntity*) collidedNode->getUserData();
 	}
 	_lastPoint = node->getPosition();
 	return e;

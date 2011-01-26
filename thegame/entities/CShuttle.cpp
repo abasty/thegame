@@ -32,7 +32,7 @@ CShuttle::CShuttle() : _lastT(-12000)
 	_fireTexture = Engine->Driver->getTexture("media/particles/particlegreen.bmp");
 
 	// Create independent body and geom because we do not want the shuttle to be influenced by collision
-	addBBoxPhysics(100000, ECF_INACTIVE);
+	addBodyAndGeom(100000, ECF_INACTIVE);
 
 	// add angular velocity		
 	dBodySetAngularVel(bodyID, 0, 0, 0.02);

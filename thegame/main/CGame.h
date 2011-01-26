@@ -42,9 +42,10 @@ public:
 		// or-ed in convenient shortcuts depending on the object type
 		ENID_NONE = 0X0000,					// node is not affected by irrlicht collision test
 		ENID_LASERABLE = 0x0001,			// node is affected by laser irrlicht ray collision test
+		ENID_TARGETABLE = 0x0002,			// node is targetable by spacecraft
 
 		// Convenient shortcuts to node ID
-		ENID_METEOR = ENID_LASERABLE,
+		ENID_METEOR = ENID_LASERABLE | ENID_TARGETABLE,
 		ENID_SPACECRAFT = ENID_NONE,
 		ENID_SHUTTLE = ENID_LASERABLE,
 		ENID_LASER = ENID_NONE,

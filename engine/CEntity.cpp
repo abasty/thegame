@@ -53,7 +53,7 @@ void CEntity::addBody(const dMass *mass)
 	//Engine->Level->EntitiesWithBodies.push_back(this);
 }
 
-void CEntity::addBBoxPhysics(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
+void CEntity::addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
 {
 	// The node to attach physics to
 	if (!sceneNode)
@@ -88,9 +88,9 @@ void CEntity::addBBoxPhysics(dSpaceID space, dReal total_mass, E_COLLISION_FEEDB
 
 }
 
-void CEntity::addBBoxPhysics(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
+void CEntity::addBodyAndGeom(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
 {
-	addBBoxPhysics(Engine->Level->odeSpaceID, total_mass, collisionFeedback, sceneNode);
+	addBodyAndGeom(Engine->Level->odeSpaceID, total_mass, collisionFeedback, sceneNode);
 }
 
 void CEntity::updateNodeFromPhysics()

@@ -64,7 +64,7 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 
 	// add a geometry to the ship node to detect collision (but do not interact w/ physics)
-	addBBoxPhysics(0, ECF_INACTIVE, _shipNodeXY);
+	addBodyAndGeom(0, ECF_INACTIVE, _shipNodeXY);
 
 	// camera node
 	_cameraNode = Engine->Smgr->addCameraSceneNode(0);
@@ -229,17 +229,17 @@ void CSpacecraft::step(u32 t)
 
 	// compute target entity
 	matrix4 m;
-	m.setRotationDegrees(controledNode->getRotation());		// get the rotation matrix of the node
-	vector3df target = vector3df(0, 0, 1);			// look forward node relative
-	m.transformVect(target);						// look forward after applying the node rotation matrix
+	m.setRotationDegrees(controledNode->getRotation());
+	vector3df target = vector3df(0, 0, 1);
+	m.transformVect(target);
 	target = target.normalize();
 
 	vector3df start(node->getAbsolutePosition());
 	vector3df end(start + target * 2000.0);
 	line3d<f32> ray(start, end);
-	s32 ID = CGame::ENID_METEOR;
+	s32 ID = CGame::ENID_TARGETABLE;
 	ISceneNode* collidedNode = Engine->Smgr->getSceneCollisionManager()->getSceneNodeFromRayBB(ray, ID);
-	if (collidedNode && collidedNode->getID() == ID)
+	if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & ID) != 0)
 		_targetEntity.setLink((CEntity*) collidedNode->getUserData());
 
 	// update target node

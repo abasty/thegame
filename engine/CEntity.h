@@ -46,8 +46,8 @@ public:
 	CEntity();
 	virtual ~CEntity();
 	
-	void addBBoxPhysics(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
-	void addBBoxPhysics(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
+	void addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
+	void addBodyAndGeom(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
 	void updateNodeFromPhysics();
 	void updateGeomFromNode();
 	
