@@ -63,8 +63,8 @@ CSpacecraft::CSpacecraft() : Speed(120), Accel(0), HP(100), HPTTL(0), CameraInMo
 	ligthData.OuterCone = 10;
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 
-	// add a geometry to the ship node to detect collision (but do not interact w/ physics)
-	addBodyAndGeom(0, ECF_INACTIVE, _shipNodeXY);
+	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
+	addBodyAndGeom(10000, ECF_INACTIVE, _shipNodeXY);
 
 	// camera node
 	_cameraNode = Engine->Smgr->addCameraSceneNode(0);
@@ -287,8 +287,8 @@ void CSpacecraft::step(u32 t)
 	m.transformVect(target);
 	target = target.normalize();
 
-	// node manages the position of the ship, so apply the speed vector to the current position to have the new one
-	node->setPosition(node->getPosition() + target * Speed * Engine->dt_s);
+	// define cuurent speed vector of the ship
+	dBodySetLinearVel(bodyID, target.X * Speed, target.Y * Speed, target.Z * Speed);
 
 	// update ship position
 	node->updateAbsolutePosition();
