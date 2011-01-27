@@ -57,14 +57,14 @@ void CShuttle::step(u32 t)
 	if (t - _lastT > 200)
 	{
 		_lastT = t;
-		vector3df position(
-			_meteorPosition.random(300) - 150,
-			_meteorPosition.random(300) - 150,
-			node->getPosition().Z + node->getTransformedBoundingBox().getExtent().Z / 2 + 10
-		);
+		matrix4 m = node->getAbsoluteTransformation();
+		f32 a = _meteorPosition.randomf() * 2 * PI;
+		f32 r = _meteorPosition.random(100) + 75;
+		vector3df position(cos(a) * r, sin(a) * r, node->getBoundingBox().MaxEdge.Z + 10);
+		m.transformVect(position);
+
 		Engine->Level->markForAddEntity(new CMeteor(_meteorMesh, position));
 	}
-
 }
 
 void CShuttle::collision(CEntity* e)

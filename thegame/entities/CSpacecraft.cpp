@@ -65,6 +65,7 @@ CSpacecraft::CSpacecraft() : _accel(false), Speed(120), HP(100), HPTTL(0), Camer
 
 	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
 	addBodyAndGeom(1, ECF_INACTIVE, _shipNodeXY);
+	dBodySetLinearVel(bodyID, 0, 0, Speed);
 
 	// camera node
 	_cameraNode = Engine->Smgr->addCameraSceneNode(0);
