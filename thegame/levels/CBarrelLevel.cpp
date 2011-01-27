@@ -105,7 +105,7 @@ bool CBarrelLevel::handleEvent(const SEvent& event)
 
 void CBarrelLevel::step(u32 t)
 {
-	// Nothing to do more for now !
+	// Nothing more to do for now !
 	CLevel::step(t);
 }	
 

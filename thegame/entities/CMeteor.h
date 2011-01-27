@@ -90,10 +90,11 @@ public:
 	virtual void exitState(SAutomataRecord* s, void* data) {};
 
 	// From CEntity and IStepable
+	virtual void beforeStep(u32 t) {};
 	virtual CEntity* collide(u32 t) { return 0; };
 	virtual void collision(CEntity* e);
-
 	virtual void step(u32 t);
+
 	virtual u32 getType() { return CGame::EET_METEOR; };
 	virtual u32 getNodeID() { return CGame::ENID_METEOR; };
 };

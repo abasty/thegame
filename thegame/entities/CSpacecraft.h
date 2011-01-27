@@ -38,6 +38,7 @@ private:
 	CRandomGenerator _random;
 	u32 _weapon2LastT;
 	bool _weapon2;
+	f32 _accel;
 
 											// The entity node defines only the position of the spacecraft (empty node)
 	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
@@ -53,7 +54,6 @@ public:
 	position2d<f32> CenterCursor, CursorPos;
 
 	f32 Speed;
-	f32 Accel;
 	u32 HP;
 	u32 HPTTL;
 	bool CameraInMode;
@@ -63,9 +63,10 @@ public:
 
 	virtual bool handleEvent(const SEvent& event);
 
-	virtual void step(u32 t);
+	virtual void beforeStep(u32 t);
 	virtual CEntity* collide(u32 t) { return 0; };
 	virtual void collision(CEntity* e);	
+	virtual void step(u32 t);
 
 	virtual u32 getType() { return CGame::EET_SPACECRAFT; };
 	virtual u32 getNodeID() { return CGame::ENID_SPACECRAFT; };

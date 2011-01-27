@@ -115,9 +115,7 @@ void CLevel::step(u32 t)
 	if (Engine->Timer->isStopped())
 		return;
 
-	//	Engine->Device->getLogger()->log("tototototot", ELL_WARNING);
-
-	stepEntities(t);
+	beforeStepEntities(t);
 
 	// collide ODE entities
 	if (odeSpaceID)
@@ -126,7 +124,7 @@ void CLevel::step(u32 t)
 		dSpaceCollide(odeSpaceID, 0, &staticNearCallback);
 	}
 
-	// TODO: not sure we need anothe space
+	// TODO: not sure we need another space
 	if(odeHitboxesSpaceID)
 	{
 		dSpaceCollide(odeHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
@@ -146,9 +144,11 @@ void CLevel::step(u32 t)
 		dJointGroupEmpty(odeContactGroupID);
 	}
 
+	// Update irrlicht nodes after physics
 	updateEntitiesFromBodies();
 	Engine->updateBones();
 	Engine->updateGeoms();
+	stepEntities(t);
 
 	deleteAndAddMarkedEntities();
 }
@@ -191,6 +191,12 @@ void CLevel::deleteAndAddMarkedEntities()
 		Entities.push_back(*currentEntity);
 
 	_addedEntities.clear();
+}
+
+void CLevel::beforeStepEntities(u32 t)
+{
+	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); currentEntity++)
+		(*currentEntity)->beforeStep(t);
 }
 
 void CLevel::stepEntities(u32 t)

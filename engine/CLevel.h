@@ -35,10 +35,11 @@ private:
 	static void staticNearCallback(void *data, dGeomID o1, dGeomID o2);
 	virtual void nearCallback(void *data, dGeomID o1, dGeomID o2);
 
-	void deleteAndAddMarkedEntities();
-	void stepEntities(u32 t);
+	void beforeStepEntities(u32 t);
 	void collideEntities(u32 t);
+	void stepEntities(u32 t);
 	void updateEntitiesFromBodies(void);
+	void deleteAndAddMarkedEntities();
 
 public:
 	video::SColor Background;

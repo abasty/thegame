@@ -33,9 +33,10 @@ public:
 	virtual ~CLaser();
 
 	// From CEntity and IStepable
-	virtual void step(u32 t);
+	virtual void beforeStep(u32 t) {};
 	virtual CEntity* collide(u32 t);
 	virtual void collision(CEntity* e) {};
+	virtual void step(u32 t);
 
 	virtual u32 getType() { return CGame::EET_LASER; };
 	virtual u32 getNodeID() { return CGame::ENID_LASER; };
