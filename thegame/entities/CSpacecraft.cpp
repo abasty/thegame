@@ -273,16 +273,16 @@ void CSpacecraft::beforeStep(u32 t)
 		_targetEntity.setLink(e);
 
 	// update target node
-	CEntity* entity = (CEntity*) _targetEntity.getLink();
-	_targetNode->setVisible(entity);
-	if (entity)
-		_targetNode->setPosition(entity->node->getAbsolutePosition());
+	e = (CEntity*) _targetEntity.getLink();
+	_targetNode->setVisible(e);
+	if (e)
+		_targetNode->setPosition(e->node->getAbsolutePosition());
 
 	// update locked node
-	entity = (CEntity*) _lockedEntity.getLink();
-	_lockedNode->setVisible(entity);
-	if (entity)
-		_lockedNode->setPosition(entity->node->getAbsolutePosition());
+	e = (CEntity*) _lockedEntity.getLink();
+	_lockedNode->setVisible(e);
+	if (e)
+		_lockedNode->setPosition(e->node->getAbsolutePosition());
 
 	// The next line just adjust Z rotation of the ship
 	if (cameraInCockpit)
@@ -337,19 +337,15 @@ void CSpacecraft::step(u32 t)
 	_cameraNode->updateAbsolutePosition();
 
 	// update cockpit node and aim node if needed
+	_cockpitNode->setVisible(cameraInCockpit);
 	if (cameraInCockpit)
 	{
-		_aimNode->setRotation(r);
-		_cockpitNode->setVisible(true);
 		_cockpitNode->setPosition(p + target * 2);
 		_cockpitNode->setRotation(r);
-	}
-	else
-	{
-		_cockpitNode->setVisible(false);
+		_aimNode->setRotation(r);
 	}
 
-	// update sound listener position
+	// update sound listener position TODO: Add the velocity
 	Engine->Sound->setListenerPosition(_cameraNode->getAbsolutePosition(), _cameraNode->getTarget(), vector3df(0,0,0), _cameraNode->getUpVector());
 
 	// create laser if needed (i.e. if +attack)
