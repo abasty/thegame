@@ -75,6 +75,8 @@ class CEngine : public ILoop
 		void updateBones(void);
 		void updateGeoms(void);
 		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
+
+		CEntity* getEntityFromRay(const line3d<f32> &ray, const s32 id);
 };
 
 }

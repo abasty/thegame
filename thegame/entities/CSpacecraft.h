@@ -53,10 +53,9 @@ private:
 public:
 	position2d<f32> CenterCursor, CursorPos;
 
-	f32 Speed;
-	u32 HP;
-	u32 HPTTL;
-	bool CameraInMode;
+	f32 velocity;
+	u32 healthPoints;
+	bool cameraInCockpit;
 	
 	CSpacecraft();
 	virtual ~CSpacecraft();

@@ -142,10 +142,10 @@ void CBarrelLevel::draw()
 	scoreSize = _scoreFont->getDimension(scoreStr);
 	_scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 
-	swprintf(scoreStr, 64, L"SPEED: %04u", (u32) _spacecraft->Speed);
+	swprintf(scoreStr, 64, L"SPEED: %04u", (u32) _spacecraft->velocity);
 	_scoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200,255,255,255));
 
-	swprintf(scoreStr, 64, L"HP: %04u", (u32) _spacecraft->HP);
+	swprintf(scoreStr, 64, L"HP: %04u", (u32) _spacecraft->healthPoints);
 	_scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
 
 /*

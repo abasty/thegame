@@ -407,6 +407,15 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 	}
 }
 
+CEntity* CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
+{
+	CEntity* e = 0;
+	ISceneNode* collidedNode = Collisions->getSceneNodeFromRayBB(ray, id);
+	if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
+		e = (CEntity*) collidedNode->getUserData();
+	return e;
+}
+
 void CEngine::exitLoop(s32 status)
 {
 	isRunning = false;
