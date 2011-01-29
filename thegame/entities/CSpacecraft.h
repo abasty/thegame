@@ -36,10 +36,10 @@ private:
 	gui::ICursorControl *_cursorControl;
 	u32 _perturbationTTL;
 	CRandomGenerator _random;
-	u32 _weapon2LastT;
-	bool _weapon2;
+	u32 _weaponLastTime;
+	bool _weapon;
 	f32 _accel;
-
+	f32 _rotateSpeedInDegreesByFrame;
 											// The entity node defines only the position of the spacecraft (empty node)
 	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
 	ISceneNode* _shipNodeXY;				// The ship node that defines XY rotation (empty node), i.e the direction
@@ -49,6 +49,14 @@ private:
 	ISceneNode* _targetNode;
 	ISceneNode* _lockedNode;
 	ISceneNode* _cockpitNode;
+
+	void rotateShipNode(u32 t);
+	void rotateAimNode(u32 t);
+	void setTargets(u32 t);
+	void useWeapon();
+	void updateShipNodes();
+	void updateCameraAndCockpitNodes();
+	void applyForcesAndVelocity(u32 t);
 
 public:
 	position2d<f32> CenterCursor, CursorPos;
