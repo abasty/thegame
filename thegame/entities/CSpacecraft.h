@@ -55,6 +55,7 @@ public:
 
 	f32 velocity;
 	u32 healthPoints;
+	bool cameraForShip;
 	bool cameraInCockpit;
 	
 	CSpacecraft();

@@ -18,7 +18,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : _accel(false), velocity(120), healthPoints(100), cameraInCockpit(true)
+CSpacecraft::CSpacecraft() : _accel(false), velocity(120), healthPoints(100), cameraForShip(true), cameraInCockpit(true)
 {
 	Engine->registerForEvents(this);
 	_cursorControl = Engine->Device->getCursorControl();
@@ -33,7 +33,7 @@ CSpacecraft::CSpacecraft() : _accel(false), velocity(120), healthPoints(100), ca
 
 	// The ship node that defines XY rotation (empty node), i.e the direction
 	_shipNodeXY = Engine->Smgr->addEmptySceneNode(node, 0);
-	_shipNodeXY->setVisible(false);
+	_shipNodeXY->setVisible(cameraForShip && !cameraInCockpit);
 
 	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
 	IMesh* mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
@@ -64,7 +64,7 @@ CSpacecraft::CSpacecraft() : _accel(false), velocity(120), healthPoints(100), ca
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 
 	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
-	addBodyAndGeom(1, ECF_INACTIVE, _shipNodeXY);
+	addBodyAndGeom(1, ECF_INACTIVE, _shipNodeZ);
 	dBodySetLinearVel(bodyID, 0, 0, velocity);
 
 	// camera node
@@ -162,8 +162,8 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			}
 			else if (event.KeyInput.Key == KEY_LSHIFT)
 			{
-				cameraInCockpit = !event.KeyInput.PressedDown;
-				if (cameraInCockpit)
+				cameraForShip = !event.KeyInput.PressedDown;
+				if (cameraForShip)
 					_cursorControl->setPosition(0.5f, 0.5f);
 				return true;
 			}
@@ -181,6 +181,10 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			{
 				event.KeyInput.PressedDown ? _accel = -1.0f : _accel = 0.0f;
 				return true;
+			}
+			else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown && cameraForShip)
+			{
+				cameraInCockpit = !cameraInCockpit;
 			}
 			return false;
 		}
@@ -220,15 +224,16 @@ void CSpacecraft::beforeStep(u32 t)
 		_perturbationTTL = 0;
 
 	// Compute ship / aim rotation given mouse position
-	ISceneNode* controlledNode = cameraInCockpit ? _shipNodeXY : _aimNode;
+	ISceneNode* controlledNode = cameraForShip ? _shipNodeXY : _aimNode;
 
 	// Max. rotation by frame
-	const f32 rotateSpeedInDegreesByFrame = 180.0f * Engine->dt_s;
-	vector3df relativeRotation;
+	const f32 rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
 
-	// Human (mouse) control
-	relativeRotation.Y = (CursorPos.X - 0.5f) * rotateSpeedInDegreesByFrame * 2;
-	relativeRotation.X = (CursorPos.Y - 0.5f) * rotateSpeedInDegreesByFrame * 2;
+	// Human (mouse) control (X position controls rotation around Y axe, Y position around X axe)
+	vector2df xyControl((CursorPos.Y - 0.5f) * 2, (CursorPos.X - 0.5f) * 2);
+
+	// rotation to apply to the controlled node
+	vector3df relativeRotation(xyControl.X * rotateSpeedInDegreesByFrame, xyControl.Y * rotateSpeedInDegreesByFrame, 0);
 
 	// apply perturbation if needed FIXME : should apply to _shipNodeXY only not _aimNode
 	if (_perturbationTTL)
@@ -258,7 +263,7 @@ void CSpacecraft::beforeStep(u32 t)
 		velocity = 300;
 	dBodySetLinearVel(bodyID, target.X * velocity, target.Y * velocity, target.Z * velocity);
 
-	// compute target entity
+	// get ship/aim target vector
 	m.setRotationDegrees(controlledNode->getRotation());
 	target = vector3df(0, 0, 1);
 	m.transformVect(target);
@@ -285,7 +290,7 @@ void CSpacecraft::beforeStep(u32 t)
 		_lockedNode->setPosition(e->node->getAbsolutePosition());
 
 	// The next line just adjust Z rotation of the ship
-	if (cameraInCockpit)
+	if (cameraForShip)
 		_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0));
 
 	// update ship position
@@ -319,7 +324,7 @@ void CSpacecraft::step(u32 t)
 	updateGeomFromNode();
 
 	// update camera position and rotation given the controlled node (aim or ship)
-	vector3df r = (cameraInCockpit ? _shipNodeZ : _aimNode)->getAbsoluteTransformation().getRotationDegrees();
+	vector3df r = (cameraForShip ? _shipNodeZ : _aimNode)->getAbsoluteTransformation().getRotationDegrees();
 	vector3df p = node->getPosition();
 
 	matrix4 m;
@@ -331,17 +336,25 @@ void CSpacecraft::step(u32 t)
 	m.transformVect(up);
 	up = up.normalize();
 
-	_cameraNode->setPosition(p);
+	if (cameraForShip && !cameraInCockpit)
+		_cameraNode->setPosition(p - target * 50 + up * 20);
+	else
+		_cameraNode->setPosition(p);
 	_cameraNode->setUpVector(up);
 	_cameraNode->setTarget(p + target * 2);
 	_cameraNode->updateAbsolutePosition();
 
 	// update cockpit node and aim node if needed
-	_cockpitNode->setVisible(cameraInCockpit);
-	if (cameraInCockpit)
+	_cockpitNode->setVisible(cameraForShip && cameraInCockpit);
+	_shipNodeXY->setVisible(cameraForShip && !cameraInCockpit);
+
+	if (cameraForShip)
 	{
-		_cockpitNode->setPosition(p + target * 2);
-		_cockpitNode->setRotation(r);
+		if (cameraInCockpit)
+		{
+			_cockpitNode->setPosition(p + target * 2);
+			_cockpitNode->setRotation(r);
+		}
 		_aimNode->setRotation(r);
 	}
 
@@ -360,7 +373,7 @@ void CSpacecraft::step(u32 t)
 		_shipNodeZ->updateAbsolutePosition();
 
 		// absolute pos / rot of the ship
-		matrix4 m = (cameraInCockpit ? _shipNodeZ : _aimNode)->getAbsoluteTransformation();
+		matrix4 m = (cameraForShip ? _shipNodeZ : _aimNode)->getAbsoluteTransformation();
 
 		// relative laser gun positions
 		vector3df p1(20, 0, 0);
