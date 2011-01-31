@@ -54,13 +54,14 @@ private:
 	ISceneNode* _lockedNode;
 	ISceneNode* _cockpitNode;
 
-	void rotateShipNode(u32 t);
-	void rotateAimNode(u32 t);
-	void setTargets(u32 t);
 	void useWeapon();
+
 	void updateShipNodes();
 	void updateCameraAndCockpitNodes();
-	void applyForcesAndVelocity(u32 t);
+	void updateTargets(u32 t);
+
+	void manageTorquesAndAngularVelocity(u32 t);
+	void manageForcesAndVelocity(u32 t);
 
 public:
 	position2d<f32> CenterCursor, CursorPos;

@@ -237,10 +237,13 @@ void CSpacecraft::updateCameraAndCockpitNodes()
 	Engine->Sound->setListenerPosition(_cameraNode->getAbsolutePosition(), _cameraNode->getTarget(), vector3df(0,0,0), _cameraNode->getUpVector());
 }
 
-void rotateNode(scene::ISceneNode *node, const core::vector3df &angle)
+void rotateNode(scene::ISceneNode *node, const vector3df &angle)
 {
 	// NOTE: this is a true combination of rotations and it is slightly different than the next line
 	// node->setRotation(node->getRotation() + angle);
+
+	if (angle == vector3df(0.0f, 0.0f, 0.0f))
+		return;
 
 	matrix4 M, N;
 	M.setRotationDegrees(node->getRotation());	// current rotation
@@ -249,57 +252,7 @@ void rotateNode(scene::ISceneNode *node, const core::vector3df &angle)
 	node->setRotation(M.getRotationDegrees());
 }
 
-void CSpacecraft::rotateShipNode(u32 t)
-{
-	vector2df xyShipControl;
-
-	// get xyControl from mouse
-	if (cameraForShip)
-		xyShipControl = vector2df((CursorPos.Y - 0.5f) * 2, (CursorPos.X - 0.5f) * 2);
-	else
-		xyShipControl = vector2df(0.0f, 0.0f);
-
-	//xyControl = vector2df(cos((f32) t * 0.1 * DEGTORAD), cos((f32) t * 0.1 * DEGTORAD));
-
-	// rotation to apply to the controlled node
-	vector3df relativeRotation(xyShipControl.X * _rotateSpeedInDegreesByFrame, xyShipControl.Y * _rotateSpeedInDegreesByFrame, 0);
-
-	// apply perturbation if needed
-	// TODO: apply perturbation on position (like air hole)
-	if (t >= _perturbationTTL)
-		_perturbationTTL = 0;
-
-	if (_perturbationTTL != 0)
-	{
-		relativeRotation.Y += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
-		relativeRotation.X += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
-	}
-
-	// Finally apply the XY rotation that defines the direction of the ship / aim
-	rotateNode(_shipNodeXY, relativeRotation);
-
-	// The next line just adjust Z rotation of the ship
-/*	if (cameraForShip)
-		_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0)); */
-}
-
-void CSpacecraft::rotateAimNode(u32 t)
-{
-	vector2df xyAimControl;
-
-	if (!cameraForShip)
-		xyAimControl = vector2df((CursorPos.Y - 0.5f) * 2, (CursorPos.X - 0.5f) * 2);
-	else
-		xyAimControl = vector2df(0, 0);
-
-	// rotation to apply to the controlled node
-	vector3df relativeRotation(xyAimControl.X * _rotateSpeedInDegreesByFrame, xyAimControl.Y * _rotateSpeedInDegreesByFrame, 0);
-
-	// Finally apply the XY rotation that defines the direction of the ship / aim
-	rotateNode(_aimNode, relativeRotation);
-}
-
-void CSpacecraft::setTargets(u32 t)
+void CSpacecraft::updateTargets(u32 t)
 {
 	matrix4 M;
 	vector3df target;
@@ -381,8 +334,56 @@ void CSpacecraft::useWeapon()
 	}
 }
 
-void CSpacecraft::applyForcesAndVelocity(u32 t)
+void CSpacecraft::manageTorquesAndAngularVelocity(u32 t)
 {
+	vector2df xyShipControl;
+	vector2df xyAimControl;
+	vector3df r;				// relative rotation to apply to the controlled node
+
+	// get XY control from mouse
+	if (cameraForShip)
+	{
+		xyShipControl = vector2df((CursorPos.Y - 0.5f) * 2, (CursorPos.X - 0.5f) * 2);
+		xyAimControl = vector2df(0, 0);
+	}
+	else
+	{
+		xyShipControl = vector2df(0.0f, 0.0f);
+		xyAimControl = vector2df((CursorPos.Y - 0.5f) * 2, (CursorPos.X - 0.5f) * 2);
+	}
+
+	// rotation to apply to the controlled node
+	r = vector3df(xyShipControl.X * _rotateSpeedInDegreesByFrame, xyShipControl.Y * _rotateSpeedInDegreesByFrame, 0);
+
+	// apply perturbation if needed
+	// TODO: apply perturbation on position (like air hole)
+	if (t >= _perturbationTTL)
+		_perturbationTTL = 0;
+
+	if (_perturbationTTL != 0)
+	{
+		r.Y += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
+		r.X += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
+	}
+
+	// Finally apply the XY rotation that defines the direction of the ship / aim
+	rotateNode(_shipNodeXY, r);
+
+	// The next line just adjust Z rotation of the ship
+/*	if (cameraForShip)
+		_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0)); */
+
+	// rotation to apply to the controlled node
+	r = vector3df(xyAimControl.X * _rotateSpeedInDegreesByFrame, xyAimControl.Y * _rotateSpeedInDegreesByFrame, 0);
+
+	// Finally apply the XY rotation that defines the direction of the ship / aim
+	rotateNode(_aimNode, r);
+}
+
+void CSpacecraft::manageForcesAndVelocity(u32 t)
+{
+	updateShipNodes();	// This is needed because manageTorquesAndAngularVelocity() has changed rotations
+
 	// compute new speed vector given XY rotation of the ship
 	matrix4 M;
 	M.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());
@@ -407,19 +408,24 @@ void CSpacecraft::applyForcesAndVelocity(u32 t)
 
 void CSpacecraft::beforeStep(u32 t)
 {
-	rotateShipNode(t);
-	rotateAimNode(t);
-	setTargets(t);
-	updateShipNodes();
-	applyForcesAndVelocity(t);
+	// manage inputs
+	manageTorquesAndAngularVelocity(t);
+	manageForcesAndVelocity(t);
+
+	// NOTE: after beforeStep, physics will be updated by ODE
 }
 
 void CSpacecraft::step(u32 t)
 {
-	// update ship position and associated ODE geometry
+	// update ship nodes and associated ODE geometry after ODE applied physics
 	updateShipNodes();
-	updateGeomFromNode();
-	updateCameraAndCockpitNodes();
+	updateGeomFromNode();				// needed because body and geom are not associated (physics and collisions are not managed the same way)
+	updateCameraAndCockpitNodes();		// update entity related nodes
+
+	// update targets (current and locked) once physics applied
+	updateTargets(t);
+
+	// manage fire
 	if (_weapon && t - _weaponLastTime > 120)
 	{
 		_weaponLastTime = t;
