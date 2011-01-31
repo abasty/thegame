@@ -24,6 +24,9 @@ CSpacecraft::CSpacecraft() : _accel(0), velocity(120), healthPoints(100), camera
 	_cursorControl = Engine->Device->getCursorControl();
 	_cursorControl->setPosition(0.5f, 0.5f);
 	CursorPos = CenterCursor = _cursorControl->getRelativePosition();
+
+	_massInKg = 1e+3f;
+	_reactorForceInN = _massInKg * 100.0f;		// this will give a 100 m.s-2 acceleration each time applied
 	 	
 	// The entity node defines only the position of the spacecraft (empty node)
 	node = Engine->Smgr->addEmptySceneNode(0, 0);
@@ -64,7 +67,7 @@ CSpacecraft::CSpacecraft() : _accel(0), velocity(120), healthPoints(100), camera
 	ligthData.Attenuation = vector3df(0, 0, 0.00001);
 
 	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
-	addBodyAndGeom(1, ECF_INACTIVE, _shipNodeZ);
+	addBodyAndGeom(_massInKg, ECF_INACTIVE, _shipNodeZ);
 	dBodySetLinearVel(bodyID, 0, 0, velocity);
 
 	// camera node
@@ -104,6 +107,7 @@ CSpacecraft::~CSpacecraft()
 	Engine->unRegisterForEvents(this);
 	_targetNode->remove();
 	_lockedNode->remove();
+	_aimNode->remove();
 	node->remove();
 }
 
@@ -396,9 +400,8 @@ void CSpacecraft::applyForcesAndVelocity(u32 t)
 		velocity = 300;
 	dBodySetLinearVel(bodyID, target.X * velocity, target.Y * velocity, target.Z * velocity);
 
-
 	// apply force
-	target = target * 100 * _accel;
+	target = target * _reactorForceInN * _accel;
 	dBodyAddForce(bodyID, target.X, target.Y, target.Z);
 }
 

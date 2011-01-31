@@ -30,6 +30,10 @@ using namespace d3;
 class CSpacecraft :  public CEntity, implements IEventHandler
 {
 private:
+	// Physics data
+	f32 _massInKg;
+	f32 _reactorForceInN;
+
 	CLink _targetEntity;
 	CLink _lockedEntity;
 
