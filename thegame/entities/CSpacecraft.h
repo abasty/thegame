@@ -27,6 +27,14 @@ using namespace irr::core;
 using namespace irr::scene;
 using namespace d3;
 
+
+struct SSpacecraftInstructions
+{
+	vector2df xyShip;
+	vector2df xyAim;
+	f32 reactor;
+};
+
 class CSpacecraft :  public CEntity, implements IEventHandler
 {
 private:
@@ -60,8 +68,9 @@ private:
 	void updateCameraAndCockpitNodes();
 	void updateTargets(u32 t);
 
-	void manageTorquesAndAngularVelocity(u32 t);
-	void manageForcesAndVelocity(u32 t);
+	void getInstructions(SSpacecraftInstructions& intructions);
+	void manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions& instructions);
+	void manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instructions);
 
 public:
 	position2d<f32> CenterCursor, CursorPos;
