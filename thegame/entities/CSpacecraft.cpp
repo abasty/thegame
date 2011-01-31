@@ -18,12 +18,12 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : _accel(0), velocity(120), healthPoints(100), cameraForShip(true), cameraInCockpit(true)
+CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _cameraInCockpit(true), velocity(120), healthPoints(100)
 {
 	Engine->registerForEvents(this);
 	_cursorControl = Engine->Device->getCursorControl();
 	_cursorControl->setPosition(0.5f, 0.5f);
-	CursorPos = CenterCursor = _cursorControl->getRelativePosition();
+	mousePosition = _cursorControl->getRelativePosition();
 
 	_massInKg = 1e+3f;
 	_reactorForceInN = _massInKg * 100.0f;		// this will give a 100 m.s-2 acceleration each time applied
@@ -36,7 +36,7 @@ CSpacecraft::CSpacecraft() : _accel(0), velocity(120), healthPoints(100), camera
 
 	// The ship node that defines XY rotation (empty node), i.e the direction
 	_shipNodeXY = Engine->Smgr->addEmptySceneNode(node, 0);
-	_shipNodeXY->setVisible(cameraForShip && !cameraInCockpit);
+	_shipNodeXY->setVisible(_cameraForShip && !_cameraInCockpit);
 
 	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
 	IMesh* mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
@@ -96,7 +96,7 @@ CSpacecraft::CSpacecraft() : _accel(0), velocity(120), healthPoints(100), camera
 	_lockedNode->setVisible(false);
 
 	_perturbationTTL = 0;
-	_weapon = false;
+	_userWeaponRequest = false;
 	_weaponLastTime = 0;
 
 	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
@@ -115,7 +115,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 {
 	if (Engine->Timer->isStopped())
 	{
-		_weapon = false;
+		_userWeaponRequest = false;
 		return false;
 	}
 
@@ -133,29 +133,29 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			}
 			else if (event.KeyInput.Key == KEY_LSHIFT)
 			{
-				cameraForShip = !event.KeyInput.PressedDown;
-				if (cameraForShip)
+				_cameraForShip = !event.KeyInput.PressedDown;
+				if (_cameraForShip)
 					_cursorControl->setPosition(0.5f, 0.5f);
 				return true;
 			}
 			else if (event.KeyInput.Key == KEY_LCONTROL)
 			{
-				_weapon = event.KeyInput.PressedDown;
+				_userWeaponRequest = event.KeyInput.PressedDown;
 				return true;
 			}
 			else if (event.KeyInput.Key == KEY_UP)
 			{
-				event.KeyInput.PressedDown ? _accel = 1.0f : _accel = 0.0f;
+				event.KeyInput.PressedDown ? _userReactorRequest = 1.0f : _userReactorRequest = 0.0f;
 				return true;
 			}
 			else if (event.KeyInput.Key == KEY_DOWN)
 			{
-				event.KeyInput.PressedDown ? _accel = -1.0f : _accel = 0.0f;
+				event.KeyInput.PressedDown ? _userReactorRequest = -1.0f : _userReactorRequest = 0.0f;
 				return true;
 			}
-			else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown && cameraForShip)
+			else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown && _cameraForShip)
 			{
-				cameraInCockpit = !cameraInCockpit;
+				_cameraInCockpit = !_cameraInCockpit;
 			}
 			return false;
 		}
@@ -164,7 +164,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 		{
 			if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
 			{
-				CursorPos = _cursorControl->getRelativePosition();
+				mousePosition = _cursorControl->getRelativePosition();
 				return true;
 			}
 			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
@@ -174,7 +174,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			}
 			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
 			{
-				_weapon = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
+				_userWeaponRequest = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
 				return true;
 			}
 			return false;
@@ -199,7 +199,7 @@ void CSpacecraft::updateShipNodes()
 void CSpacecraft::updateCameraAndCockpitNodes()
 {
 	// update camera position and rotation given the controlled node (aim or ship)
-	vector3df r = (cameraForShip ? _shipNodeZ : _aimNode)->getAbsoluteTransformation().getRotationDegrees();
+	vector3df r = (_cameraForShip ? _shipNodeZ : _aimNode)->getAbsoluteTransformation().getRotationDegrees();
 	vector3df p = node->getPosition();
 
 	matrix4 M;
@@ -211,23 +211,23 @@ void CSpacecraft::updateCameraAndCockpitNodes()
 	M.transformVect(up);
 	up = up.normalize();
 
-	if (cameraForShip && !cameraInCockpit)
+	if (_cameraForShip && !_cameraInCockpit)
 		_cameraNode->setPosition(p - target * 50 + up * 20);
 	else
 		_cameraNode->setPosition(p);
 	_cameraNode->setUpVector(up);
-	_cameraNode->setTarget(p + target * 2);
+	_cameraNode->setTarget(p + target);
 	_cameraNode->updateAbsolutePosition();
 
 	// update cockpit node and aim node if needed
-	_cockpitNode->setVisible(cameraForShip && cameraInCockpit);
-	_shipNodeXY->setVisible(cameraForShip && !cameraInCockpit);
+	_cockpitNode->setVisible(_cameraForShip && _cameraInCockpit);
+	_shipNodeXY->setVisible(_cameraForShip && !_cameraInCockpit);
 
-	if (cameraForShip)
+	if (_cameraForShip)
 	{
-		if (cameraInCockpit)
+		if (_cameraInCockpit)
 		{
-			_cockpitNode->setPosition(p + target * 2);
+			_cockpitNode->setPosition(p + target * 2.0f);
 			_cockpitNode->setRotation(r);
 		}
 		_aimNode->setRotation(r);
@@ -259,7 +259,7 @@ void CSpacecraft::updateTargets(u32 t)
 	vector3df target;
 
 	// get ship/aim target vector
-	M.setRotationDegrees((cameraForShip ? _shipNodeXY : _aimNode)->getRotation());
+	M.setRotationDegrees((_cameraForShip ? _shipNodeXY : _aimNode)->getRotation());
 	target = vector3df(0, 0, 1);
 	M.transformVect(target);
 	target = target.normalize();
@@ -365,12 +365,12 @@ void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions
 
 	// Finally apply the XY rotation that defines the direction of the ship / aim
 	rotateNode(_aimNode, r);
+
+	updateShipNodes();	// This is needed because manageTorquesAndAngularVelocity() has changed rotations
 }
 
 void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instructions)
 {
-	updateShipNodes();	// This is needed because manageTorquesAndAngularVelocity() has changed rotations
-
 	// compute new speed vector given XY rotation of the ship
 	matrix4 M;
 	M.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());
@@ -395,18 +395,22 @@ void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instru
 
 void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 {
+	// ### Implements auto-pilot
+
+	// TODO: weapons command must come here also
+
 	// get control from mouse / keyboard
-	if (cameraForShip)
+	if (_cameraForShip)
 	{
-		instructions.xyShip = vector2df((CursorPos.Y - 0.5f) * 2, (CursorPos.X - 0.5f) * 2);
-		instructions.xyAim = vector2df(0, 0);
+		instructions.xyShip = vector2df((mousePosition.Y - 0.5f) * 2, (mousePosition.X - 0.5f) * 2);
+		instructions.xyAim = vector2df(0.0f, 0.0f);
 	}
 	else
 	{
 		instructions.xyShip = vector2df(0.0f, 0.0f);
-		instructions.xyAim = vector2df((CursorPos.Y - 0.5f) * 2, (CursorPos.X - 0.5f) * 2);
+		instructions.xyAim = vector2df((mousePosition.Y - 0.5f) * 2, (mousePosition.X - 0.5f) * 2);
 	}
-	instructions.reactor = _accel;
+	instructions.reactor = _userReactorRequest;
 }
 
 void CSpacecraft::beforeStep(u32 t)
@@ -434,7 +438,7 @@ void CSpacecraft::step(u32 t)
 	updateTargets(t);
 
 	// manage fire
-	if (_weapon && t - _weaponLastTime > 120)
+	if (_userWeaponRequest && t - _weaponLastTime > 120)
 	{
 		_weaponLastTime = t;
 		useWeapon();
@@ -447,7 +451,7 @@ void CSpacecraft::collision(CEntity* e)
 	{
 		u32 t = Engine->Timer->getTime();
 
-		_perturbationTTL = t + 2000;
+		_perturbationTTL = t + 2000; // 2seconds of pertubation !
 
 		if (healthPoints >= 10)
 			healthPoints -= 10;

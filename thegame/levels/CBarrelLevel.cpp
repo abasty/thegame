@@ -176,8 +176,8 @@ void CBarrelLevel::draw()
 	if (!Engine->Timer->isStopped())
 	{
 		video::SColor moveHudColor(0xff7a69b8);
-		Engine->Driver->draw2DPolygon(position2di(_spacecraft->CursorPos.X * screenSize.Width, _spacecraft->CursorPos.Y * screenSize.Height), 6, moveHudColor, 6);
-		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->CursorPos.X * screenSize.Width, _spacecraft->CursorPos.Y * screenSize.Height), moveHudColor);
+		Engine->Driver->draw2DPolygon(position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), 6, moveHudColor, 6);
+		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), moveHudColor);
 	}
 
 }

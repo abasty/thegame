@@ -41,18 +41,31 @@ private:
 	// Physics data
 	f32 _massInKg;
 	f32 _reactorForceInN;
+	f32 _rotateSpeedInDegreesByFrame;
 
+	// targets data
 	CLink _targetEntity;
 	CLink _lockedEntity;
 
-	gui::ICursorControl *_cursorControl;
+	// engine access to mouse
+	gui::ICursorControl* _cursorControl;
+
+	// user input
+	bool _userWeaponRequest;
+	f32 _userReactorRequest;
+
+	// Some local variables to handle time
 	u32 _perturbationTTL;
-	CRandomGenerator _random;
 	u32 _weaponLastTime;
-	bool _weapon;
-	f32 _accel;
-	f32 _rotateSpeedInDegreesByFrame;
-											// The entity node defines only the position of the spacecraft (empty node)
+
+	// Camera modes
+	bool _cameraForShip;
+	bool _cameraInCockpit;
+
+	// a pseudo-random generator
+	CRandomGenerator _random;
+
+	// irrlicht nodes. The entity node defines only the position of the spacecraft (empty node)
 	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
 	ISceneNode* _shipNodeXY;				// The ship node that defines XY rotation (empty node), i.e the direction
 	ISceneNode* _shipNodeZ;					// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
@@ -73,12 +86,10 @@ private:
 	void manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instructions);
 
 public:
-	position2d<f32> CenterCursor, CursorPos;
+	position2d<f32> mousePosition;
 
 	f32 velocity;
 	u32 healthPoints;
-	bool cameraForShip;
-	bool cameraInCockpit;
 	
 	CSpacecraft();
 	virtual ~CSpacecraft();

@@ -10,6 +10,8 @@
 //
 //
 
+#include <getopt.h>
+
 #include "CEngine.h"
 
 #include "CGame.h"
@@ -120,7 +122,22 @@ void CGame::addScore(u32 points)
 
 int main (int argc, char **argv)
 {
+	int option_index;
+	int c;
+	bool debugPlay = false;
+
+	while ((c = getopt_long(argc, argv, "p", NULL, &option_index)) != -1)
+	{
+		if (c == 'p')
+		{
+			debugPlay = true;
+			break;
+		}
+	}
+
 	Game = new CGame(argc, argv);
+	if (debugPlay)
+		Game->transition(CGame::ET_START);
 	Game->runLoop();
 	delete Game;
 
