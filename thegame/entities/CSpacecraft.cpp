@@ -234,7 +234,8 @@ void CSpacecraft::updateCameraAndCockpitNodes()
 	}
 
 	// update sound listener position TODO: Add the velocity
-	Engine->Sound->setListenerPosition(_cameraNode->getAbsolutePosition(), _cameraNode->getTarget(), vector3df(0,0,0), _cameraNode->getUpVector());
+	p = _cameraNode->getAbsolutePosition();
+	Engine->Sound->setListenerPosition(p, _cameraNode->getTarget() - p, vector3df(0), _cameraNode->getUpVector() - p);
 }
 
 // TODO: provide this function in the framework (CEngine)
@@ -291,7 +292,7 @@ void CSpacecraft::useWeapon()
 	updateShipNodes();
 
 	// absolute pos / rot of the ship
-	matrix4 M =  _aimNode->getAbsoluteTransformation();
+	matrix4 M = _aimNode->getAbsoluteTransformation();
 
 	// relative laser gun positions
 	vector3df p1(20, 0, 0);
@@ -308,9 +309,9 @@ void CSpacecraft::useWeapon()
 	M.transformVect(p3);
 	M.transformVect(p4);
 
-	if (_lockedEntity.getLink())
+	CEntity* entity = (CEntity*) _lockedEntity.getLink();
+	if (entity)
 	{
-		CEntity* entity = (CEntity*) _lockedEntity.getLink();
 		// laser direction to the targeted
 		vector3df t = entity->node->getAbsolutePosition();
 		Engine->Level->markForAddEntity(new CLaser(p1, rotation));
@@ -389,7 +390,10 @@ void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instru
 	dBodySetLinearVel(bodyID, target.X * velocity, target.Y * velocity, target.Z * velocity);
 
 	// apply force
-	target = target * _reactorForceInN * instructions.reactor;
+	if (velocity == 0 && instructions.reactor == -1)
+		target = vector3df(0);
+	else
+		target = target * _reactorForceInN * instructions.reactor;
 	dBodyAddForce(bodyID, target.X, target.Y, target.Z);
 }
 
@@ -411,6 +415,24 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 		instructions.xyAim = vector2df((mousePosition.Y - 0.5f) * 2, (mousePosition.X - 0.5f) * 2);
 	}
 	instructions.reactor = _userReactorRequest;
+
+
+	CEntity* e = (CEntity*) _lockedEntity.getLink();
+/*	if (e)
+	{
+		vector3df v(e->node->getAbsolutePosition() - node->getAbsolutePosition());
+		matrix4 M;
+		M.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());
+		M.inverseRotateVect(v);
+		const f32 angleY = copysignf(acosf(v.Z / sqrtf(v.X * v.X + v.Z * v.Z)) * RADTODEG, v.X);
+		const f32 angleX = copysignf(acosf(v.Z / sqrtf(v.Y * v.Y + v.Z * v.Z)) * RADTODEG, v.Y);
+		const f32 speedCoeffecient = 1.0f / 2.0f;
+		const f32 angleMax = _rotateSpeedInDegreesByFrame * speedCoeffecient;
+		instructions.xyShip.Y = fabsf(angleY) > angleMax ? copysignf(speedCoeffecient, v.X) : angleY / _rotateSpeedInDegreesByFrame;
+		instructions.xyShip.X = fabsf(angleX) > angleMax ? -copysignf(speedCoeffecient, v.Y) : -angleX / _rotateSpeedInDegreesByFrame;
+//		fprintf(stderr, "angleY = %f, angleX = %f (v.Y = %f)\n", angleY, angleX, v.Y);
+
+	} */
 }
 
 void CSpacecraft::beforeStep(u32 t)

@@ -35,6 +35,12 @@ struct SSpacecraftInstructions
 	f32 reactor;
 };
 
+struct SAutoPilot
+{
+	vector3df target;
+	f32 radius;
+};
+
 class CSpacecraft :  public CEntity, implements IEventHandler
 {
 private:
@@ -46,6 +52,9 @@ private:
 	// targets data
 	CLink _targetEntity;
 	CLink _lockedEntity;
+
+	// auto pilot data
+	SAutoPilot _autoPilot;
 
 	// engine access to mouse
 	gui::ICursorControl* _cursorControl;
