@@ -100,6 +100,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	_weaponLastTime = 0;
 
 	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
+
+	_autoPilot.activated = false;
 }
 
 CSpacecraft::~CSpacecraft()
@@ -125,17 +127,22 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 		{
 			if (event.KeyInput.Key == 'A' && event.KeyInput.PressedDown)
 			{
+				_autoPilot.activated = _targetEntity.getLink();
+				if (_autoPilot.activated)
+					_autoPilot.goalEntity.setLink(_targetEntity.getLink());
 				return true;
 			}
 			else if (event.KeyInput.Key == 'Z' && event.KeyInput.PressedDown)
 			{
 				return true;
 			}
-			else if (event.KeyInput.Key == KEY_LSHIFT)
+			else if (event.KeyInput.Key == KEY_LSHIFT && event.KeyInput.PressedDown)
 			{
-				_cameraForShip = !event.KeyInput.PressedDown;
+				_cameraForShip = !_cameraForShip;
 				if (_cameraForShip)
+				{
 					_cursorControl->setPosition(0.5f, 0.5f);
+				}
 				return true;
 			}
 			else if (event.KeyInput.Key == KEY_LCONTROL)
@@ -399,10 +406,6 @@ void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instru
 
 void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 {
-	// ### Implements auto-pilot
-
-	// TODO: weapons command must come here also
-
 	// get control from mouse / keyboard
 	if (_cameraForShip)
 	{
@@ -416,11 +419,13 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 	}
 	instructions.reactor = _userReactorRequest;
 
-
-	CEntity* e = (CEntity*) _lockedEntity.getLink();
-/*	if (e)
+	if (_autoPilot.activated)
 	{
-		vector3df v(e->node->getAbsolutePosition() - node->getAbsolutePosition());
+		CEntity* e = (CEntity*) _autoPilot.goalEntity.getLink();
+		if (e)
+			_autoPilot.target = e->node->getAbsolutePosition();
+
+		vector3df v(_autoPilot.target - node->getAbsolutePosition());
 		matrix4 M;
 		M.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());
 		M.inverseRotateVect(v);
@@ -430,9 +435,9 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 		const f32 angleMax = _rotateSpeedInDegreesByFrame * speedCoeffecient;
 		instructions.xyShip.Y = fabsf(angleY) > angleMax ? copysignf(speedCoeffecient, v.X) : angleY / _rotateSpeedInDegreesByFrame;
 		instructions.xyShip.X = fabsf(angleX) > angleMax ? -copysignf(speedCoeffecient, v.Y) : -angleX / _rotateSpeedInDegreesByFrame;
-//		fprintf(stderr, "angleY = %f, angleX = %f (v.Y = %f)\n", angleY, angleX, v.Y);
 
-	} */
+		//		fprintf(stderr, "angleY = %f, angleX = %f (v.Y = %f)\n", angleY, angleX, v.Y);
+	}
 }
 
 void CSpacecraft::beforeStep(u32 t)

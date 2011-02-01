@@ -37,6 +37,8 @@ struct SSpacecraftInstructions
 
 struct SAutoPilot
 {
+	bool activated;
+	CLink goalEntity;
 	vector3df target;
 	f32 radius;
 };

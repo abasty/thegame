@@ -122,18 +122,22 @@ void CGame::addScore(u32 points)
 
 int main (int argc, char **argv)
 {
-	int option_index;
-	int c;
 	bool debugPlay = false;
 
-	while ((c = getopt_long(argc, argv, "p", NULL, &option_index)) != -1)
+	/*int argcCopy = argc;
+	char** argVCopy = argv;
+	int option_index;
+	int c;
+
+
+	while ((c = getopt_long(argcCopy, argVCopy, "p", NULL, &option_index)) != -1)
 	{
 		if (c == 'p')
 		{
 			debugPlay = true;
 			break;
 		}
-	}
+	}*/
 
 	Game = new CGame(argc, argv);
 	if (debugPlay)
