@@ -115,6 +115,8 @@ CSpacecraft::~CSpacecraft()
 
 bool CSpacecraft::handleEvent(const SEvent& event)
 {
+	static u32 lastSpaceTime = -10000;
+
 	if (Engine->Timer->isStopped())
 	{
 		_userWeaponRequest = false;
@@ -125,15 +127,20 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 	{
 		case EET_KEY_INPUT_EVENT:
 		{
-			if (event.KeyInput.Key == 'A' && event.KeyInput.PressedDown)
+			if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
 			{
-				_autoPilot.activated = _targetEntity.getLink();
-				if (_autoPilot.activated)
-					_autoPilot.goalEntity.setLink(_targetEntity.getLink());
-				return true;
-			}
-			else if (event.KeyInput.Key == 'Z' && event.KeyInput.PressedDown)
-			{
+				u32 t = Engine->Timer->getRealTime();
+				if ((t - lastSpaceTime) < 500)
+					_autoPilot.activated = false;
+				else
+				{
+					_autoPilot.activated = true;
+					_cameraForShip = false;
+					CEntity* e = (CEntity*) _targetEntity.getLink();
+					if (e)
+						_autoPilot.goalEntity.setLink(_targetEntity.getLink());
+				}
+				lastSpaceTime = t;
 				return true;
 			}
 			else if (event.KeyInput.Key == KEY_LSHIFT && event.KeyInput.PressedDown)
@@ -142,6 +149,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 				if (_cameraForShip)
 				{
 					_cursorControl->setPosition(0.5f, 0.5f);
+					_autoPilot.activated = false;
 				}
 				return true;
 			}
@@ -421,6 +429,8 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 
 	if (_autoPilot.activated)
 	{
+		// TODO: orbital parameters see http://math.15873.pagesperso-orange.fr/IntCercl.html
+
 		CEntity* e = (CEntity*) _autoPilot.goalEntity.getLink();
 		if (e)
 			_autoPilot.target = e->node->getAbsolutePosition();
@@ -435,8 +445,6 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 		const f32 angleMax = _rotateSpeedInDegreesByFrame * speedCoeffecient;
 		instructions.xyShip.Y = fabsf(angleY) > angleMax ? copysignf(speedCoeffecient, v.X) : angleY / _rotateSpeedInDegreesByFrame;
 		instructions.xyShip.X = fabsf(angleX) > angleMax ? -copysignf(speedCoeffecient, v.Y) : -angleX / _rotateSpeedInDegreesByFrame;
-
-		//		fprintf(stderr, "angleY = %f, angleX = %f (v.Y = %f)\n", angleY, angleX, v.Y);
 	}
 }
 
