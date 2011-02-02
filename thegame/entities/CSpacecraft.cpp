@@ -18,7 +18,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _cameraInCockpit(true), velocity(120), healthPoints(100)
+CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _cameraInCockpit(true), _sayBuffer(0), _sayTime(0), velocity(120), healthPoints(100)
 {
 	Engine->registerForEvents(this);
 	_cursorControl = Engine->Device->getCursorControl();
@@ -100,6 +100,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	_weaponLastTime = 0;
 
 	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
+
+	say("buzz");
 }
 
 CSpacecraft::~CSpacecraft()
@@ -111,9 +113,21 @@ CSpacecraft::~CSpacecraft()
 	node->remove();
 }
 
-void CSpacecraft::say(const c8* textID)
+void CSpacecraft::say(const c8* textID, u32 waitTime)
 {
-	Engine->say2D(_autoPilot.voice, textID);
+	if (textID == 0 && _sayBuffer != 0)
+	{
+		if (Engine->Timer->getRealTime() >= _sayTime)
+		{
+			Engine->say2D(_autoPilot.voice, _sayBuffer);
+			_sayBuffer = 0;
+		}
+	}
+	else
+	{
+		_sayBuffer = textID;
+		_sayTime = Engine->Timer->getRealTime() + waitTime;
+	}
 }
 
 bool CSpacecraft::handleEvent(const SEvent& event)
@@ -132,20 +146,28 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 		{
 			if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
 			{
+				const u32 doubleKeyTapTime = 250;
 				u32 t = Engine->Timer->getRealTime();
-				if ((t - lastSpaceTime) < 500)
-					_autoPilot.setActivated(false);
+
+				if ((t - lastSpaceTime) < doubleKeyTapTime)
+				{
+					if (_autoPilot.activated)
+						say("autopilot-deactivated");
+					_autoPilot.activated = false;
+				}
 				else
 				{
-					// FIXME this is done even on double space...
-					_autoPilot.setActivated(true);
+					bool lastActivated = _autoPilot.activated;
+					_autoPilot.activated = true;
 					_cameraForShip = false;
 					CEntity* e = (CEntity*) _targetEntity.getLink();
 					if (e && e != _autoPilot.goalEntity.getLink())
 					{
 						_autoPilot.goalEntity.setLink(_targetEntity.getLink());
-						say("new-goal");
+						say("new-goal", doubleKeyTapTime);
 					}
+					if (!lastActivated)
+						say("autopilot-activated", doubleKeyTapTime);
 				}
 				lastSpaceTime = t;
 				return true;
@@ -155,8 +177,10 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 				_cameraForShip = !_cameraForShip;
 				if (_cameraForShip)
 				{
+					if (_autoPilot.activated)
+						say("autopilot-deactivated");
 					_cursorControl->setPosition(0.5f, 0.5f);
-					_autoPilot.setActivated(false);
+					_autoPilot.activated = false;
 				}
 				return true;
 			}
@@ -436,7 +460,7 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 	}
 	instructions.reactor = _userReactorRequest;
 
-	if (_autoPilot.getActivated())
+	if (_autoPilot.activated)
 	{
 		// TODO: orbital parameters see http://math.15873.pagesperso-orange.fr/IntCercl.html
 
@@ -487,6 +511,8 @@ void CSpacecraft::step(u32 t)
 		_weaponLastTime = t;
 		useWeapon();
 	}
+
+	say();
 }
 
 void CSpacecraft::collision(CEntity* e)
