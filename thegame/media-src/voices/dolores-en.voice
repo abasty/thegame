@@ -1,0 +1,4 @@
+espeak -p70 -ven+f4
+yes Yes!
+no No!
+targetlocked Target locked!

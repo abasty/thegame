@@ -1,6 +1,8 @@
 export SOURCE_DIRS := $(CURDIR)/entities $(CURDIR)/levels $(CURDIR)/nodes $(CURDIR)/main
 export HEADER_DIRS := $(SOURCE_DIRS)
 export GAME_NAME := $(notdir $(CURDIR))
+export VOICES_DIR := $(CURDIR)/media-src/voices
+
 export ENGINE_DIR := $(CURDIR)/../engine
 export BUILD_DIR := $(CURDIR)/build
 export GCH_DIR := $(ENGINE_DIR)/all.h.gch

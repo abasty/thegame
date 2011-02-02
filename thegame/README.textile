@@ -11,6 +11,8 @@ h2. Gameplay
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 ** -Séparer controle / tir-
 ** Controle : pouvoir indiquer une target + comportement (orbiter autour = aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du grand axe), régulateur vitesse
+** Autopilot: Quand on arrive près de la target, choisir la target laserable la plus éloignée, etc. :) Mettre une musique de fou dessus.
+** En mode cockpit : pouvoir sélectionner la target et tirer un vecteur (pour l'obite ou simplement s'en éloigner)	
 ** Controle : pouvoir programmer l'ordinateur de bord en lua pour ajouter des comportements
 * Tir = une boule d'énergie au dessus ou en dessous de l'appareil, on voit l'appareil en position tir, on peut y tirer dessus ?
 * Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une classe à part). Tous les dispositifs échangent des données dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG : HP, Energie, habilités (% de réussite etc)

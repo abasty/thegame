@@ -2,6 +2,7 @@
 LUAC := luac
 ZIP := zip
 UPX := upx
+GENVOICES := $(ENGINE_DIR)/tools/genvoices.sh
 
 #### Cross tools
 ifeq ($(TARGET), win32)
@@ -35,10 +36,12 @@ vpath %.lua $(SOURCE_DIRS) $(ENGINE_DIR)
 # Get all cpp and lua source files
 SOURCES := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.cpp))
 SOURCES_LUA := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.lua))
+SOURCES_VOICES := $(foreach dir, $(VOICES_DIR) $(ENGINE_DIR), $(wildcard $(dir)/*.voice))
 
 # Translate each source file name into its object file name
 OBJECTS := $(addprefix $(OBJECTS_DIR)/, $(notdir $(SOURCES:.cpp=.o)))
 OBJECTS_LUA := $(addprefix $(OBJECTS_DIR)/, $(notdir $(SOURCES_LUA:.lua=.luc)))
+OBJECTS_VOICES := $(BUILD_DIR)/voices.stamp
 
 # Game binary
 GAME_BINARY := $(OBJECTS_DIR)/$(GAME_NAME)$(SUF)
@@ -116,6 +119,12 @@ $(BUILD_DIR)/setup.exe :
 	mv Output/setup.exe $(BUILD_DIR)/setup.exe
 	rm -rf Output
 	
+$(OBJECTS_VOICES) : $(SOURCES_VOICES)
+	rm -rf $(CURDIR)/media/voices 2>/dev/null
+	mkdir -p $(CURDIR)/media/voices 2>/dev/null
+	$(GENVOICES) $(VOICES_DIR) $(CURDIR)/media/voices
+	touch $@
+	
 #### Targets
 
 # pre compiled headers
@@ -128,6 +137,9 @@ debug release: $(OBJECTS_DIR)/$(GAME_NAME).sh
 # Pre-built libraries
 win32: $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll
 debug release: $(OBJECTS_DIR)/libIrrKlang.so
+
+# Voices
+win32 debug release : $(OBJECTS_VOICES)
 
 # Distrib (release and win32 targets have been made before in Makefile)
 distrib : $(OBJECTS_LUA)
