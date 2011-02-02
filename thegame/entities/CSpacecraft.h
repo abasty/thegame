@@ -33,14 +33,33 @@ struct SSpacecraftInstructions
 	vector2df xyShip;
 	vector2df xyAim;
 	f32 reactor;
+
+	SSpacecraftInstructions() : xyShip(0), xyAim(0), reactor(0) {};
 };
 
 struct SAutoPilot
 {
-	bool activated;
+private:
+	bool _activated;
+
+public:
+	const char* voice;
 	CLink goalEntity;
 	vector3df target;
 	f32 radius;
+
+	SAutoPilot() : _activated(false), voice("dolores-en"), target(0), radius(0) {}
+
+	void setActivated(bool activated)
+	{
+		if (_activated != activated)
+		{
+			_activated = activated;
+			Engine->say2D(voice, _activated ? "autopilot-activated" : "autopilot-deactivated");
+		}
+	}
+
+	bool getActivated() const { return _activated; }
 };
 
 class CSpacecraft :  public CEntity, implements IEventHandler
@@ -95,6 +114,8 @@ private:
 	void getInstructions(SSpacecraftInstructions& intructions);
 	void manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions& instructions);
 	void manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instructions);
+
+	void say(const c8* textID);
 
 public:
 	position2d<f32> mousePosition;

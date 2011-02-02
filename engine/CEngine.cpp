@@ -417,6 +417,17 @@ CEntity* CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
 	return e;
 }
 
+
+void CEngine::say2D(const c8* voice, const c8* textID)
+{
+	c8 fileName[1024];
+	snprintf(fileName, 1024, "media/voices/%s-%s.wav", voice, textID);
+	if (Engine->FileSystem->existFile(fileName))
+		Engine->Sound->play2D(fileName);
+	else
+		Engine->Device->getLogger()->log("Sound missing", fileName, ELL_ERROR);
+}
+
 void CEngine::exitLoop(s32 status)
 {
 	isRunning = false;

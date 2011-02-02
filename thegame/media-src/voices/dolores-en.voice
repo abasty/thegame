@@ -1,4 +1,7 @@
-espeak -p70 -ven+f4
+espeak -ven+f3
 yes Yes!
 no No!
 targetlocked Target locked!
+autopilot-activated Autopilot activated!
+autopilot-deactivated Autopilot shutdown!
+new-goal New goal.

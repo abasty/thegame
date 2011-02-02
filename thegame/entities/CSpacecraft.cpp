@@ -100,8 +100,6 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	_weaponLastTime = 0;
 
 	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
-
-	_autoPilot.activated = false;
 }
 
 CSpacecraft::~CSpacecraft()
@@ -111,6 +109,11 @@ CSpacecraft::~CSpacecraft()
 	_lockedNode->remove();
 	_aimNode->remove();
 	node->remove();
+}
+
+void CSpacecraft::say(const c8* textID)
+{
+	Engine->say2D(_autoPilot.voice, textID);
 }
 
 bool CSpacecraft::handleEvent(const SEvent& event)
@@ -131,14 +134,18 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			{
 				u32 t = Engine->Timer->getRealTime();
 				if ((t - lastSpaceTime) < 500)
-					_autoPilot.activated = false;
+					_autoPilot.setActivated(false);
 				else
 				{
-					_autoPilot.activated = true;
+					// FIXME this is done even on double space...
+					_autoPilot.setActivated(true);
 					_cameraForShip = false;
 					CEntity* e = (CEntity*) _targetEntity.getLink();
-					if (e)
+					if (e && e != _autoPilot.goalEntity.getLink())
+					{
 						_autoPilot.goalEntity.setLink(_targetEntity.getLink());
+						say("new-goal");
+					}
 				}
 				lastSpaceTime = t;
 				return true;
@@ -149,7 +156,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 				if (_cameraForShip)
 				{
 					_cursorControl->setPosition(0.5f, 0.5f);
-					_autoPilot.activated = false;
+					_autoPilot.setActivated(false);
 				}
 				return true;
 			}
@@ -185,6 +192,8 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
 			{
 				_lockedEntity.setLink(_targetEntity.getLink());
+				if (_lockedEntity.getLink())
+					say("targetlocked");
 				return true;
 			}
 			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
@@ -427,7 +436,7 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 	}
 	instructions.reactor = _userReactorRequest;
 
-	if (_autoPilot.activated)
+	if (_autoPilot.getActivated())
 	{
 		// TODO: orbital parameters see http://math.15873.pagesperso-orange.fr/IntCercl.html
 

@@ -77,6 +77,8 @@ class CEngine : public ILoop
 		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
 
 		CEntity* getEntityFromRay(const line3d<f32> &ray, const s32 id);
+
+		void say2D(const c8* voice, const c8* textID);
 };
 
 }
