@@ -4,13 +4,22 @@ h1. Table Of Contents
 
 {toc}
 
+h1. bugs
+
+* *P0* En release mode (Linux et Win32) il y a un écran blanc au bout d'un moment. 
+
 h1. TODO
 
 h2. Gameplay
 
+* Tir ennemi
+* Vaisseaux ennemis / vaisseaux amis
+* PJ, PNJ
+* Définir caractéristiques des P (pilotage, tir, etc), % sur la réussite d'action, puissance des coups portés, des défenses, "plasma de sort" (équivalent magicien pour requinuer l'équipe), etc.
+* Vision d'ensemble
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 ** -Séparer controle / tir-
-** Controle : pouvoir indiquer une target + comportement (orbiter autour = aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du grand axe), régulateur vitesse
+** Controle : -pouvoir indiquer une target + comportement- (orbiter autour = aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du grand axe), régulateur vitesse
 ** Autopilot: Quand on arrive près de la target, choisir la target laserable la plus éloignée, etc. :) Mettre une musique de fou dessus.
 ** En mode cockpit : pouvoir sélectionner la target et tirer un vecteur (pour l'obite ou simplement s'en éloigner)	
 ** Controle : pouvoir programmer l'ordinateur de bord en lua pour ajouter des comportements
@@ -20,6 +29,10 @@ h2. Gameplay
 * Ajouter sélection des armes
 * Ajouter capacités (HP, fuel, field, etc)
 * Ajouter possibilité de fin du jeu (HP <= 0) avec affichage de cette capacité + nbr de vies ?
+
+h2. Graphics
+
+* Faire billboard tournant pour la selection de la cible
 
 h2. Controle
 
@@ -42,7 +55,7 @@ h2. Refactoring
 * Essayer de mettre le plus de champs/méthodes private.
 * Implémenter les TODO (refactoring pour reprendre pied avec le projet)
 * Changer les entêtes des fichiers (voir doxygen?)
-* Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)
+* -Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)-
 
 h2. Réseau
 
@@ -62,7 +75,6 @@ h1. Done
 * -Code refactoring pour les champs private.-
 * -Ajouter Laser convergent vers une cible verrouillée-
 * -Décorréler les explosions et les bidons (nouvelle entité "explosion")-
-* Faire billboard tournant pour la selection de la cible
 * -Ajouter des explosions quand on tire sur le shuttle-
 * -Ajouter une rotation sur Oz quand on tourne autour de Oy-
 * -Gérer la vitesse (molette + touches)-
@@ -72,9 +84,13 @@ h1. Done
 
 h1. Scenario
 
+RPG spacial : on recrute une équipe (à la M&M) avec des spécificités et on doit s'y attacher. Ce serait bien d'avoir une vision d'ensemble des batailles, genre comme qd Dar Vador regarde. C'est important de gérer plusieurs personages.
+
+Quand on détruit quelque chose, il y a des choses à récupérer : points d'XP, or, objets ou substances
+
 On se déplace dans des déchets spaciaux (des bidons). On sélectionne un bidon en appuyant sur le bouton de la souris et en le relachant on lui imprime une force vers qui le projette vers l avant du vaisseau. Soit il rencontre une bidon de même nature et les deux explosent et s'annulent, sot il y a de la physique qui rentre ne jeu (collisions, etc).
 
-Force à appliquer: pendant l'appuie on peut le d"palcer en face de la caméra mais on le rapproche aussi du vaisseau comme un ressort qu'on tend. Donc la force est ensuite celle de la tension du ressort ! On peut même prévoir un effet spécial qui représente le ressort.
+Force à appliquer: pendant l'appuie on peut le déplacer en face de la caméra mais on le rapproche aussi du vaisseau comme un ressort qu'on tend. Donc la force est ensuite celle de la tension du ressort ! On peut même prévoir un effet spécial qui représente le ressort.
 
 On peu compliquer les règles selon la nature des bidons qui se rencontrent (combinaisons heureuses, d'autres moins)...
 
