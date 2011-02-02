@@ -2,7 +2,7 @@ espeak -ven+f3
 yes Yes!
 no No!
 targetlocked Target locked!
-autopilot-activated Autopilot activated!
-autopilot-deactivated Autopilot shutdown!
+autopilot-activated Autopilot engaged!
+autopilot-deactivated Autopilot deactivated!
 new-goal New goal.
 buzz To infinity and beyond!

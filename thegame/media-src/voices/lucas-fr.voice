@@ -1,0 +1,8 @@
+espeak -p20 -vfr+m1
+yes Oui!
+no Non!
+targetlocked Cible verrouillée!
+autopilot-activated Pilote enclanché!
+autopilot-deactivated Pilote désactivé!
+new-goal Nouvelle destination!
+buzz Vers l'infini, et au-delà!

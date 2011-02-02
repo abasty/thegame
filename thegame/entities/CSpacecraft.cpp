@@ -199,6 +199,10 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 				event.KeyInput.PressedDown ? _userReactorRequest = -1.0f : _userReactorRequest = 0.0f;
 				return true;
 			}
+			else if (event.KeyInput.Key == KEY_KEY_B && event.KeyInput.PressedDown)
+			{
+				say("buzz");
+			}
 			else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown && _cameraForShip)
 			{
 				_cameraInCockpit = !_cameraInCockpit;
