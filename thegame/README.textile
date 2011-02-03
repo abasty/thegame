@@ -6,7 +6,7 @@ h1. Table Of Contents
 
 h1. bugs
 
-* *P0* En release mode (Linux et Win32) il y a un écran blanc au bout d'un moment. 
+* *P0* En release mode (Linux et Win32) il y a un écran blanc au bout d'un moment surtout après un auto-pilot. Les draw 2D fonctionne correctement. 
 
 h1. TODO
 
@@ -16,7 +16,7 @@ h2. Gameplay
 * Vaisseaux ennemis / vaisseaux amis
 * PJ, PNJ
 * Définir caractéristiques des P (pilotage, tir, etc), % sur la réussite d'action, puissance des coups portés, des défenses, "plasma de sort" (équivalent magicien pour requinuer l'équipe), etc.
-* Vision d'ensemble
+* Vision d'ensemble : différent view port
 * Mettre de la physique ODE sur le vaisseau : accélération, etc.
 ** -Séparer controle / tir-
 ** Controle : -pouvoir indiquer une target + comportement- (orbiter autour = aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du grand axe), régulateur vitesse
