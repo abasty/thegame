@@ -476,8 +476,12 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 		matrix4 M;
 		M.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());
 		M.inverseRotateVect(v);
-		const f32 angleY = copysignf(acosf(v.Z / sqrtf(v.X * v.X + v.Z * v.Z)) * RADTODEG, v.X);
-		const f32 angleX = copysignf(acosf(v.Z / sqrtf(v.Y * v.Y + v.Z * v.Z)) * RADTODEG, v.Y);
+		f32 angleY = copysignf(acosf(v.Z / sqrtf(v.X * v.X + v.Z * v.Z)) * RADTODEG, v.X);
+		f32 angleX = copysignf(acosf(v.Z / sqrtf(v.Y * v.Y + v.Z * v.Z)) * RADTODEG, v.Y);
+		if (isnan(angleY))
+			angleY = 0.0f;
+		if (isnan(angleX))
+			angleX = 0.0f;
 		const f32 speedCoeffecient = 1.0f / 2.0f;
 		const f32 angleMax = _rotateSpeedInDegreesByFrame * speedCoeffecient;
 		instructions.xyShip.Y = fabsf(angleY) > angleMax ? copysignf(speedCoeffecient, v.X) : angleY / _rotateSpeedInDegreesByFrame;
@@ -525,7 +529,7 @@ void CSpacecraft::collision(CEntity* e)
 	{
 		u32 t = Engine->Timer->getTime();
 
-		_perturbationTTL = t + 2000; // 2seconds of pertubation !
+		_perturbationTTL = t + 2000; // 2seconds of perturbation !
 
 		if (healthPoints >= 10)
 			healthPoints -= 10;
