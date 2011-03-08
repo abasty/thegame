@@ -4,11 +4,36 @@ h1. Table Of Contents
 
 {toc}
 
-h1. bugs
+h1. TODO (Now)
 
-* *P0* En release mode (Linux et Win32) il y a un écran blanc au bout d'un moment surtout après un auto-pilot. Les draw 2D fonctionne correctement. 
+h2. Current bugs to work on
 
-h1. TODO
+h2. Current features to work on
+
+h3. Engine - Level
+
+* Ajouter scripting lua : on peut charger un fichier qui contient des paramètres et le code C++ peut lire ces paramètres avec des fonctions spécialisées : créer une classe CLuaConfig + des fonctions de lecture (int get("chemin.to.value"), f32 get(), etc. CLuaConfig("filename.luc"). Eventuellement fonctions set() + call() qui permettrait d'exécuter du code Lua. ~CLuaConfig() détruit le contexte Lua associé.
+
+h1. Done
+
+* -*P0* En release mode (Linux et Win32) il y a un écran blanc au bout d'un moment surtout après un autopilot. Les draw 2D fonctionne correctement.- 
+* -Ajouter sélection avec une carré autour de la cible-
+* -Ajouter verrouillage- / auto-verrouillage
+* -Revoir le type d'entités / type de node. Chaque entité doit avoir les deux. On doit pouvoir compiler en no rtti. Faut il une hash table entre les noeuds et les entités ? ID irrlicht : pour les collisions IrrLicht 32 valeurs. ID engine pour le type d'objet, 2^32, classes engine/game tous descendants d'une classe commune avec getType, getIrrCollisionID => pas de conversion ?. #512-
+* -L'engine doit aussi gérer les collisions qui ne sont pas ODE : virtual collide() function appelée automatiquement, qui doit appeler collision() avec les mêmes paramètres que ce que fait la nearcallback ? Voir le code de CLaser::collide()-
+* -Code refactoring pour les champs private.-
+* -Ajouter Laser convergent vers une cible verrouillée-
+* -Décorréler les explosions et les bidons (nouvelle entité "explosion")-
+* -Ajouter des explosions quand on tire sur le shuttle-
+* -Ajouter une rotation sur Oz quand on tourne autour de Oy-
+* -Gérer la vitesse (molette + touches)-
+* -Ajouter une pause (touche)-
+* -Rayon laser: la détection de collision se fait en lançant un rayon antre la position initiale du laser et la position actuelle (+ sa longueur), ne devrait donc pas être géré par ODE mais en calculant une droite au départ du tir et en calculant la position sur cette droite à chaque step. Pour le rendering, on peut faire un nouvel objet ILaserSceneNode: il faut un  rectangle qui s'oriente en fonction de la caméra-
+* -Static geom (comme le vaisseau): ne doit pas avoir de body. On peut peut etre créé deux objects non liés: un geom pour les collisions, un body pour la physique).-
+* -Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)-
+
+
+h1. TODO (After)
 
 h2. Gameplay
 
@@ -55,7 +80,6 @@ h2. Refactoring
 * Essayer de mettre le plus de champs/méthodes private.
 * Implémenter les TODO (refactoring pour reprendre pied avec le projet)
 * Changer les entêtes des fichiers (voir doxygen?)
-* -Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass, link?)-
 
 h2. Réseau
 
@@ -65,22 +89,6 @@ h2. Réseau
 * une entité contrôlé par le network s'update simplement par le réseau. Il peut y avoir de la prédiction grâce à une moyenne flotante sur le temps de réception d'un message entre d'une machine. la moyenne est constament mise à jour sur chaque machine en réception des messages de synchro
 * synchronization des machines et départ des machines en même temps au debut d'un niveau
 * format de la communication entre machines : scripts lua ? (createXXX, nom et paramètres de l'entité contrôlée ? ou alors une sorte d'ioctl(<nom de l'entité>, <structure récursive qui définit les nouveaux paramètres>
-
-h1. Done
-
-* -Ajouter sélection avec une carré autour de la cible-
-* -Ajouter verrouillage- / auto-verrouillage
-* -Revoir le type d'entités / type de node. Chaque entité doit avoir les deux. On doit pouvoir compiler en no rtti. Faut il une hash table entre les noeuds et les entités ? ID irrlicht : pour les collisions IrrLicht 32 valeurs. ID engine pour le type d'objet, 2^32, classes engine/game tous descendants d'une classe commune avec getType, getIrrCollisionID => pas de conversion ?. #512-
-* -L'engine doit aussi gérer les collisions qui ne sont pas ODE : virtual collide() function appelée automatiquement, qui doit appeler collision() avec les mêmes paramètres que ce que fait la nearcallback ? Voir le code de CLaser::collide()-
-* -Code refactoring pour les champs private.-
-* -Ajouter Laser convergent vers une cible verrouillée-
-* -Décorréler les explosions et les bidons (nouvelle entité "explosion")-
-* -Ajouter des explosions quand on tire sur le shuttle-
-* -Ajouter une rotation sur Oz quand on tourne autour de Oy-
-* -Gérer la vitesse (molette + touches)-
-* -Ajouter une pause (touche)-
-* -Rayon laser: la détection de collision se fait en lançant un rayon antre la position initiale du laser et la position actuelle (+ sa longueur), ne devrait donc pas être géré par ODE mais en calculant une droite au départ du tir et en calculant la position sur cette droite à chaque step. Pour le rendering, on peut faire un nouvel objet ILaserSceneNode: il faut un  rectangle qui s'oriente en fonction de la caméra-
-* -Static geom (comme le vaisseau): ne doit pas avoir de body. On peut peut etre créé deux objects non liés: un geom pour les collisions, un body pour la physique).-
 
 h1. Scenario
 
