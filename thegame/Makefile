@@ -23,8 +23,9 @@ win32-installer: win32
 	@$(MAKE) -s $@ -f $(ENGINE_DIR)/Makefile.common TARGET=$@
 
 clean :
-	@echo Cleaning all targets.
+	@echo "Cleaning all targets (use clean-all to also remove clean headers)."
 	@-rm -rf $(BUILD_DIR)
+	@-rm scripts/*.luc
 	
 clean-headers :
 	@echo Cleaning headers.

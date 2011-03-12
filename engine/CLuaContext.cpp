@@ -54,36 +54,60 @@ int CLuaContext::_tryFile(const c8* filename)
 	return status;
 }
 
-int CLuaContext::doFile(const c8* filename)
+bool CLuaContext::isValid()
 {
-	// stack -1: filename string
-	core::stringc source(filename);
-	core::stringc dest;
-
-	core::cutFilenameExtension(dest, source);
-	// try lua, luc
-	if (_tryFile((dest + ".lua").c_str()) >= 0)
-		return 0;
-
-	if (_tryFile((dest + ".luc").c_str()) >= 0)
-		return 0;
-
-	Engine->Device->getLogger()->log("Cannot open lua file", dest.c_str(), ELL_ERROR);
-	return 0;
+	return L != 0;
 }
 
-CLuaContext::CLuaContext()
+int CLuaContext::doFile(const c8* filename)
+{
+	if (isValid())
+	{
+		// stack -1: filename string
+		core::stringc source(filename);
+		core::stringc dest;
+
+		core::cutFilenameExtension(dest, source);
+		// try lua, luc
+		if (_tryFile((dest + ".lua").c_str()) >= 0)
+			return 0;
+
+		if (_tryFile((dest + ".luc").c_str()) >= 0)
+		return 0;
+	}
+
+	Engine->Device->getLogger()->log("Cannot open script file", filename, ELL_ERROR);
+
+	return -1;
+}
+
+void CLuaContext::get(const c8* name)
+{
+	luaL_dostring(L, name);
+	while (lua_gettop(L))
+	{
+		const char* top = lua_tostring(L, -1);
+		Engine->Device->getLogger()->log("Lua stack: ", top, ELL_INFORMATION);
+		lua_pop(L, 1);
+	}
+}
+
+CLuaContext::CLuaContext(const c8* filename)
 {
 	L = lua_open();
 	if (!L)
 		return;
 
 	luaL_openlibs(L);
+
+	if (filename)
+		doFile(filename);
 }
 
 CLuaContext::~CLuaContext()
 {
-	lua_close(L);
+	if (L)
+		lua_close(L);
 }
 
 }

@@ -13,6 +13,7 @@
 #include <irrlicht.h>
 #include "CEngine.h"
 #include "COrientedBillboardSceneNode.h"
+#include "CLuaContext.h"
 
 #include "CGame.h"
 #include "CBarrelLevel.h"
@@ -26,6 +27,9 @@ using namespace d3;
 
 CBarrelLevel::CBarrelLevel() : CLevel()
 {
+	CLuaContext L("scripts/CBarrelLevel");
+	L.get("function f() return a end f()");
+
 	Engine->registerForEvents(this);
 
 	Engine->Device->getCursorControl()->setVisible(false);

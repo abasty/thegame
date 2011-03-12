@@ -29,18 +29,18 @@ OBJECTS_DIR := $(BUILD_DIR)/$(TARGET)
 
 # Search Paths for sources
 vpath %.cpp $(SOURCE_DIRS) $(ENGINE_DIR)
-vpath %.lua $(SOURCE_DIRS) $(ENGINE_DIR)
+vpath %.lua $(CURDIR)/scripts $(ENGINE_DIR)
 
 #### Files
 
 # Get all cpp and lua source files
 SOURCES := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.cpp))
-SOURCES_LUA := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.lua))
+SOURCES_LUA := $(foreach dir, $(CURDIR)/scripts $(ENGINE_DIR), $(wildcard $(dir)/*.lua))
 SOURCES_VOICES := $(foreach dir, $(VOICES_DIR) $(ENGINE_DIR), $(wildcard $(dir)/*.voice))
 
 # Translate each source file name into its object file name
 OBJECTS := $(addprefix $(OBJECTS_DIR)/, $(notdir $(SOURCES:.cpp=.o)))
-OBJECTS_LUA := $(addprefix $(OBJECTS_DIR)/, $(notdir $(SOURCES_LUA:.lua=.luc)))
+OBJECTS_LUA := $(addprefix $(CURDIR)/scripts/, $(notdir $(SOURCES_LUA:.lua=.luc)))
 OBJECTS_VOICES := $(BUILD_DIR)/voices.stamp
 
 # Game binary
@@ -90,7 +90,7 @@ $(OBJECTS_DIR)/%.o : %.cpp
 	$(CXX) $(INCLUDE_DIRECTORIES) -MMD -c $(CXXFLAGS) $< -o $@
 
 # Lua to Luc
-$(OBJECTS_DIR)/%.luc : %.lua
+$(CURDIR)/scripts/%.luc : %.lua
 	@echo Compiling lua file $@
 	$(LUAC) -s -o $@ $<
 
@@ -131,7 +131,7 @@ $(OBJECTS_VOICES) : $(SOURCES_VOICES)
 win32 debug release : $(GCH_DIR)/all.$(TARGET).h.gch
 
 # Binary
-win32 debug release: $(GAME_BINARY)
+win32 debug release: $(GAME_BINARY) $(OBJECTS_LUA)
 debug release: $(OBJECTS_DIR)/$(GAME_NAME).sh
 
 # Pre-built libraries
@@ -142,15 +142,16 @@ debug release: $(OBJECTS_DIR)/libIrrKlang.so
 win32 debug release : $(OBJECTS_VOICES)
 
 # Distrib (release and win32 targets have been made before in Makefile)
-distrib : $(OBJECTS_LUA)
+distrib :
 	cp $(BUILD_DIR)/release/$(GAME_NAME)  $(BUILD_DIR)/release/*.so $(BUILD_DIR)/release/*.sh $(OBJECTS_DIR)
 	strip -s $(OBJECTS_DIR)/$(GAME_NAME)
 	$(UPX) $(OBJECTS_DIR)/$(GAME_NAME)
 	cp $(BUILD_DIR)/win32/$(GAME_NAME).exe $(BUILD_DIR)/win32/*.dll $(OBJECTS_DIR)
 	i586-mingw32msvc-strip -s $(OBJECTS_DIR)/$(GAME_NAME).exe $(OBJECTS_DIR)/*.dll
 	$(UPX) $(OBJECTS_DIR)/$(GAME_NAME).exe $(OBJECTS_DIR)/*.dll
+	-rm $(MEDIA_FILE)
 	-$(ZIP) -r $(MEDIA_FILE) media -x \*svn\*
-	if [ -n "$(OBJECTS_LUA)" ]; then $(ZIP) $(MEDIA_FILE) $(OBJECTS_LUA) ; rm $(OBJECTS_LUA); fi
+	if [ -n "$(OBJECTS_LUA)" ]; then $(ZIP) $(MEDIA_FILE) scripts/*.luc ; fi
 
 # Windows installer
 

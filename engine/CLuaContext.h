@@ -35,10 +35,12 @@ private:
 	int _tryFile(const c8* filename);
 
 public:
-	CLuaContext();
+	CLuaContext(const c8* filename = NULL);
 	virtual ~CLuaContext();
 
+	bool isValid();
 	int doFile(const c8* filename);
+	void get(const c8* name);
 };
 
 }
