@@ -63,7 +63,6 @@ int CLuaContext::doFile(const c8* filename)
 {
 	if (isValid())
 	{
-		// stack -1: filename string
 		core::stringc source(filename);
 		core::stringc dest;
 
@@ -73,7 +72,7 @@ int CLuaContext::doFile(const c8* filename)
 			return 0;
 
 		if (_tryFile((dest + ".luc").c_str()) >= 0)
-		return 0;
+			return 0;
 	}
 
 	Engine->Device->getLogger()->log("Cannot open script file", filename, ELL_ERROR);
@@ -81,18 +80,48 @@ int CLuaContext::doFile(const c8* filename)
 	return -1;
 }
 
-void CLuaContext::get(const c8* name)
+void CLuaContext::_get(const c8* name)
 {
-	luaL_dostring(L, name);
-	while (lua_gettop(L))
-	{
-		const char* top = lua_tostring(L, -1);
-		Engine->Device->getLogger()->log("Lua stack: ", top, ELL_INFORMATION);
-		lua_pop(L, 1);
-	}
+	stringc f("return ");
+	f += name;
+	luaL_loadstring(L, f.c_str()) || lua_pcall(L, 0, 1, 0);
 }
 
-CLuaContext::CLuaContext(const c8* filename)
+bool CLuaContext::getAsBoolean(const c8* name)
+{
+	_get(name);
+	bool value = (bool) lua_toboolean(L, -1);
+	lua_pop(L, 1);
+	return value;
+}
+
+u32 CLuaContext::getAsInteger(const c8* name)
+{
+	_get(name);
+	u32 value = (u32) lua_tointeger(L, -1);
+	lua_pop(L, 1);
+	return value;
+}
+
+f32 CLuaContext::getAsFloat(const c8* name)
+{
+	_get(name);
+	f32 value = (f32) lua_tonumber(L, -1);
+	lua_pop(L, 1);
+	return value;
+}
+
+c8* CLuaContext::getAsString(const c8* name)
+{
+	_get(name);
+	if (_stringValue)
+		free(_stringValue);
+	_stringValue = strdup(lua_tostring(L, -1));
+	lua_pop(L, 1);
+	return _stringValue;
+}
+
+CLuaContext::CLuaContext(const c8* filename) : _stringValue(0)
 {
 	L = lua_open();
 	if (!L)
@@ -108,6 +137,9 @@ CLuaContext::~CLuaContext()
 {
 	if (L)
 		lua_close(L);
+
+	if (_stringValue)
+		free(_stringValue);
 }
 
 }

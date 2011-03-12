@@ -28,7 +28,6 @@ using namespace d3;
 CBarrelLevel::CBarrelLevel() : CLevel()
 {
 	CLuaContext L("scripts/CBarrelLevel");
-	L.get("function f() return a end f()");
 
 	Engine->registerForEvents(this);
 
@@ -43,21 +42,27 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	odeSpaceID = dHashSpaceCreate(0);
 	odeContactGroupID = dJointGroupCreate(0);
 
-//	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/tycho2.jpeg"), 16, 16, 1);
-//	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/yale8.jpeg"), 16, 16, 1);
-	SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture("media/images/hipp2.jpeg"), 128, 64, 1);
-
-#if 0
-	SkyBox = Engine->Smgr->addSkyBoxSceneNode(
-		Engine->Driver->getTexture("media/skybox/sky.jpg"),
-		Engine->Driver->getTexture("media/skybox/sky.jpg"),
-		Engine->Driver->getTexture("media/skybox/sky.jpg"),
-		Engine->Driver->getTexture("media/skybox/sky_front.jpg"),
-		Engine->Driver->getTexture("media/skybox/sky.jpg"),
-		Engine->Driver->getTexture("media/skybox/sky.jpg"),
-		0, 0
-	);
-#endif
+	if (L.getAsBoolean("mode.dome"))
+	{
+		SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture(
+			L.getAsString("dome.texture")),
+			L.getAsInteger("dome.horiRes"),
+			L.getAsInteger("dome.vertRes"),
+			1.1
+		);
+	}
+	else
+	{
+		SkyBox = Engine->Smgr->addSkyBoxSceneNode(
+			Engine->Driver->getTexture("media/skybox/sky.jpg"),
+			Engine->Driver->getTexture("media/skybox/sky.jpg"),
+			Engine->Driver->getTexture("media/skybox/sky.jpg"),
+			Engine->Driver->getTexture("media/skybox/sky_front.jpg"),
+			Engine->Driver->getTexture("media/skybox/sky.jpg"),
+			Engine->Driver->getTexture("media/skybox/sky.jpg"),
+			0, 0
+		);
+	}
 	
 	Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
 	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);

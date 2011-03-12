@@ -32,7 +32,9 @@ class CLuaContext
 {
 private:
 	lua_State *L;
+	c8* _stringValue;
 	int _tryFile(const c8* filename);
+	void _get(const c8* name);
 
 public:
 	CLuaContext(const c8* filename = NULL);
@@ -40,7 +42,10 @@ public:
 
 	bool isValid();
 	int doFile(const c8* filename);
-	void get(const c8* name);
+	bool getAsBoolean(const c8* name);
+	u32 getAsInteger(const c8* name);
+	f32 getAsFloat(const c8* name);
+	c8* getAsString(const c8* name);
 };
 
 }
