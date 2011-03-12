@@ -42,13 +42,13 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	odeSpaceID = dHashSpaceCreate(0);
 	odeContactGroupID = dJointGroupCreate(0);
 
-	if (L.getAsBoolean("mode.dome"))
+	if (L.getAsBoolean("sky.dome"))
 	{
 		SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture(
-			L.getAsString("dome.texture")),
-			L.getAsInteger("dome.horiRes"),
-			L.getAsInteger("dome.vertRes"),
-			1.1
+			L.getAsString("sky.texture")),
+			L.getAsInteger("sky.horiRes"),
+			L.getAsInteger("sky.vertRes"),
+			1.0
 		);
 	}
 	else
