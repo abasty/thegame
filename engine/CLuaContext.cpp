@@ -80,43 +80,39 @@ int CLuaContext::doFile(const c8* filename)
 	return -1;
 }
 
-void CLuaContext::_get(const c8* name)
+int CLuaContext::_get(const c8* name)
 {
 	stringc f("return ");
 	f += name;
-	luaL_loadstring(L, f.c_str()) || lua_pcall(L, 0, 1, 0);
+	return luaL_loadstring(L, f.c_str()) || lua_pcall(L, 0, 1, 0) || lua_isnil(L, -1);
 }
 
-bool CLuaContext::getAsBoolean(const c8* name)
+bool CLuaContext::getAsBoolean(const c8* name, bool defaultValue)
 {
-	_get(name);
-	bool value = (bool) lua_toboolean(L, -1);
+	bool value = _get(name) == 0 ? (bool) lua_toboolean(L, -1) : defaultValue;
 	lua_pop(L, 1);
 	return value;
 }
 
-u32 CLuaContext::getAsInteger(const c8* name)
+u32 CLuaContext::getAsInteger(const c8* name, u32 defaultValue)
 {
-	_get(name);
-	u32 value = (u32) lua_tointeger(L, -1);
+	u32 value = _get(name) == 0 ? (u32) lua_tointeger(L, -1) : defaultValue;
 	lua_pop(L, 1);
 	return value;
 }
 
-f32 CLuaContext::getAsFloat(const c8* name)
+f32 CLuaContext::getAsFloat(const c8* name, f32 defaultValue)
 {
-	_get(name);
-	f32 value = (f32) lua_tonumber(L, -1);
+	f32 value = _get(name) == 0 ? (f32) lua_tonumber(L, -1) : defaultValue;
 	lua_pop(L, 1);
 	return value;
 }
 
-c8* CLuaContext::getAsString(const c8* name)
+c8* CLuaContext::getAsString(const c8* name, const c8* defaultValue)
 {
-	_get(name);
 	if (_stringValue)
 		free(_stringValue);
-	_stringValue = strdup(lua_tostring(L, -1));
+	_stringValue = _get(name) == 0 ? strdup(lua_tostring(L, -1)) : strdup(defaultValue);
 	lua_pop(L, 1);
 	return _stringValue;
 }

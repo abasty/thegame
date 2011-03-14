@@ -34,7 +34,7 @@ private:
 	lua_State *L;
 	c8* _stringValue;
 	int _tryFile(const c8* filename);
-	void _get(const c8* name);
+	int _get(const c8* name);
 
 public:
 	CLuaContext(const c8* filename = NULL);
@@ -42,10 +42,11 @@ public:
 
 	bool isValid();
 	int doFile(const c8* filename);
-	bool getAsBoolean(const c8* name);
-	u32 getAsInteger(const c8* name);
-	f32 getAsFloat(const c8* name);
-	c8* getAsString(const c8* name);
+
+	bool getAsBoolean(const c8* name, bool defaultValue = false);
+	u32 getAsInteger(const c8* name, u32 defaultValue = 0);
+	f32 getAsFloat(const c8* name, f32 defaultValue = 0.0f);
+	c8* getAsString(const c8* name, const c8* defaultValue = "");
 };
 
 }
