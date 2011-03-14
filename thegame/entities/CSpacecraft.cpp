@@ -101,6 +101,9 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
 	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
 
+	_laser1Texture = Engine->Driver->getTexture("media/laser/laser-red-round.png");
+	_laser2Texture = Engine->Driver->getTexture("media/laser/boule-green.png");
+
 	say("buzz");
 }
 
@@ -338,6 +341,12 @@ void CSpacecraft::updateTargets(u32 t)
 		_lockedNode->setPosition(e->node->getAbsolutePosition());
 }
 
+
+void CSpacecraft::addLaser(const vector3df& aPosition, const vector3df& aRotation, ITexture* texture)
+{
+	Engine->Level->markForAddEntity(new CLaser(aPosition, aRotation, texture));
+}
+
 void CSpacecraft::useWeapon()
 {
 	// update ship position
@@ -366,17 +375,18 @@ void CSpacecraft::useWeapon()
 	{
 		// laser direction to the targeted
 		vector3df t = entity->node->getAbsolutePosition();
-		Engine->Level->markForAddEntity(new CLaser(p1, rotation));
-		Engine->Level->markForAddEntity(new CLaser(p2, (t - p2).getHorizontalAngle()));
-		Engine->Level->markForAddEntity(new CLaser(p3, rotation));
-		Engine->Level->markForAddEntity(new CLaser(p4, (t - p4).getHorizontalAngle()));
+
+		addLaser(p1, rotation, _laser1Texture);
+		addLaser(p2, (t - p2).getHorizontalAngle(), _laser2Texture);
+		addLaser(p3, rotation, _laser1Texture);
+		addLaser(p4, (t - p4).getHorizontalAngle(), _laser2Texture);
 	}
 	else
 	{
-		Engine->Level->markForAddEntity(new CLaser(p1, rotation));
-		Engine->Level->markForAddEntity(new CLaser(p2, rotation));
-		Engine->Level->markForAddEntity(new CLaser(p3, rotation));
-		Engine->Level->markForAddEntity(new CLaser(p4, rotation));
+		addLaser(p1, rotation, _laser1Texture);
+		addLaser(p2, rotation, _laser2Texture);
+		addLaser(p3, rotation, _laser1Texture);
+		addLaser(p4, rotation, _laser2Texture);
 	}
 
 

@@ -25,6 +25,7 @@
 using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
+using namespace irr::video;
 using namespace d3;
 
 
@@ -95,10 +96,14 @@ private:
 	ISceneNode* _lockedNode;
 	ISceneNode* _cockpitNode;
 
+	ITexture* _laser1Texture;
+	ITexture* _laser2Texture;
+
 	// speak
 	const c8* _sayBuffer;
 	u32 _sayTime;
 
+	void addLaser(const vector3df& aPosition, const vector3df& aRotation, ITexture* texture);
 	void useWeapon();
 
 	void updateShipNodes();

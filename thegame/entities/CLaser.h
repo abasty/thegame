@@ -16,6 +16,8 @@
 #include "CEntity.h"
 #include "CGame.h"
 
+using namespace irr;
+using namespace irr::video;
 using namespace d3;
 
 class CLaser : public CEntity
@@ -29,7 +31,7 @@ private:
 	u32 _deathTime;
 
 public:
-	CLaser(const vector3df& aPosition, const vector3df& aRotation, const dimension2df& aSize = dimension2df(1, 15), f32 aSpeed = 500);
+	CLaser(const vector3df& aPosition, const vector3df& aRotation, ITexture* texture, const dimension2df& aSize = dimension2df(1, 15), f32 aSpeed = 500);
 	virtual ~CLaser();
 
 	// From CEntity and IStepable
