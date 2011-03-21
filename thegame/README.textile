@@ -10,12 +10,17 @@ h2. Current bugs to work on
 
 h2. Current features to work on
 
+* Déconnecter controle de CSpacecraft pour pouvoir créer d'autres spacecrafts "automatiques"
+## Dans le code actuel: handleevent => faire que ce ne soit que des requetes "tourner", "tirer", etc. _userXXXRequest et les déplacer dans "instructions", dans getInstructions, les appliquer 
+## Les "say" et autres bruits à destination du joueur locaux doivent être déplacer ou remplacer par des effets visuels. Le joeur ne doit recevoir que les feedback sur le spacecraft qu'il controle ou qu'il voit
+## Supprimer la confusion autopilot / pilot non humain. Les NPC ont aussi droit à l'auto-pilot => il y a des Bots dans chacun des appareils pour suppléer le pilote qu'il soit humain ou pas. Le PJ ou PNJ peut activer ou non certains bots.
+
 h3. Engine - Level
 
-* Ajouter scripting lua : on peut charger un fichier qui contient des paramètres et le code C++ peut lire ces paramètres avec des fonctions spécialisées : créer une classe CLuaConfig + des fonctions de lecture (int get("chemin.to.value"), f32 get(), etc. CLuaConfig("filename.luc"). Eventuellement fonctions set() + call() qui permettrait d'exécuter du code Lua. ~CLuaConfig() détruit le contexte Lua associé.
 
 h1. Done
 
+* -Ajouter scripting lua : on peut charger un fichier qui contient des paramètres et le code C++ peut lire ces paramètres avec des fonctions spécialisées : créer une classe CLuaConfig + des fonctions de lecture (int get("chemin.to.value"), f32 get(), etc. CLuaConfig("filename.luc"). Eventuellement fonctions set() + call() qui permettrait d'exécuter du code Lua. ~CLuaConfig() détruit le contexte Lua associé.-
 * -*P0* En release mode (Linux et Win32) il y a un écran blanc au bout d'un moment surtout après un autopilot. Les draw 2D fonctionne correctement.- 
 * -Ajouter sélection avec une carré autour de la cible-
 * -Ajouter verrouillage- / auto-verrouillage
@@ -54,6 +59,7 @@ h2. Gameplay
 * Ajouter sélection des armes
 * Ajouter capacités (HP, fuel, field, etc)
 * Ajouter possibilité de fin du jeu (HP <= 0) avec affichage de cette capacité + nbr de vies ?
+* Se mettre en orbite autour d'un corps (selon les lois de Kepler)
 
 h2. Graphics
 

@@ -13,6 +13,7 @@
 #include "CSpacecraft.h"
 #include "CMeteor.h"
 #include "CLaser.h"
+#include "CLuaContext.h"
 
 using namespace irr;
 using namespace irr::core;
@@ -20,6 +21,8 @@ using namespace d3;
 
 CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _cameraInCockpit(true), _sayBuffer(0), _sayTime(0), velocity(120), healthPoints(100)
 {
+	CLuaContext config("scripts/CSpacecraft");
+
 	Engine->registerForEvents(this);
 	_cursorControl = Engine->Device->getCursorControl();
 	_cursorControl->setPosition(0.5f, 0.5f);
@@ -101,8 +104,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
 	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
 
-	_laser1Texture = Engine->Driver->getTexture("media/laser/laser-red-round.png");
-	_laser2Texture = Engine->Driver->getTexture("media/laser/boule-green.png");
+	_laser1Texture = Engine->Driver->getTexture(config.getAsString("spacecraft.laser1", "media/laser/laser-red-round.png"));
+	_laser2Texture = Engine->Driver->getTexture(config.getAsString("spacecraft.laser2", "media/laser/laser-green-round.png"));
 
 	say("buzz");
 }
@@ -458,6 +461,158 @@ void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instru
 		target = target * _reactorForceInN * instructions.reactor;
 	dBodyAddForce(bodyID, target.X, target.Y, target.Z);
 }
+
+#if 0
+bool CSpacecraftPilotHuman::handleEvent(const SEvent& event)
+{
+	static u32 lastSpaceTime = -10000;
+
+	if (Engine->Timer->isStopped())
+	{
+		_userWeaponRequest = false;
+		return false;
+	}
+
+	switch (event.EventType)
+	{
+		case EET_KEY_INPUT_EVENT:
+		{
+			if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
+			{
+				const u32 doubleKeyTapTime = 250;
+				u32 t = Engine->Timer->getRealTime();
+
+				if ((t - lastSpaceTime) < doubleKeyTapTime)
+				{
+					if (_autoPilot.activated)
+						say("autopilot-deactivated");
+					_autoPilot.activated = false;
+				}
+				else
+				{
+					bool lastActivated = _autoPilot.activated;
+					_autoPilot.activated = true;
+					_cameraForShip = false;
+					CEntity* e = (CEntity*) _targetEntity.getLink();
+					if (e && e != _autoPilot.goalEntity.getLink())
+					{
+						_autoPilot.goalEntity.setLink(_targetEntity.getLink());
+						say("new-goal", doubleKeyTapTime);
+					}
+					if (!lastActivated)
+						say("autopilot-activated", doubleKeyTapTime);
+				}
+				lastSpaceTime = t;
+				return true;
+			}
+			else if (event.KeyInput.Key == KEY_LSHIFT && event.KeyInput.PressedDown)
+			{
+				_cameraForShip = !_cameraForShip;
+				if (_cameraForShip)
+				{
+					if (_autoPilot.activated)
+						say("autopilot-deactivated");
+					_cursorControl->setPosition(0.5f, 0.5f);
+					_autoPilot.activated = false;
+				}
+				return true;
+			}
+			else if (event.KeyInput.Key == KEY_LCONTROL)
+			{
+				_userWeaponRequest = event.KeyInput.PressedDown;
+				return true;
+			}
+			else if (event.KeyInput.Key == KEY_UP)
+			{
+				event.KeyInput.PressedDown ? _userReactorRequest = 1.0f : _userReactorRequest = 0.0f;
+				return true;
+			}
+			else if (event.KeyInput.Key == KEY_DOWN)
+			{
+				event.KeyInput.PressedDown ? _userReactorRequest = -1.0f : _userReactorRequest = 0.0f;
+				return true;
+			}
+			else if (event.KeyInput.Key == KEY_KEY_B && event.KeyInput.PressedDown)
+			{
+				say("buzz");
+			}
+			else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown && _cameraForShip)
+			{
+				_cameraInCockpit = !_cameraInCockpit;
+			}
+			return false;
+		}
+
+		case EET_MOUSE_INPUT_EVENT:
+		{
+			if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
+			{
+				mousePosition = _cursorControl->getRelativePosition();
+				return true;
+			}
+			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
+			{
+				_lockedEntity.setLink(_targetEntity.getLink());
+				if (_lockedEntity.getLink())
+					say("targetlocked");
+				return true;
+			}
+			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
+			{
+				_userWeaponRequest = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
+				return true;
+			}
+			return false;
+		}
+
+		default:
+			return false;
+			break;
+	}
+
+	return false;
+}
+
+void CSpacecraftPilotHuman::getInstructions(CSpacecraft* spacecraft, SSpacecraftInstructions& intructions)
+{
+	// get control from mouse / keyboard
+	if (spacecraft->_cameraForShip)
+	{
+		instructions.xyShip = vector2df((mousePosition.Y - 0.5f) * 2, (mousePosition.X - 0.5f) * 2);
+		instructions.xyAim = vector2df(0.0f, 0.0f);
+	}
+	else
+	{
+		instructions.xyShip = vector2df(0.0f, 0.0f);
+		instructions.xyAim = vector2df((mousePosition.Y - 0.5f) * 2, (mousePosition.X - 0.5f) * 2);
+	}
+	instructions.reactor = _userReactorRequest;
+
+	if (_autoPilot.activated)
+	{
+		// TODO: orbital parameters see http://math.15873.pagesperso-orange.fr/IntCercl.html
+
+		CEntity* e = (CEntity*) _autoPilot.goalEntity.getLink();
+		if (e)
+			_autoPilot.target = e->node->getAbsolutePosition();
+
+		vector3df v(_autoPilot.target - node->getAbsolutePosition());
+		matrix4 M;
+		M.setRotationDegrees(_shipNodeXY->getAbsoluteTransformation().getRotationDegrees());
+		M.inverseRotateVect(v);
+		f32 angleY = copysignf(acosf(v.Z / sqrtf(v.X * v.X + v.Z * v.Z)) * RADTODEG, v.X);
+		f32 angleX = copysignf(acosf(v.Z / sqrtf(v.Y * v.Y + v.Z * v.Z)) * RADTODEG, v.Y);
+		if (isnan(angleY))
+			angleY = 0.0f;
+		if (isnan(angleX))
+			angleX = 0.0f;
+		const f32 speedCoeffecient = 1.0f / 2.0f;
+		const f32 angleMax = _rotateSpeedInDegreesByFrame * speedCoeffecient;
+		instructions.xyShip.Y = fabsf(angleY) > angleMax ? copysignf(speedCoeffecient, v.X) : angleY / _rotateSpeedInDegreesByFrame;
+		instructions.xyShip.X = fabsf(angleX) > angleMax ? -copysignf(speedCoeffecient, v.Y) : -angleX / _rotateSpeedInDegreesByFrame;
+	}
+}
+#endif
 
 void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 {

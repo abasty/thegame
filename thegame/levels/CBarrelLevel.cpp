@@ -27,7 +27,7 @@ using namespace d3;
 
 CBarrelLevel::CBarrelLevel() : CLevel()
 {
-	CLuaContext L("scripts/CBarrelLevel");
+	CLuaContext config("scripts/CBarrelLevel");
 
 	Engine->registerForEvents(this);
 
@@ -42,12 +42,12 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	odeSpaceID = dHashSpaceCreate(0);
 	odeContactGroupID = dJointGroupCreate(0);
 
-	if (L.getAsBoolean("sky.dome"))
+	if (config.getAsBoolean("sky.dome"))
 	{
 		SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture(
-			L.getAsString("sky.texture")),
-			L.getAsInteger("sky.horiRes"),
-			L.getAsInteger("sky.vertRes"),
+			config.getAsString("sky.texture")),
+			config.getAsInteger("sky.horiRes"),
+			config.getAsInteger("sky.vertRes"),
 			1.0
 		);
 	}
