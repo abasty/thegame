@@ -29,7 +29,7 @@ namespace d3
 class CEntity : implements IStepable, public CAnchor
 {
 private:
-	void addBody(const dMass *mass);
+	void addBody(const dMass *mass, ISceneNode* sceneNode);
 	bool markedForRemoval;
 
 public:

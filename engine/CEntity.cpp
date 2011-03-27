@@ -28,18 +28,17 @@ CEntity::~CEntity()
 		dBodyDestroy(bodyID);
 }
 
-void CEntity::addBody(const dMass *mass)
+void CEntity::addBody(const dMass *mass, ISceneNode* sceneNode)
 {
 	// create the ODE body
 	bodyID = dBodyCreate(Engine->Level->odeWorldID);
 	
 	// Set body position from irrlicht node.
-	// TODO: This is ok for top level nodes => only top level nodes can have bodies...
-	const core::vector3df position = node->getPosition();
+	const core::vector3df position = sceneNode->getAbsolutePosition();
 	dBodySetPosition(bodyID, (dReal) position.X, (dReal) position.Y, (dReal) position.Z);
 
 	// Set body rotation from irrlicht node.
-	core::quaternion irrQuaternion(node->getRotation() * core::DEGTORAD);
+	core::quaternion irrQuaternion(sceneNode->getAbsoluteTransformation().getRotationDegrees() * core::DEGTORAD);
 	dQuaternion odeQuaternion = { irrQuaternion.W, irrQuaternion.X, irrQuaternion.Y, irrQuaternion.Z };
 	dBodySetQuaternion(bodyID, odeQuaternion);
 
@@ -77,7 +76,7 @@ void CEntity::addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDB
 	{
 		dMass mass;
 		dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-		addBody(&mass);
+		addBody(&mass, sceneNode);
 	}
 
 	// if we want that geometry collisions to impact forces, then link geometry and body

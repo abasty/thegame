@@ -10,6 +10,7 @@ h2. Current bugs to work on
 
 h2. Current features to work on
 
+* Créer une nouvelle classe CSpacecraft2 plutôt que de modifier CSPacecraft. Ajouter un objet dans le CBarrelLevel
 * Déconnecter controle de CSpacecraft pour pouvoir créer d'autres spacecrafts "automatiques"
 ## Dans le code actuel: handleevent => faire que ce ne soit que des requetes "tourner", "tirer", etc. _userXXXRequest et les déplacer dans "instructions", dans getInstructions, les appliquer 
 ## Les "say" et autres bruits à destination du joueur locaux doivent être déplacer ou remplacer par des effets visuels. Le joeur ne doit recevoir que les feedback sur le spacecraft qu'il controle ou qu'il voit

@@ -48,6 +48,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	S.setScale(4.0);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, R);
 	Engine->Smgr->getMeshManipulator()->transform(mesh, S);
+
 	_shipNodeZ = Engine->Smgr->addMeshSceneNode(mesh, _shipNodeXY, getNodeID());
 	_shipNodeZ->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
 	_shipNodeZ->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));

@@ -20,6 +20,7 @@
 
 #include "CMeteor.h"
 #include "CSpacecraft.h"
+#include "CSpaceship.h"
 #include "CShuttle.h"
 #include "CLaser.h"
 
@@ -35,6 +36,7 @@ class CBarrelLevel : public CLevel, implements IEventHandler
 private:
 	CSpacecraft* _spacecraft;
 	CShuttle* _shuttle;
+	CSpaceship* _spaceship;
 	video::ITexture* _aim;
 	gui::IGUIFont* _scoreFont;
 	ITexture* _menu;

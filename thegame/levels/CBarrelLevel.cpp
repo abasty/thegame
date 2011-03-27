@@ -74,6 +74,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	CMeteor::shared = new CMeteorShared();
 	markForAddEntity(_spacecraft = new CSpacecraft());
 	markForAddEntity(_shuttle = new CShuttle());
+	markForAddEntity(_spaceship = new CSpaceship());
 	
 	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)
