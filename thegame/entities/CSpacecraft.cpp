@@ -19,7 +19,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _cameraInCockpit(true), _sayBuffer(0), _sayTime(0), velocity(120), healthPoints(100)
+CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _cameraInCockpit(true), _sayBuffer(0), _sayTime(0), velocity(52), healthPoints(100)
 {
 	CLuaContext config("scripts/CSpacecraft");
 

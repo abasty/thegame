@@ -8,7 +8,7 @@
 #include "CSpaceship.h"
 #include "CLuaContext.h"
 
-CSpaceship::CSpaceship() : CEntity(), velocity(100), healthPoints(100)
+CSpaceship::CSpaceship(const vector3df& position) : CEntity(), velocity(50), healthPoints(100)
 {
 //	CLuaContext config("scripts/CSpaceship");
 
@@ -17,7 +17,7 @@ CSpaceship::CSpaceship() : CEntity(), velocity(100), healthPoints(100)
 
 	// The entity node defines only the position of the spaceship (empty node)
 	node = Engine->Smgr->addEmptySceneNode(0, 0);
-	node->setPosition(vector3df(0.0f, -50.0f, -300.0f));
+	node->setPosition(position);
 
 	// The aim node
 	_aimNode = Engine->Smgr->addEmptySceneNode(node, 0);
@@ -38,10 +38,12 @@ CSpaceship::CSpaceship() : CEntity(), velocity(100), healthPoints(100)
 	_shipNodeZ->setMaterialType(video::EMT_REFLECTION_2_LAYER);
 
 	// go the reverse way
-	_shipNodeXY->setRotation(vector3df(0, 180, 0));
+	// FIXME: the physics will not update the right node (ie node in place of  _shipNodeXY and _shipNodeZ)
+	// FIXME: There is a design flaw here.
+	_shipNodeXY->setRotation(vector3df(0, 90, 0));
 
 	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
-	// TODO: update recursively from the node to the body node
+	// FIXME: physics will not preserve the ship UP vector
 	node->updateAbsolutePosition();
 	_shipNodeXY->updateAbsolutePosition();
 	_shipNodeZ->updateAbsolutePosition();

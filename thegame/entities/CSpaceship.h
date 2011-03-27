@@ -41,7 +41,7 @@ public:
 	f32 velocity;
 	u32 healthPoints;
 
-	CSpaceship();
+	CSpaceship(const vector3df& position);
 	virtual ~CSpaceship();
 
 	virtual void beforeStep(u32 t);

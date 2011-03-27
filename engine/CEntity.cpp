@@ -16,7 +16,7 @@
 namespace d3
 {
 
-CEntity::CEntity() : markedForRemoval(false), node(0), bodyID(0), geomID(0)
+CEntity::CEntity() : _markedForRemoval(false), node(0), bodyID(0), geomID(0)
 {
 }
 
@@ -28,28 +28,19 @@ CEntity::~CEntity()
 		dBodyDestroy(bodyID);
 }
 
-void CEntity::addBody(const dMass *mass, ISceneNode* sceneNode)
+void CEntity::recurseUpdateAbsolutePosition(ISceneNode* currentNode)
 {
-	// create the ODE body
-	bodyID = dBodyCreate(Engine->Level->odeWorldID);
-	
-	// Set body position from irrlicht node.
-	const core::vector3df position = sceneNode->getAbsolutePosition();
-	dBodySetPosition(bodyID, (dReal) position.X, (dReal) position.Y, (dReal) position.Z);
+	if (currentNode == 0)
+		return;
 
-	// Set body rotation from irrlicht node.
-	core::quaternion irrQuaternion(sceneNode->getAbsoluteTransformation().getRotationDegrees() * core::DEGTORAD);
-	dQuaternion odeQuaternion = { irrQuaternion.W, irrQuaternion.X, irrQuaternion.Y, irrQuaternion.Z };
-	dBodySetQuaternion(bodyID, odeQuaternion);
+	if (currentNode == node)
+	{
+		currentNode->updateAbsolutePosition();
+		return;
+	}
 
-	// Set body default mass from BBox and default weight
-	dBodySetMass(bodyID, mass);
-
-	// Set body data to a pointer to the irrlicht node
-	dBodySetData(bodyID, (void*) this);
-
-	// Add the body to the list of bodies to manage
-	//Engine->Level->EntitiesWithBodies.push_back(this);
+	recurseUpdateAbsolutePosition(currentNode->getParent());
+	currentNode->updateAbsolutePosition();
 }
 
 void CEntity::addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
@@ -59,7 +50,12 @@ void CEntity::addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDB
 		sceneNode = node;
 
 	// update the node
+//	recurseUpdateAbsolutePosition(sceneNode);
 	sceneNode->updateAbsolutePosition();
+
+	const core::vector3df position = sceneNode->getAbsolutePosition();
+	core::quaternion irrQuaternion(sceneNode->getAbsoluteTransformation().getRotationDegrees() * core::DEGTORAD);
+	dQuaternion odeQuaternion = { irrQuaternion.W, irrQuaternion.X, irrQuaternion.Y, irrQuaternion.Z };
 
 	// get the bounding box of the node
 	const core::vector3df boundingBoxExtent = sceneNode->getTransformedBoundingBox().getExtent();
@@ -68,23 +64,27 @@ void CEntity::addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDB
 	if (space)
 	{
 		geomID = dCreateBox(space, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
+		dGeomSetPosition(geomID, (dReal) position.X, (dReal) position.Y, (dReal) position.Z);
+		dGeomSetRotation(geomID, odeQuaternion);
 		dGeomSetData(geomID, (void*) this);
+
 	}
 
 	// if the entity has a mass then create a body to manage velocity, forces, etc.
 	if (total_mass > 0)
 	{
+		bodyID = dBodyCreate(Engine->Level->odeWorldID);
 		dMass mass;
 		dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
-		addBody(&mass, sceneNode);
+		dBodySetMass(bodyID, &mass);
+		dBodySetPosition(bodyID, (dReal) position.X, (dReal) position.Y, (dReal) position.Z);
+		dBodySetQuaternion(bodyID, odeQuaternion);
+		dBodySetData(bodyID, (void*) this);
 	}
 
 	// if we want that geometry collisions to impact forces, then link geometry and body
 	if (geomID && bodyID && collisionFeedback == ECF_ACTIVE)
-	{
 		dGeomSetBody(geomID, bodyID);
-	}
-
 }
 
 void CEntity::addBodyAndGeom(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
@@ -123,12 +123,12 @@ void CEntity::updateGeomFromNode()
 
 void CEntity::markForRemoval()
 {
-	markedForRemoval = true;
+	_markedForRemoval = true;
 }
 
 bool CEntity::isMarkedForRemoval()
 {
-	return markedForRemoval;
+	return _markedForRemoval;
 }
 
 
