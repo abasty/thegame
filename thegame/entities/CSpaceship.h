@@ -30,11 +30,14 @@ private:
 	f32 _massInKg;
 	f32 _reactorForceInN;
 	f32 _rotateSpeedInDegreesByFrame;
+	dJointID _reactorZ;
+	dJointID _reactorXY;
+	dJointID _gyroscope;
 
 	// Scene graph
-	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
+/*	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
 	ISceneNode* _shipNodeXY;				// The ship node that defines XY rotation (empty node), i.e the direction
-	ISceneNode* _shipNodeZ;					// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
+	ISceneNode* _shipNodeZ;					// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation*/
 
 public:
 	// Charateristics
