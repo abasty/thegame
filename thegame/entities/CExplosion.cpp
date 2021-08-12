@@ -38,13 +38,13 @@ CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture* t
 	node->setMaterialTexture(0, texture);
 	node->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 
-	irrklang::ISound* snd = Engine->Sound->play3D("media/sound/explosion.wav", position, false, true);
+	/* irrklang::ISound* snd = Engine->Sound->play3D("media/sound/explosion.wav", position, false, true);
 	if (snd)
 	{
 		snd->setMinDistance(100.0f);
 		snd->setIsPaused(false);
 		snd->drop();
-	}
+	}*/
 }
 
 CExplosion::~CExplosion()

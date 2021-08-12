@@ -228,14 +228,14 @@ CEngine::CEngine(int argc, char* argv[])
 	}
 
 	// Add local folders for dev phase
-	FileSystem->addFolderFileArchive(".");
-	FileSystem->addFolderFileArchive("media");
+	FileSystem->addFileArchive(".", true, true, irr::io::EFAT_FOLDER);
+	FileSystem->addFileArchive("media", true, true, irr::io::EFAT_FOLDER);
 
 	// Add media zip files for prod phase
 	baseDirectory = FileSystem->getAbsolutePath(FileSystem->getFileDir(ArgV[0]));
-	bool mediaLoaded = FileSystem->addZipFileArchive("main.d3");
+	bool mediaLoaded = FileSystem->addFileArchive("main.d3", true, true, irr::io::EFAT_ZIP);
 	if (!mediaLoaded)
-		mediaLoaded = FileSystem->addZipFileArchive((baseDirectory + "/main.d3").c_str());
+		mediaLoaded = FileSystem->addFileArchive((baseDirectory + "/main.d3").c_str(), true, true, irr::io::EFAT_ZIP);
 	if (!mediaLoaded)
 		Device->getLogger()->log("No media file archive found.", ELL_WARNING);
 
@@ -253,7 +253,7 @@ CEngine::~CEngine()
 {
 	Device->closeDevice();
 	Device->drop();
-	Sound->drop();
+	// Sound->drop();
 	fputs("\n", stdout);
 	fflush(stdout);
 }
@@ -321,7 +321,7 @@ void* CEngine::loadMediaFile(const c8* fn)
 	// if a archive is loaded add it to the FileSystems..
 	if (extension == ".d3")
 	{
-		Device->getFileSystem()->addZipFileArchive(filename.c_str ());
+		Device->getFileSystem()->addFileArchive(filename.c_str (), true, true, irr::io::EFAT_ZIP);
 		return 0;
 	}
 
@@ -418,7 +418,7 @@ CEntity* CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
 	CEntity* e = 0;
 	ISceneNode* collidedNode = Collisions->getSceneNodeFromRayBB(ray, id);
 	if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
-		e = (CEntity*) collidedNode->getUserData();
+		e = (CEntity*) collidedNode; //->getUserData();
 	return e;
 }
 
@@ -427,10 +427,12 @@ void CEngine::say2D(const c8* voice, const c8* textID)
 {
 	c8 fileName[1024];
 	snprintf(fileName, 1024, "media/voices/%s-%s.wav", voice, textID);
+#if 0
 	if (Engine->FileSystem->existFile(fileName))
 		Engine->Sound->play2D(fileName);
 	else
 		Engine->Device->getLogger()->log("Sound missing", fileName, ELL_ERROR);
+#endif
 }
 
 void CEngine::exitLoop(s32 status)

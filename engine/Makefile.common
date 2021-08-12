@@ -95,9 +95,9 @@ $(CURDIR)/scripts/%.luc : %.lua
 	$(LUAC) -s -o $@ $<
 
 # Pre-built libraries
-$(OBJECTS_DIR)/libIrrKlang.so : $(ENGINE_DIR)/linux/irrklang/lib/libIrrKlang.so
-	@echo Copying $@
-	cp $< $@
+# $(OBJECTS_DIR)/libIrrKlang.so : $(ENGINE_DIR)/linux/irrklang/lib/libIrrKlang.so
+# 	@echo Copying $@
+# 	cp $< $@
 
 $(OBJECTS_DIR)/irrKlang.dll : $(ENGINE_DIR)/win32/irrklang/bin/irrKlang.dll
 	@echo Copying $@
@@ -136,7 +136,7 @@ debug release: $(OBJECTS_DIR)/$(GAME_NAME).sh
 
 # Pre-built libraries
 win32: $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll
-debug release: $(OBJECTS_DIR)/libIrrKlang.so
+# debug release: $(OBJECTS_DIR)/libIrrKlang.so
 
 # Voices
 win32 debug release : $(OBJECTS_VOICES)

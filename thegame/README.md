@@ -4,7 +4,7 @@ Build
 Les dépendances suivantes sont à installer :
 
 ```
-$ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev
+$ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev espeak
 ```
 
 Compiler d'abord l'_engine_ :

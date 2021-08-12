@@ -41,7 +41,7 @@ int CLuaContext::_tryFile(const c8* filename)
 	if (!rf.file)
 		return -1;
 
-	status = lua_load(L, lua_IReadFile_reader, (void*) &rf, filename) || lua_pcall(L, 0, 0, 0);
+	status = lua_load(L, lua_IReadFile_reader, (void*) &rf, filename, NULL) || lua_pcall(L, 0, 0, 0);
 
 	if (status)
 	{
@@ -119,7 +119,7 @@ c8* CLuaContext::getAsString(const c8* name, const c8* defaultValue)
 
 CLuaContext::CLuaContext(const c8* filename) : _stringValue(0)
 {
-	L = lua_open();
+	L = luaL_newstate();
 	if (!L)
 		return;
 

@@ -32,7 +32,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	Engine->registerForEvents(this);
 
 	Engine->Device->getCursorControl()->setVisible(false);
-	
+
 	// FIXME First texture sometimes fails to load correctly
 	_aim = Engine->Driver->getTexture("media/particles/aim.bmp");
 	_menu = Engine->Driver->getTexture("media/menu/pause.png");
@@ -63,28 +63,28 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 			0, 0
 		);
 	}
-	
+
 	Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
 	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);
 	lightNode->setLightType(video::ELT_DIRECTIONAL);
 	lightNode->setRotation(vector3df(0, 120, 0));
-	
-//	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000)); 
-		
+
+//	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000));
+
 	CMeteor::shared = new CMeteorShared();
 	markForAddEntity(_spacecraft = new CSpacecraft());
 	markForAddEntity(_shuttle = new CShuttle());
 //	markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0f, -120.0f)));
 	markForAddEntity(new CSpaceship(vector3df(0.0, -50.0f, -300.0f)));
 //	markForAddEntity(new CSpaceship(vector3df(80.0, -50.0f, -250.0f)));
-	
-	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
+
+	/* irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)
 	{
 		snd->setVolume(0.1);
 		snd->drop();
-	}
-	
+	} */
+
 	_scoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");
 }
 
@@ -119,7 +119,7 @@ void CBarrelLevel::step(u32 t)
 {
 	// Nothing more to do for now !
 	CLevel::step(t);
-}	
+}
 
 void CBarrelLevel::draw()
 {
@@ -164,7 +164,7 @@ void CBarrelLevel::draw()
 	matrix4 m;
 	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
 	vector3df position = spacecraft->node->getPosition();
-	     
+
 	vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
 	vector3df toY = vector3df(0, 1, 0);			// look forward node relative
 	vector3df toX = vector3df(1, 0, 0);			// look forward node relative
@@ -173,15 +173,15 @@ void CBarrelLevel::draw()
 	m.transformVect(toY);
 	toY = toY.normalize();
 	m.transformVect(toX);
-	toX = toX.normalize(); 
-	
+	toX = toX.normalize();
+
 	video::SMaterial mat;
 	mat.Lighting=false;
 	Engine->Driver->setMaterial(mat);
 	Engine->Driver->setTransform(video::ETS_WORLD, core::matrix4());
-	
-	Engine->Driver->draw3DLine(position,position + toZ * 100, video::SColor(255, 0, 0, 255)); 	
-	Engine->Driver->draw3DLine(position,position + toY * 10, video::SColor(255, 0, 255, 0)); 	
+
+	Engine->Driver->draw3DLine(position,position + toZ * 100, video::SColor(255, 0, 0, 255));
+	Engine->Driver->draw3DLine(position,position + toY * 10, video::SColor(255, 0, 255, 0));
 	Engine->Driver->draw3DLine(position,position + toX * 10, video::SColor(255, 255, 0, 0));
 */
 

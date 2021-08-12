@@ -55,7 +55,7 @@ CLevel::~CLevel()
 	Engine->Driver->setMaterial(m);
 	Engine->Driver->removeAllTextures();
 	Engine->Driver->removeAllHardwareBuffers();
-	Engine->Sound->removeAllSoundSources();
+	// Engine->Sound->removeAllSoundSources();
 	AnimatedModels.clear();
 
 	if(odeHitboxesSpaceID)

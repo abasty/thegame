@@ -1,2 +1,4 @@
 thegame/build
 engine/all.h.gch/all.debug.h.gch
+*.luc
+*.wav

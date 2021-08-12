@@ -74,7 +74,7 @@ void CSpaceship::beforeStep(u32 t)
 {
 	static u32 lastT = 0;
 
-	vector3df position = node->getAbsolutePosition();
+	// vector3df position = node->getAbsolutePosition();
 	// roll computation
 
 	// absolute vector for the target up vector
@@ -131,5 +131,3 @@ void CSpaceship::collision(CEntity* e)
 {
 	Engine->Device->getLogger()->log("### Collision");
 }
-
-

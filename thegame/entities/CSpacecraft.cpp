@@ -30,7 +30,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
 	_massInKg = 1e+3f;
 	_reactorForceInN = _massInKg * 100.0f;		// this will give a 100 m.s-2 acceleration each time applied
-	 	
+
 	// The entity node defines only the position of the spacecraft (empty node)
 	node = Engine->Smgr->addEmptySceneNode(0, 0);
 
@@ -61,7 +61,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	_lightNode = Engine->Smgr->addLightSceneNode(_shipNodeXY, vector3df(0.0, 0.0, -30.0));
 	_lightNode->setID(0);
 	_lightNode->setLightType(video::ELT_SPOT);
-	video::SLight& ligthData = _lightNode->getLightData(); 
+	video::SLight& ligthData = _lightNode->getLightData();
 	ligthData.AmbientColor = video::SColor(0);
 	ligthData.DiffuseColor = video::SColor(0xFF8080FF);
 	ligthData.SpecularColor = video::SColor(0xFF8080FF);
@@ -243,7 +243,7 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 			return false;
 			break;
 	}
-	
+
 	return false;
 }
 
@@ -294,7 +294,7 @@ void CSpacecraft::updateCameraAndCockpitNodes()
 
 	// update sound listener position TODO: Add the velocity
 	p = _cameraNode->getAbsolutePosition();
-	Engine->Sound->setListenerPosition(p, _cameraNode->getTarget() - p, vector3df(0), _cameraNode->getUpVector() - p);
+	// Engine->Sound->setListenerPosition(p, _cameraNode->getTarget() - p, vector3df(0), _cameraNode->getUpVector() - p);
 }
 
 // TODO: provide this function in the framework (CEngine)
@@ -394,12 +394,12 @@ void CSpacecraft::useWeapon()
 	}
 
 
-	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+	/* irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
 	if (snd)
 	{
 		snd->setVolume(0.2);
 		snd->drop();
-	}
+	}*/
 }
 
 void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions& instructions)
@@ -703,4 +703,3 @@ void CSpacecraft::collision(CEntity* e)
 			healthPoints = 0;
 	}
 }
-
