@@ -1,7 +1,7 @@
 //
 // C++ Implementation: D3
 //
-// Description: 
+// Description:
 //
 //
 // Author: Alain Basty <alain.basty@free.fr>, (C) 2008

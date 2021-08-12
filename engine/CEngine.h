@@ -13,7 +13,7 @@
 #define CENGINE_H_
 
 #include "irrlicht.h"
-#include "irrKlang.h"
+// TODO: #include "irrKlang.h"
 #include "ode/ode.h"
 
 #include "CLevel.h"
@@ -51,15 +51,15 @@ class CEngine : public ILoop
 		int Height;
 		CLevel* Level;
 
-		
+
 		CEngine(int argc, char* argv[]);
 		virtual ~CEngine();
-				
+
 		void* loadMediaFile(const c8* fn);
-		
+
 		int ArgC;
 		char** ArgV;
-		
+
 		// ILoop
 		virtual s32 runLoop();
 		virtual void exitLoop(s32 status = -1);

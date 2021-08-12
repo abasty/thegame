@@ -37,6 +37,8 @@ class CCoreEventReceiver : public IEventReceiver
  		};
 };
 
+#if 0
+
 // classes to access irrlicht file system from irrklang
 class CIrrlichtFileReader : public IFileReader
 {
@@ -94,6 +96,7 @@ public:
 	}
 };
 
+#endif
 
 CEngine::CEngine(int argc, char* argv[])
 {
@@ -101,7 +104,7 @@ CEngine::CEngine(int argc, char* argv[])
 	f32 Scale = 1.0;
 	bool fullscreen = false;
 	core::stringc baseDirectory;
-	
+
 	const struct option long_options[] =
 	{
 		{"geometry", 1, 0, 'g'},
@@ -109,10 +112,10 @@ CEngine::CEngine(int argc, char* argv[])
 		{"soft-rendering", 0, 0, 'b' },
 		{0, 0, 0, 0}
 	};
-	
+
 	int c;
 	int option_index;
-	
+
 	Engine = this;
 	Driver = 0;
 	Device = 0;
@@ -160,7 +163,7 @@ CEngine::CEngine(int argc, char* argv[])
 				break;
 		}
 	}
-	
+
 	// TODO Enable Shadows
 /*	Device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
 		16, fullscreen, false, false, new CCoreEventReceiver());*/
@@ -177,6 +180,7 @@ CEngine::CEngine(int argc, char* argv[])
 	if (Device == 0)
 		return; // could not create selected Driver.
 
+#if 0
 	// Open Sound and link to irrlicht file system
 	Sound = createIrrKlangDevice();
 	if (Sound == 0)
@@ -184,6 +188,7 @@ CEngine::CEngine(int argc, char* argv[])
 	CIrrlichtFileFactory* fileFactory = new CIrrlichtFileFactory(Device->getFileSystem());
 	Sound->addFileFactory(fileFactory);
 	fileFactory->drop();
+#endif
 
 	// Open ODE physics engine
 	dInitODE2(0);
@@ -206,10 +211,10 @@ CEngine::CEngine(int argc, char* argv[])
 			core::stringc extension;
 			core::getFileNameExtension ( extension, filename );
 			extension.make_lower();
-			
+
 			printf("Loading %s\n", filename.c_str());
 			loadMediaFile(filename.c_str());
-			if (LastLoadedModel && Scale != 1.0) 
+			if (LastLoadedModel && Scale != 1.0)
 			{
 				LastLoadedModel->setScale(core::vector3df(Scale, Scale, Scale));
 			}
@@ -229,18 +234,18 @@ CEngine::CEngine(int argc, char* argv[])
 	// Add media zip files for prod phase
 	baseDirectory = FileSystem->getAbsolutePath(FileSystem->getFileDir(ArgV[0]));
 	bool mediaLoaded = FileSystem->addZipFileArchive("main.d3");
-	if (!mediaLoaded)	
+	if (!mediaLoaded)
 		mediaLoaded = FileSystem->addZipFileArchive((baseDirectory + "/main.d3").c_str());
 	if (!mediaLoaded)
 		Device->getLogger()->log("No media file archive found.", ELL_WARNING);
-		
+
 //	FileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
-	
+
 	// NOTE: we can change "time speed" for replay action
 	//Timer->setSpeed(0.5);
 
 	FrameNextTime = Timer->getRealTime();
-	
+
 //	init(Timer->getTime());
 }
 
@@ -275,7 +280,7 @@ void CEngine::updateGeoms(void)
 	for(iter = Geoms.begin(); iter != Geoms.end(); iter++)
 	{
 		(*iter)->update();
-		
+
 	}*/
 }
 
@@ -392,7 +397,7 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 
 		int n = dCollide(o1, o2, 1, &contact, sizeof(dContactGeom));
 		// add these contact points to the simulation ...
-		
+
 		if (n > 0)
 		{
 			ISceneNode* node1 = (ISceneNode*) dGeomGetData(o1);
@@ -402,7 +407,7 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 				code = code + node1->getName() + " " + node2->getName();
 			else
 				code = code + node2->getName() + " " + node1->getName();
-				
+
 			// ### Call hitbox collision callback
 		}
 	}
@@ -453,11 +458,11 @@ s32 CEngine::runLoop()
 			continue;
 		}
 		FrameNextTime = Timer->getRealTime() + dt_ms;
-		
+
 		// Step current level
 		if (!Timer->isStopped())
 			Level->step(Timer->getTime());
-		
+
 		// TODO: here we can jump over frames if needed
 		if (!isRunning)
 			break;

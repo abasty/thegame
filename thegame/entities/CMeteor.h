@@ -52,7 +52,7 @@ public:
 		ET_END_TIME_REACHED,
 		ET_BIG_COLLISION,
 	};
-	
+
 	enum E_STATE {
 		ES_ALIVE,
 		ES_FIRED,

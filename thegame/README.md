@@ -1,3 +1,17 @@
+Build
+=====
+
+Les dépendances suivantes sont à installer :
+
+```
+$ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev
+```
+
+Compiler d'abord l'_engine_ :
+
+```
+```
+
 TODO (Now)
 ==========
 

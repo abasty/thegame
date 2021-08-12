@@ -21,7 +21,7 @@ using namespace irr::core;
 
 namespace d3
 {
-	
+
 class CAutomata;
 
 // The CAutomataGraph class just implements static automata graph in a more
@@ -66,7 +66,7 @@ public:
 	CAutomata(SAutomataRecord* automataRecords, IAutomata* automataInterface);
 
 	virtual ~CAutomata();
-	
+
 	virtual void transition(s32 delta, void* data = 0);
 	virtual s32 getState();
 };

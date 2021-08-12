@@ -41,16 +41,16 @@ public:
 	ISceneNode* node;
 	dBodyID bodyID;
 	dGeomID geomID;
-	
+
 	CEntity();
 	virtual ~CEntity();
-	
+
 	void recurseUpdateAbsolutePosition(ISceneNode* currentNode);
 	void addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
 	void addBodyAndGeom(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode = 0);
 	void updateNodeFromPhysics();
 	void updateGeomFromNode();
-	
+
 	void markForRemoval();
 	bool isMarkedForRemoval();
 

@@ -121,7 +121,7 @@ public:
 
 	f32 velocity;
 	u32 healthPoints;
-	
+
 	CSpacecraft();
 	virtual ~CSpacecraft();
 
@@ -129,12 +129,12 @@ public:
 
 	virtual void beforeStep(u32 t);
 	virtual CEntity* collide(u32 t) { return 0; };
-	virtual void collision(CEntity* e);	
+	virtual void collision(CEntity* e);
 	virtual void step(u32 t);
 
 	virtual u32 getType() { return CGame::EET_SPACECRAFT; };
 	virtual u32 getNodeID() { return CGame::ENID_SPACECRAFT; };
-	
+
 	void updateCamera();
 };
 

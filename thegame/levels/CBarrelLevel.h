@@ -54,4 +54,3 @@ public:
 };
 
 #endif // BARRELLEVEL_H_
-

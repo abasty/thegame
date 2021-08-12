@@ -63,5 +63,3 @@ void CIntroLevel::draw()
 		0, 0, true
 	);
 }
-
-
