@@ -7,71 +7,65 @@ Current bugs to work on
 Current features to work on
 ---------------------------
 
--   Créer une nouvelle classe CSpacecraft2 plutôt que de modifier
-    CSPacecraft. Ajouter un objet dans le CBarrelLevel
--   Déconnecter controle de CSpacecraft pour pouvoir créer d'autres
-    spacecrafts "automatiques"
-    1.  Dans le code actuel: handleevent =\> faire que ce ne soit que
-        des requetes "tourner", "tirer", etc. \_userXXXRequest et les
-        déplacer dans "instructions", dans getInstructions, les
-        appliquer
-    2.  Les "say" et autres bruits à destination du joueur locaux
-        doivent être déplacer ou remplacer par des effets visuels. Le
-        joeur ne doit recevoir que les feedback sur le spacecraft qu'il
-        controle ou qu'il voit
-    3.  Supprimer la confusion autopilot / pilot non humain. Les NPC ont
-        aussi droit à l'auto-pilot =\> il y a des Bots dans chacun des
-        appareils pour suppléer le pilote qu'il soit humain ou pas. Le
-        PJ ou PNJ peut activer ou non certains bots.
+- Créer une nouvelle classe CSpacecraft2 plutôt que de modifier CSPacecraft.
+  Ajouter un objet dans le CBarrelLevel
+- Déconnecter contrôle de CSpacecraft pour pouvoir créer d'autres spacecrafts
+  "automatiques"
+  1. Dans le code actuel: handleevent => faire que ce ne soit que des requêtes
+     "tourner", "tirer", etc. _userXXXRequest et les déplacer dans
+     "instructions", dans getInstructions, les appliquer
+  2. Les "say" et autres bruits à destination du joueur locaux doivent être
+     déplacer ou remplacer par des effets visuels. Le joueur ne doit recevoir
+     que les feedback sur le spacecraft qu'il contrôle ou qu'il voit
+  3. Supprimer la confusion autopilot / pilot non humain. Les NPC ont aussi
+     droit à l'auto-pilot => il y a des Bots dans chacun des appareils pour
+     suppléer le pilote qu'il soit humain ou pas. Le PJ ou PNJ peut activer ou
+     non certains bots.
 
 ### Engine - Level
 
 Done
 ====
 
--   ~~Ajouter scripting lua : on peut charger un fichier qui contient
-    des paramètres et le code C[]{.underline} peut lire ces paramètres
-    avec des fonctions spécialisées : créer une classe CLuaConfig + des
-    fonctions de lecture (int get("chemin.to.value"), f32 get(), etc.
-    CLuaConfig("filename.luc"). Eventuellement fonctions set() + call()
-    qui permettrait d'exécuter du code Lua. \~CLuaConfig() détruit le
-    contexte Lua associé.~~
--   ~~**P0** En release mode (Linux et Win32) il y a un écran blanc au
-    bout d'un moment surtout après un autopilot. Les draw 2D fonctionne
-    correctement.~~
--   ~~Ajouter sélection avec une carré autour de la cible~~
--   ~~Ajouter verrouillage~~ / auto-verrouillage
--   ~~Revoir le type d'entités / type de node. Chaque entité doit avoir
-    les deux. On doit pouvoir compiler en no rtti. Faut il une hash
-    table entre les noeuds et les entités ? ID irrlicht : pour les
-    collisions IrrLicht 32 valeurs. ID engine pour le type d'objet,
-    2\^32, classes engine/game tous descendants d'une classe commune
-    avec getType, getIrrCollisionID =\> pas de conversion ?. \#512~~
--   ~~L'engine doit aussi gérer les collisions qui ne sont pas ODE :
-    virtual collide() function appelée automatiquement, qui doit appeler
-    collision() avec les mêmes paramètres que ce que fait la
-    nearcallback ? Voir le code de CLaser::collide()~~
--   ~~Code refactoring pour les champs private.~~
--   ~~Ajouter Laser convergent vers une cible verrouillée~~
--   ~~Décorréler les explosions et les bidons (nouvelle entité
-    "explosion")~~
--   ~~Ajouter des explosions quand on tire sur le shuttle~~
--   ~~Ajouter une rotation sur Oz quand on tourne autour de Oy~~
--   ~~Gérer la vitesse (molette + touches)~~
--   ~~Ajouter une pause (touche)~~
--   ~~Rayon laser: la détection de collision se fait en lançant un rayon
-    antre la position initiale du laser et la position actuelle (+ sa
-    longueur), ne devrait donc pas être géré par ODE mais en calculant
-    une droite au départ du tir et en calculant la position sur cette
-    droite à chaque step. Pour le rendering, on peut faire un nouvel
-    objet ILaserSceneNode: il faut un rectangle qui s'oriente en
-    fonction de la caméra~~
--   ~~Static geom (comme le vaisseau): ne doit pas avoir de body. On
-    peut peut etre créé deux objects non liés: un geom pour les
-    collisions, un body pour la physique).~~
--   ~~Réécrire le code pour ajouter un body et un geom dans CEntity car
-    ce n est pas clair. addBody, addGeom, linkBodyToGeom,
-    addBBOXPhysics(space, mass, link?)~~
+- ~~Ajouter scripting lua : on peut charger un fichier qui contient des
+  paramètres et le code C[]{.underline} peut lire ces paramètres avec des
+  fonctions spécialisées : créer une classe CLuaConfig + des fonctions de
+  lecture (int get("chemin.to.value"), f32 get(), etc.
+  CLuaConfig("filename.luc"). Éventuellement fonctions set() + call() qui
+  permettrait d'exécuter du code Lua. CLuaConfig() détruit le contexte Lua
+  associé.~~
+- ~~**P0** En release mode (Linux et Win32) il y a un écran blanc au bout d'un
+  moment surtout après un autopilot. Les draw 2D fonctionne correctement.~~
+- ~~Ajouter sélection avec une carré autour de la cible~~
+- ~~Ajouter verrouillage~~ / auto-verrouillage
+- ~~Revoir le type d'entités / type de node. Chaque entité doit avoir les deux.
+  On doit pouvoir compiler en no rtti. Faut il une hash table entre les noeuds
+  et les entités ? ID irrlicht : pour les collisions IrrLicht 32 valeurs. ID
+  engine pour le type d'objet, 2\^32, classes engine/game tous descendants d'une
+  classe commune avec getType, getIrrCollisionID => pas de conversion ?. #512~~
+- ~~L'engine doit aussi gérer les collisions qui ne sont pas ODE : virtual
+  collide() function appelée automatiquement, qui doit appeler collision() avec
+  les mêmes paramètres que ce que fait la nearcallback ? Voir le code de
+  CLaser::collide()~~
+- ~~Code refactoring pour les champs private.~~
+- ~~Ajouter Laser convergent vers une cible verrouillée~~
+- ~~Décorréler les explosions et les bidons (nouvelle entité "explosion")~~
+- ~~Ajouter des explosions quand on tire sur le shuttle~~
+- ~~Ajouter une rotation sur Oz quand on tourne autour de Oy~~
+- ~~Gérer la vitesse (molette + touches)~~
+- ~~Ajouter une pause (touche)~~
+- ~~Rayon laser: la détection de collision se fait en lançant un rayon antre la
+  position initiale du laser et la position actuelle (+ sa longueur), ne devrait
+  donc pas être géré par ODE mais en calculant une droite au départ du tir et en
+  calculant la position sur cette droite à chaque step. Pour le rendering, on
+  peut faire un nouvel objet ILaserSceneNode: il faut un rectangle qui s'oriente
+  en fonction de la caméra~~
+- ~~Static geom (comme le vaisseau): ne doit pas avoir de body. On peut peut
+  être créé deux objects non liés: un geom pour les collisions, un body pour la
+  physique).~~
+- ~~Réécrire le code pour ajouter un body et un geom dans CEntity car ce n est
+  pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass,
+  link?)~~
 
 TODO (After)
 ============
@@ -79,147 +73,138 @@ TODO (After)
 Gameplay
 --------
 
--   Tir ennemi
--   Vaisseaux ennemis / vaisseaux amis
--   PJ, PNJ
--   Définir caractéristiques des P (pilotage, tir, etc), % sur la
-    réussite d'action, puissance des coups portés, des défenses, "plasma
-    de sort" (équivalent magicien pour requinuer l'équipe), etc.
--   Vision d'ensemble : différent view port
--   Mettre de la physique ODE sur le vaisseau : accélération, etc.
-    -   ~~Séparer controle / tir~~
-    -   Controle : ~~pouvoir indiquer une target + comportement~~
-        (orbiter autour = aller à, cercle autour / yoyo = ellipse autour
-        en conservant la longueur du grand axe), régulateur vitesse
-    -   Autopilot: Quand on arrive près de la target, choisir la target
-        laserable la plus éloignée, etc. :) Mettre une musique de fou
-        dessus.
-    -   En mode cockpit : pouvoir sélectionner la target et tirer un
-        vecteur (pour l'obite ou simplement s'en éloigner)
-    -   Controle : pouvoir programmer l'ordinateur de bord en lua pour
-        ajouter des comportements
--   Tir = une boule d'énergie au dessus ou en dessous de l'appareil, on
-    voit l'appareil en position tir, on peut y tirer dessus ?
--   Designer le vaisseau autrement : chaque arme etc, est un dispositif
-    (donc une classe à part). Tous les dispositifs échangent des données
-    dans un registry. Scripting ? Réflechir au vaisseau en terme de RPG
-    : HP, Energie, habilités (% de réussite etc)
--   Ajouter collision du spaceship avec l'environnement =\> perte de HP,
-    perturbations
--   Ajouter sélection des armes
--   Ajouter capacités (HP, fuel, field, etc)
--   Ajouter possibilité de fin du jeu (HP \<= 0) avec affichage de cette
-    capacité + nbr de vies ?
--   Se mettre en orbite autour d'un corps (selon les lois de Kepler)
+- Tir ennemi
+- Vaisseaux ennemis / vaisseaux amis
+- PJ, PNJ
+- Définir caractéristiques des P (pilotage, tir, etc), % sur la réussite
+  d'action, puissance des coups portés, des défenses, "plasma de sort"
+  (équivalent magicien pour requinquer l'équipe), etc.
+- Vision d'ensemble : différent view port
+- Mettre de la physique ODE sur le vaisseau : accélération, etc.
+  - ~~Séparer contrôle / tir~~
+  - contrôle : ~~pouvoir indiquer une target + comportement~~ (orbiter autour =
+    aller à, cercle autour / yoyo = ellipse autour en conservant la longueur du
+    grand axe), régulateur vitesse
+  - Autopilot: Quand on arrive près de la target, choisir la target laserable la
+    plus éloignée, etc. :) Mettre une musique de fou dessus.
+  - En mode cockpit : pouvoir sélectionner la target et tirer un vecteur (pour
+    l'orbite ou simplement s'en éloigner)
+  - contrôle : pouvoir programmer l'ordinateur de bord en lua pour ajouter des
+    comportements
+- Tir = une boule d'énergie au dessus ou en dessous de l'appareil, on voit
+  l'appareil en position tir, on peut y tirer dessus ?
+- Designer le vaisseau autrement : chaque arme etc, est un dispositif (donc une
+  classe à part). Tous les dispositifs échangent des données dans un registry.
+  Scripting ? Réfléchir au vaisseau en terme de RPG : HP, Energie, habilités (%
+  de réussite etc)
+- Ajouter collision du spaceship avec l'environnement =\> perte de HP,
+  perturbations
+- Ajouter sélection des armes
+- Ajouter capacités (HP, fuel, field, etc)
+- Ajouter possibilité de fin du jeu (HP \<= 0) avec affichage de cette capacité
+  + nbr de vies ?
+- Se mettre en orbite autour d'un corps (selon les lois de Kepler)
 
 Graphics
 --------
 
--   Faire billboard tournant pour la selection de la cible
+- Faire billboard tournant pour la selection de la cible
 
-Controle
+contrôle
 --------
 
--   objets = controlé par le device (clavier, souris, etc), par l'IA,
-    par le réseau : IControler. Chaque type de controler propose une
-    callback appelée par l'input (réseau, event receiver, engine pour
-    l'ia) transforme l'input en verbe + param et appelle
-    \_controled-\>control(verbe + param)
--   1 fichiers de config, touche ou autre action device vers verbe +
-    param pour le CPlayerControler
--   CEntity est IControlable (control() = 0)
+- objets = contrôlé par le device (clavier, souris, etc), par l'IA, par le
+  réseau : Icontroler. Chaque type de contrôler propose une callback appelée par
+  l'input (réseau, event receiver, engine pour l'ia) transforme l'input en verbe
+  + param et appelle _controlled->control(verbe + param)
+- 1 fichiers de config, touche ou autre action device vers verbe + param pour le
+  CPlayercontrôler
+- CEntity est IControlable (control() = 0)
 
 Engine - Level
 --------------
 
--   EnitityFactory : static methods createLaser(), createSpacecraft(),
-    etc. register() permet de publier des fonctions Lua sur les
-    fonctions create. Un script Lua permet de créer un level en créant
-    des entities.
--   Ajouter tableaux aléatoires. Le objets genre météorites peuvent être
-    de simples debug objects (spheres, cubes, etc). Faire un générateur
-    de "quêtes" (but du tableau)
+- EnitityFactory : static methods createLaser(), createSpacecraft(), etc.
+  register() permet de publier des fonctions Lua sur les fonctions create. Un
+  script Lua permet de créer un level en créant des entities.
+- Ajouter tableaux aléatoires. Le objets genre météorites peuvent être de
+  simples debug objects (spheres, cubes, etc). Faire un générateur de "quêtes"
+  (but du tableau)
 
 Engine
 ------
 
--   Faire qu'on ne puisse pas appeler transition dans transition. Ou
-    alors une fonction comme "addEmptyTransition()" ou même
-    addTransition(). L'engine peut appeler l'automate tant qu'il reste
-    des transitions à exécuter (transition = (automata, transition) dans
-    une liste, le step du level parcours et déclenche les transitions de
-    cette liste jusqu'à épuisement)
--   Simulation step: prendre un step plus petit et appeler plusieurs
-    fois la physique de façon à ne pas être influencé par une chute de
-    FPS : A l'instant t on doit avoir fait n intégrations d'un pas
-    commun à tous, et on render quand on peut. C'est possible si on
-    considère que le temps de rendering est \>\> au temps de la
-    physique.
+- Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une
+  fonction comme "addEmptyTransition()" ou même addTransition(). L'engine peut
+  appeler l'automate tant qu'il reste des transitions à exécuter (transition =
+  (automata, transition) dans une liste, le step du level parcours et déclenche
+  les transitions de cette liste jusqu'à épuisement)
+- Simulation step: prendre un step plus petit et appeler plusieurs fois la
+  physique de façon à ne pas être influencé par une chute de FPS : A l'instant t
+  on doit avoir fait n intégrations d'un pas commun à tous, et on render quand
+  on peut. C'est possible si on considère que le temps de rendering est >> au
+  temps de la physique.
 
 Refactoring
 -----------
 
--   Essayer de mettre le plus de champs/méthodes private.
--   Implémenter les TODO (refactoring pour reprendre pied avec le
-    projet)
--   Changer les entêtes des fichiers (voir doxygen?)
+- Essayer de mettre le plus de champs/méthodes private.
+- Implémenter les TODO (refactoring pour reprendre pied avec le projet)
+- Changer les entêtes des fichiers (voir doxygen?)
 
 Réseau
 ------
 
--   messages de synchro pour évaluer le délain entre chaque machine, +
-    infos sur les éléments créés sur une autre machine
--   il faut un CNetworkControler
--   quand une entité est crée sur une machine, elle envoie un message
-    aux autres machines. ensuite elle update sa position/rotation et ça
-    part dans le message de sync. lors de la destruction, un message est
-    aussi envoyé. creation (constructeur) / suppression (destructeur) /
-    modif (message) d'entités en Lua ?
--   une entité contrôlé par le network s'update simplement par le
-    réseau. Il peut y avoir de la prédiction grâce à une moyenne
-    flotante sur le temps de réception d'un message entre d'une machine.
-    la moyenne est constament mise à jour sur chaque machine en
-    réception des messages de synchro
--   synchronization des machines et départ des machines en même temps au
-    debut d'un niveau
--   format de la communication entre machines : scripts lua ?
-    (createXXX, nom et paramètres de l'entité contrôlée ? ou alors une
-    sorte d'ioctl(\<nom de l'entité\>,
-    `<structure récursive qui définit les nouveaux paramètres>`{=html}
+- messages de synchro pour évaluer le délai entre chaque machine, + infos sur
+  les éléments créés sur une autre machine
+- il faut un CNetworkcontrôler
+- quand une entité est crée sur une machine, elle envoie un message aux autres
+  machines. ensuite elle update sa position/rotation et ça part dans le message
+  de sync. lors de la destruction, un message est aussi envoyé. creation
+  (constructeur) / suppression (destructeur) / modif (message) d'entités en Lua
+  ?
+- une entité contrôlé par le network s'update simplement par le réseau. Il peut
+  y avoir de la prédiction grâce à une moyenne flottante sur le temps de
+  réception d'un message entre d'une machine. la moyenne est constamment mise à
+  jour sur chaque machine en réception des messages de synchro
+- synchronization des machines et départ des machines en même temps au debut
+  d'un niveau
+- format de la communication entre machines : scripts lua ? (createXXX, nom et
+  paramètres de l'entité contrôlée ? ou alors une sorte d'ioctl(`<nom de
+  l'entité>`, `<structure récursive qui définit les nouveaux paramètres>`
 
-Scenario
+Scénario
 ========
 
-RPG spacial : on recrute une équipe (à la M&M) avec des spécificités et
-on doit s'y attacher. Ce serait bien d'avoir une vision d'ensemble des
-batailles, genre comme qd Dar Vador regarde. C'est important de gérer
-plusieurs personages.
+RPG spacial : on recrute une équipe (à la M&M) avec des spécificités et on doit
+s'y attacher. Ce serait bien d'avoir une vision d'ensemble des batailles, genre
+comme qd Dar Vador regarde. C'est important de gérer plusieurs personages.
 
-Quand on détruit quelque chose, il y a des choses à récupérer : points
-d'XP, or, objets ou substances
+Quand on détruit quelque chose, il y a des choses à récupérer : points d'XP, or,
+objets ou substances
 
-On se déplace dans des déchets spaciaux (des bidons). On sélectionne un
-bidon en appuyant sur le bouton de la souris et en le relachant on lui
-imprime une force vers qui le projette vers l avant du vaisseau. Soit il
-rencontre une bidon de même nature et les deux explosent et s'annulent,
-sot il y a de la physique qui rentre ne jeu (collisions, etc).
+On se déplace dans des déchets spatiaux (des bidons). On sélectionne un bidon en
+appuyant sur le bouton de la souris et en le relâchant on lui imprime une force
+vers qui le projette vers l avant du vaisseau. Soit il rencontre une bidon de
+même nature et les deux explosent et s'annulent, sot il y a de la physique qui
+rentre ne jeu (collisions, etc).
 
-Force à appliquer: pendant l'appuie on peut le déplacer en face de la
-caméra mais on le rapproche aussi du vaisseau comme un ressort qu'on
-tend. Donc la force est ensuite celle de la tension du ressort ! On peut
-même prévoir un effet spécial qui représente le ressort.
+Force à appliquer: pendant l'appuie on peut le déplacer en face de la caméra
+mais on le rapproche aussi du vaisseau comme un ressort qu'on tend. Donc la
+force est ensuite celle de la tension du ressort ! On peut même prévoir un effet
+spécial qui représente le ressort.
 
-On peu compliquer les règles selon la nature des bidons qui se
-rencontrent (combinaisons heureuses, d'autres moins)...
+On peu compliquer les règles selon la nature des bidons qui se rencontrent
+(combinaisons heureuses, d'autres moins)...
 
-On peut inventer des armes plus élaborées à base de ma gnétisme par
-exemple, ou le jet de produit destructeur pour certaines matières...
+On peut inventer des armes plus élaborées à base de magnétisme par exemple, ou
+le jet de produit destructeur pour certaines matières...
 
-On peut mettre en soute un certain nombre de bidons pour pouvoir les
-lancer apres sur les autres bidons.
+On peut mettre en soute un certain nombre de bidons pour pouvoir les lancer
+apres sur les autres bidons.
 
-Des combinaisons plus complexes peuvent être imaginées: on jette un
-bidon sur un autre qui s'y colle, un 3eme doit venir libérer le tout...
+Des combinaisons plus complexes peuvent être imaginées: on jette un bidon sur un
+autre qui s'y colle, un 3eme doit venir libérer le tout...
 
 C'est une sorte de tetris de l espace en 3D....
 
