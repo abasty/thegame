@@ -59,6 +59,7 @@ public:
 
 	// Entity related methods
 	CEntity* markForAddEntity(CEntity* anEntity);
+	CEntity* getEntityFromNode(ISceneNode* node);
 };
 
 }

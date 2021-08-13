@@ -167,11 +167,18 @@ void CLevel::draw()
 
 CEntity *CLevel::markForAddEntity(CEntity *anEntity)
 {
-	if (anEntity->node)
-		anEntity->node->setUserData(anEntity);
 	_addedEntities.push_back(anEntity);
 	return anEntity;
 }
+
+CEntity *CLevel::getEntityFromNode(ISceneNode* node)
+{
+	for(list<CEntity*>::Iterator currentEntity = Entities.begin(); currentEntity != Entities.end(); currentEntity++)
+		if ((*currentEntity)->node == node)
+			return *currentEntity;
+	return 0;
+}
+
 
 void CLevel::deleteAndAddMarkedEntities()
 {

@@ -418,7 +418,10 @@ CEntity* CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
 	CEntity* e = 0;
 	ISceneNode* collidedNode = Collisions->getSceneNodeFromRayBB(ray, id);
 	if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
-		e = (CEntity*) collidedNode; //->getUserData();
+		e = Level->getEntityFromNode(collidedNode);
+	if (e) {
+		Device->getLogger()->log("*** Collision");
+	}
 	return e;
 }
 

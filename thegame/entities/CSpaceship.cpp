@@ -97,19 +97,19 @@ void CSpaceship::beforeStep(u32 t)
 		char dbgStr[64];
 		lastT = t;
 		sprintf(dbgStr, "rollDelta = %f", rollDelta);
-		Engine->Device->getLogger()->log(dbgStr);
+		// Engine->Device->getLogger()->log(dbgStr);
 
 		const dReal* vODE = dBodyGetAngularVel(bodyID);
 		vector3df v(vODE[0], vODE[1], vODE[2]);
 //		f32 norm = v.getLength();
 		sprintf(dbgStr, "angular velo = %f %f %f", v.X, v.Y, v.Z);
-		Engine->Device->getLogger()->log(dbgStr);
+		// Engine->Device->getLogger()->log(dbgStr);
 
 		vODE = dBodyGetLinearVel(bodyID);
 		v = vector3df(vODE[0], vODE[1], vODE[2]);
 		f32 norm = v.getLength();
 		sprintf(dbgStr, "linear velo = %f %f %f, l = %f", v.X, v.Y, v.Z, norm);
-		Engine->Device->getLogger()->log(dbgStr);
+		// Engine->Device->getLogger()->log(dbgStr);
 
 
 		dBodySetAngularVel(bodyID, 0, 0, 0);

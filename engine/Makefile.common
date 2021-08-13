@@ -56,8 +56,8 @@ INCLUDE_DIRECTORIES := -I/usr/include/irrlicht -I/usr/include/lua5.2 -I/usr/incl
 win32: INCLUDE_DIRECTORIES += -I$(ENGINE_DIR)/win32/pthreads/include/pthread
 
 # Libraries
-LINK_LIBRARIES := -lIrrlicht -llua -lode
-debug release: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lIrrKlang
+LINK_LIBRARIES := -lIrrlicht -llua5.2 -lode
+debug release: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm
 win32: LINK_LIBRARIES += -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lirrKlang
 
 # Libraries directories
