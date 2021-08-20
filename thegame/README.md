@@ -4,12 +4,13 @@ Build
 Les dépendances suivantes sont à installer :
 
 ```
-$ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev espeak
+$ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev espeak liblua5.2-dev libxxf86vm-dev
 ```
 
-Compiler d'abord l'_engine_ :
+Puis dans le sous-répertoire `thegame` :
 
 ```
+$ make
 ```
 
 TODO (Now)
