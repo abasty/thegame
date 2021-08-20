@@ -4,7 +4,7 @@ Build
 Les dépendances suivantes sont à installer :
 
 ```
-$ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev espeak liblua5.2-dev libxxf86vm-dev
+$ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev espeak liblua5.2-dev libxxf86vm-dev lua5.2
 ```
 
 Puis dans le sous-répertoire `thegame` :
