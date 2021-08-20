@@ -19,6 +19,9 @@ TODO (Now)
 Current bugs to work on
 -----------------------
 
+* On ne voit plus les effets spéciaux fire et explosion.
+* Réactiver le son (passer de irrklang à sdl)
+
 Current features to work on
 ---------------------------
 
