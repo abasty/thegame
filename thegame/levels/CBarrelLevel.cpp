@@ -72,9 +72,9 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	CMeteor::shared = new CMeteorShared();
 	markForAddEntity(_spacecraft = new CSpacecraft());
 	markForAddEntity(_shuttle = new CShuttle());
-	//	markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0f, -120.0f)));
-	markForAddEntity(new CSpaceship(vector3df(0.0, -50.0f, -300.0f)));
-	//	markForAddEntity(new CSpaceship(vector3df(80.0, -50.0f, -250.0f)));
+	markForAddEntity(new CSpaceship(vector3df(-80.0, -200.0f, -120.0f)));
+	markForAddEntity(new CSpaceship(vector3df(0.0, -200.0f, -300.0f)));
+	markForAddEntity(new CSpaceship(vector3df(80.0, -200.0f, -250.0f)));
 
 	_scoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");
 }
