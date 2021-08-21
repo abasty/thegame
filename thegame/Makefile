@@ -12,15 +12,15 @@ all : debug
 debug release win32:
 	@mkdir -p $(BUILD_DIR)/$@
 	@mkdir -p $(GCH_DIR)
-	@$(MAKE) -k -s $@ -f $(ENGINE_DIR)/Makefile.common TARGET=$@
+	@$(MAKE) -k -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
 
 distrib: release win32
 	@mkdir -p $(BUILD_DIR)/$@
-	@$(MAKE) -s $@ -f $(ENGINE_DIR)/Makefile.common TARGET=$@
+	@$(MAKE) -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
 
 # TODO: Should the prerequite be distrib ? (media files, compressed executables, ...)
 win32-installer: win32
-	@$(MAKE) -s $@ -f $(ENGINE_DIR)/Makefile.common TARGET=$@
+	@$(MAKE) -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
 
 clean :
 	@echo "Cleaning all targets (use clean-all to also remove clean headers)."

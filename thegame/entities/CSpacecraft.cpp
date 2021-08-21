@@ -29,7 +29,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	mousePosition = _cursorControl->getRelativePosition();
 
 	_massInKg = 1e+3f;
-	_reactorForceInN = _massInKg * 100.0f;		// this will give a 100 m.s-2 acceleration each time applied
+	_reactorForceInN = _massInKg * 100.0f; // this will give a 100 m.s-2 acceleration each time applied
 
 	// The entity node defines only the position of the spacecraft (empty node)
 	node = Engine->Smgr->addEmptySceneNode(0, 0);
@@ -42,7 +42,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	_shipNodeXY->setVisible(_cameraForShip && !_cameraInCockpit);
 
 	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
-	IMesh* mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
+	IMesh *mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
 	matrix4 R, S;
 	R.setRotationDegrees(vector3df(0, -90.0, 0.0));
 	S.setScale(4.0);
@@ -61,7 +61,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 	_lightNode = Engine->Smgr->addLightSceneNode(_shipNodeXY, vector3df(0.0, 0.0, -30.0));
 	_lightNode->setID(0);
 	_lightNode->setLightType(video::ELT_SPOT);
-	video::SLight& ligthData = _lightNode->getLightData();
+	video::SLight &ligthData = _lightNode->getLightData();
 	ligthData.AmbientColor = video::SColor(0);
 	ligthData.DiffuseColor = video::SColor(0xFF8080FF);
 	ligthData.SpecularColor = video::SColor(0xFF8080FF);
@@ -85,7 +85,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
 	// Target node
 	_targetNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
-	video::ITexture* texture = Engine->Driver->getTexture("media/images/cercle-magenta.png");
+	video::ITexture *texture = Engine->Driver->getTexture("media/images/cercle-magenta.png");
 	_targetNode->setMaterialTexture(0, texture);
 	_targetNode->setMaterialFlag(video::EMF_LIGHTING, false);
 	_targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
@@ -120,7 +120,7 @@ CSpacecraft::~CSpacecraft()
 	node->remove();
 }
 
-void CSpacecraft::say(const c8* textID, u32 waitTime)
+void CSpacecraft::say(const c8 *textID, u32 waitTime)
 {
 	if (textID == 0 && _sayBuffer != 0)
 	{
@@ -137,7 +137,7 @@ void CSpacecraft::say(const c8* textID, u32 waitTime)
 	}
 }
 
-bool CSpacecraft::handleEvent(const SEvent& event)
+bool CSpacecraft::handleEvent(const SEvent &event)
 {
 	static u32 lastSpaceTime = -10000;
 
@@ -149,99 +149,99 @@ bool CSpacecraft::handleEvent(const SEvent& event)
 
 	switch (event.EventType)
 	{
-		case EET_KEY_INPUT_EVENT:
+	case EET_KEY_INPUT_EVENT:
+	{
+		if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
 		{
-			if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
-			{
-				const u32 doubleKeyTapTime = 250;
-				u32 t = Engine->Timer->getRealTime();
+			const u32 doubleKeyTapTime = 250;
+			u32 t = Engine->Timer->getRealTime();
 
-				if ((t - lastSpaceTime) < doubleKeyTapTime)
+			if ((t - lastSpaceTime) < doubleKeyTapTime)
+			{
+				if (_autoPilot.activated)
+					say("autopilot-deactivated");
+				_autoPilot.activated = false;
+			}
+			else
+			{
+				bool lastActivated = _autoPilot.activated;
+				_autoPilot.activated = true;
+				_cameraForShip = false;
+				CEntity *e = (CEntity *)_targetEntity.getLink();
+				if (e && e != _autoPilot.goalEntity.getLink())
 				{
-					if (_autoPilot.activated)
-						say("autopilot-deactivated");
-					_autoPilot.activated = false;
+					_autoPilot.goalEntity.setLink(_targetEntity.getLink());
+					say("new-goal", doubleKeyTapTime);
 				}
-				else
-				{
-					bool lastActivated = _autoPilot.activated;
-					_autoPilot.activated = true;
-					_cameraForShip = false;
-					CEntity* e = (CEntity*) _targetEntity.getLink();
-					if (e && e != _autoPilot.goalEntity.getLink())
-					{
-						_autoPilot.goalEntity.setLink(_targetEntity.getLink());
-						say("new-goal", doubleKeyTapTime);
-					}
-					if (!lastActivated)
-						say("autopilot-activated", doubleKeyTapTime);
-				}
-				lastSpaceTime = t;
-				return true;
+				if (!lastActivated)
+					say("autopilot-activated", doubleKeyTapTime);
 			}
-			else if (event.KeyInput.Key == KEY_LSHIFT && event.KeyInput.PressedDown)
-			{
-				_cameraForShip = !_cameraForShip;
-				if (_cameraForShip)
-				{
-					if (_autoPilot.activated)
-						say("autopilot-deactivated");
-					_cursorControl->setPosition(0.5f, 0.5f);
-					_autoPilot.activated = false;
-				}
-				return true;
-			}
-			else if (event.KeyInput.Key == KEY_LCONTROL)
-			{
-				_userWeaponRequest = event.KeyInput.PressedDown;
-				return true;
-			}
-			else if (event.KeyInput.Key == KEY_UP)
-			{
-				event.KeyInput.PressedDown ? _userReactorRequest = 1.0f : _userReactorRequest = 0.0f;
-				return true;
-			}
-			else if (event.KeyInput.Key == KEY_DOWN)
-			{
-				event.KeyInput.PressedDown ? _userReactorRequest = -1.0f : _userReactorRequest = 0.0f;
-				return true;
-			}
-			else if (event.KeyInput.Key == KEY_KEY_B && event.KeyInput.PressedDown)
-			{
-				say("buzz");
-			}
-			else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown && _cameraForShip)
-			{
-				_cameraInCockpit = !_cameraInCockpit;
-			}
-			return false;
+			lastSpaceTime = t;
+			return true;
 		}
-
-		case EET_MOUSE_INPUT_EVENT:
+		else if (event.KeyInput.Key == KEY_LSHIFT && event.KeyInput.PressedDown)
 		{
-			if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
+			_cameraForShip = !_cameraForShip;
+			if (_cameraForShip)
 			{
-				mousePosition = _cursorControl->getRelativePosition();
-				return true;
+				if (_autoPilot.activated)
+					say("autopilot-deactivated");
+				_cursorControl->setPosition(0.5f, 0.5f);
+				_autoPilot.activated = false;
 			}
-			else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
-			{
-				_lockedEntity.setLink(_targetEntity.getLink());
-				if (_lockedEntity.getLink())
-					say("targetlocked");
-				return true;
-			}
-			else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
-			{
-				_userWeaponRequest = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
-				return true;
-			}
-			return false;
+			return true;
 		}
+		else if (event.KeyInput.Key == KEY_LCONTROL)
+		{
+			_userWeaponRequest = event.KeyInput.PressedDown;
+			return true;
+		}
+		else if (event.KeyInput.Key == KEY_UP)
+		{
+			event.KeyInput.PressedDown ? _userReactorRequest = 1.0f : _userReactorRequest = 0.0f;
+			return true;
+		}
+		else if (event.KeyInput.Key == KEY_DOWN)
+		{
+			event.KeyInput.PressedDown ? _userReactorRequest = -1.0f : _userReactorRequest = 0.0f;
+			return true;
+		}
+		else if (event.KeyInput.Key == KEY_KEY_B && event.KeyInput.PressedDown)
+		{
+			say("buzz");
+		}
+		else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown && _cameraForShip)
+		{
+			_cameraInCockpit = !_cameraInCockpit;
+		}
+		return false;
+	}
 
-		default:
-			return false;
-			break;
+	case EET_MOUSE_INPUT_EVENT:
+	{
+		if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
+		{
+			mousePosition = _cursorControl->getRelativePosition();
+			return true;
+		}
+		else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
+		{
+			_lockedEntity.setLink(_targetEntity.getLink());
+			if (_lockedEntity.getLink())
+				say("targetlocked");
+			return true;
+		}
+		else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
+		{
+			_userWeaponRequest = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
+			return true;
+		}
+		return false;
+	}
+
+	default:
+		return false;
+		break;
 	}
 
 	return false;
@@ -307,8 +307,8 @@ void rotateNode(scene::ISceneNode *node, const vector3df &angle)
 		return;
 
 	matrix4 M, N;
-	M.setRotationDegrees(node->getRotation());	// current rotation
-	N.setRotationDegrees(angle); 				// rotation to add
+	M.setRotationDegrees(node->getRotation()); // current rotation
+	N.setRotationDegrees(angle);			   // rotation to add
 	M *= N;
 	node->setRotation(M.getRotationDegrees());
 }
@@ -328,25 +328,24 @@ void CSpacecraft::updateTargets(u32 t)
 	vector3df start(node->getAbsolutePosition());
 	vector3df end(start + target * 2000.0);
 	line3d<f32> ray(start, end);
-	CEntity* e =Engine->getEntityFromRay(ray, CGame::ENID_TARGETABLE);
+	CEntity *e = Engine->getEntityFromRay(ray, CGame::ENID_TARGETABLE);
 	if (e)
 		_targetEntity.setLink(e);
 
 	// update target node
-	e = (CEntity*) _targetEntity.getLink();
+	e = (CEntity *)_targetEntity.getLink();
 	_targetNode->setVisible(e);
 	if (e)
 		_targetNode->setPosition(e->node->getAbsolutePosition());
 
 	// update locked node
-	e = (CEntity*) _lockedEntity.getLink();
+	e = (CEntity *)_lockedEntity.getLink();
 	_lockedNode->setVisible(e);
 	if (e)
 		_lockedNode->setPosition(e->node->getAbsolutePosition());
 }
 
-
-void CSpacecraft::addLaser(const vector3df& aPosition, const vector3df& aRotation, ITexture* texture)
+void CSpacecraft::addLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture *texture)
 {
 	Engine->Level->markForAddEntity(new CLaser(aPosition, aRotation, texture));
 }
@@ -374,7 +373,7 @@ void CSpacecraft::useWeapon()
 	M.transformVect(p3);
 	M.transformVect(p4);
 
-	CEntity* entity = (CEntity*) _lockedEntity.getLink();
+	CEntity *entity = (CEntity *)_lockedEntity.getLink();
 	if (entity)
 	{
 		// laser direction to the targeted
@@ -393,16 +392,16 @@ void CSpacecraft::useWeapon()
 		addLaser(p4, rotation, _laser2Texture);
 	}
 
-
 	/* irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
 	if (snd)
 	{
 		snd->setVolume(0.2);
 		snd->drop();
 	}*/
+	Game->playSound(Game->laserSound);
 }
 
-void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions& instructions)
+void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions &instructions)
 {
 	vector3df r;
 
@@ -416,15 +415,15 @@ void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions
 
 	if (_perturbationTTL != 0)
 	{
-		r.Y += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
-		r.X += _random.randomf() * (f32) (_perturbationTTL - t) / 500 - 0.5;
+		r.Y += _random.randomf() * (f32)(_perturbationTTL - t) / 500 - 0.5;
+		r.X += _random.randomf() * (f32)(_perturbationTTL - t) / 500 - 0.5;
 	}
 
 	// Finally apply the XY rotation that defines the direction of the ship / aim
 	rotateNode(_shipNodeXY, r);
 
 	// The next line just adjust Z rotation of the ship
-/*	if (cameraForShip)
+	/*	if (cameraForShip)
 		_shipNodeZ->setRotation(vector3df(0.0, 0.0, -relativeRotation.Y * 16.0)); */
 
 	// rotation to apply to the aim node
@@ -433,10 +432,10 @@ void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions
 	// Finally apply the XY rotation that defines the direction of the ship / aim
 	rotateNode(_aimNode, r);
 
-	updateShipNodes();	// This is needed because manageTorquesAndAngularVelocity() has changed rotations
+	updateShipNodes(); // This is needed because manageTorquesAndAngularVelocity() has changed rotations
 }
 
-void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instructions)
+void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions &instructions)
 {
 	// compute new speed vector given XY rotation of the ship
 	matrix4 M;
@@ -446,7 +445,7 @@ void CSpacecraft::manageForcesAndVelocity(u32 t, SSpacecraftInstructions& instru
 	target = target.normalize();
 
 	// update body speed vector given the _shipNodeXY direction and min/max speeds
-	const dReal* vODE = dBodyGetLinearVel(bodyID);
+	const dReal *vODE = dBodyGetLinearVel(bodyID);
 	vector3df v(vODE[0], vODE[1], vODE[2]);
 	velocity = v.getLength();
 	if (velocity < 0)
@@ -615,7 +614,7 @@ void CSpacecraftPilotHuman::getInstructions(CSpacecraft* spacecraft, SSpacecraft
 }
 #endif
 
-void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
+void CSpacecraft::getInstructions(SSpacecraftInstructions &instructions)
 {
 	// get control from mouse / keyboard
 	if (_cameraForShip)
@@ -634,7 +633,7 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions& instructions)
 	{
 		// TODO: orbital parameters see http://math.15873.pagesperso-orange.fr/IntCercl.html
 
-		CEntity* e = (CEntity*) _autoPilot.goalEntity.getLink();
+		CEntity *e = (CEntity *)_autoPilot.goalEntity.getLink();
 		if (e)
 			_autoPilot.target = e->node->getAbsolutePosition();
 
@@ -673,8 +672,8 @@ void CSpacecraft::step(u32 t)
 {
 	// update ship nodes and associated ODE geometry after ODE applied physics
 	updateShipNodes();
-	updateGeomFromNode();				// needed because body and geom are not associated (physics and collisions are not managed the same way)
-	updateCameraAndCockpitNodes();		// update entity related nodes
+	updateGeomFromNode();		   // needed because body and geom are not associated (physics and collisions are not managed the same way)
+	updateCameraAndCockpitNodes(); // update entity related nodes
 
 	// update targets (current and locked) once physics applied
 	updateTargets(t);
@@ -689,7 +688,7 @@ void CSpacecraft::step(u32 t)
 	say();
 }
 
-void CSpacecraft::collision(CEntity* e)
+void CSpacecraft::collision(CEntity *e)
 {
 	if (e->getType() == CGame::EET_METEOR)
 	{
