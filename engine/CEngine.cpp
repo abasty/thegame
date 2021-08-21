@@ -37,67 +37,6 @@ public:
 	};
 };
 
-#if 0
-
-// classes to access irrlicht file system from irrklang
-class CIrrlichtFileReader : public IFileReader
-{
-	io::IReadFile* File;
-
-public:
-	CIrrlichtFileReader(io::IReadFile* aFile)
-	{
-		File = aFile;
-	}
-
-	virtual ~CIrrlichtFileReader()
-	{
-		File->drop();
-	};
-
-	virtual ik_s32 read(void* buffer, ik_u32 sizeToRead)
-	{
-		return File->read(buffer, sizeToRead);
-	}
-
-	virtual bool seek(ik_s32 finalPos, bool relativeMovement = false)
-	{
-		return File->seek(finalPos, relativeMovement);
-	}
-
-	virtual ik_s32 getSize()
-	{
-		return File->getSize();
-	}
-
-	virtual ik_s32 getPos()
-	{
-		return File->getPos();
-	}
-
-	virtual const ik_c8* getFileName()
-	{
-		return File->getFileName().c_str();
-	}
-};
-
-class CIrrlichtFileFactory : public irrklang::IFileFactory
-{
-	io::IFileSystem* FileSystem;
-public:
-	CIrrlichtFileFactory(io::IFileSystem* aFileSystem)
-	{
-		FileSystem = aFileSystem;
-	}
-
-	virtual IFileReader* createFileReader(const ik_c8* filename)
-	{
-		return new CIrrlichtFileReader(FileSystem->createAndOpenFile(filename));
-	}
-};
-
-#endif
-
 CEngine::CEngine(int argc, char *argv[])
 {
 	video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;

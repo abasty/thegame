@@ -131,21 +131,25 @@ void CGame::startSound()
 
 	SDL_Init(SDL_INIT_AUDIO);
 
-	if (Mix_OpenAudio(22050, AUDIO_S16, 2, 128))
+	if (Mix_OpenAudio(22050, AUDIO_S16, 4, 128))
 		return;
 
-	/* stream = Mix_LoadMUS("../../media/IrrlichtTheme.ogg");
+	stream = Mix_LoadMUS("media/sound/electroscape1.ogg");
 	if (stream)
-		Mix_PlayMusic(stream, -1); */
+		Mix_PlayMusic(stream, -1);
 
 	laserSound = Mix_LoadWAV("media/sound/28910__junggle__btn100.wav");
-	//impactSound = Mix_LoadWAV("../../media/impact.wav");
+	impactSound = Mix_LoadWAV("media/sound/explosion.wav");
+	bidonSound = Mix_LoadWAV("media/sound/bidon.wav");
 }
 
-void CGame::playSound(Mix_Chunk *sample)
+void CGame::playSound(Mix_Chunk *sample, Uint8 distance)
 {
 	if (sample)
-		Mix_PlayChannel(-1, sample, 0);
+	{
+		int channel = Mix_PlayChannel(-1, sample, 0);
+		Mix_SetPosition(channel, 0, distance);
+	}
 }
 
 void CGame::pollSound(void)
@@ -174,6 +178,7 @@ int main(int argc, char **argv)
 			break;
 		}
 	}*/
+	debugPlay = true;
 
 	Game = new CGame(argc, argv);
 	Game->startSound();

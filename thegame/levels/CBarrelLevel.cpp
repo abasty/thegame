@@ -76,13 +76,6 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	markForAddEntity(new CSpaceship(vector3df(0.0, -50.0f, -300.0f)));
 	//	markForAddEntity(new CSpaceship(vector3df(80.0, -50.0f, -250.0f)));
 
-	/* irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
-	if (snd)
-	{
-		snd->setVolume(0.1);
-		snd->drop();
-	} */
-
 	_scoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");
 }
 

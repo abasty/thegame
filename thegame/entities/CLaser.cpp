@@ -53,7 +53,7 @@ CEntity *CLaser::collide(u32 t)
 	if (e)
 	{
 		markForRemoval(); // stop laser
-		Engine->Device->getLogger()->log("*** remove laser");
+		// Engine->Device->getLogger()->log("*** remove laser");
 	}
 	_lastPoint = node->getPosition();
 	return e;
@@ -64,7 +64,7 @@ void CLaser::step(u32 t)
 	if (t >= _deathTime)
 	{
 		markForRemoval();
-		Engine->Device->getLogger()->log("*** remove laser");
+		// Engine->Device->getLogger()->log("*** remove laser");
 	}
 	else
 	{

@@ -392,13 +392,7 @@ void CSpacecraft::useWeapon()
 		addLaser(p4, rotation, _laser2Texture);
 	}
 
-	/* irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
-	if (snd)
-	{
-		snd->setVolume(0.2);
-		snd->drop();
-	}*/
-	Game->playSound(Game->laserSound);
+	Game->playSound(Game->laserSound, 0);
 }
 
 void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions &instructions)

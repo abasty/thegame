@@ -124,6 +124,9 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
 			snd->setIsPaused(false);
 			snd->drop();
 		}*/
+
+		Game->playSound(Game->bidonSound, 128);
+
 		if (((CEntity *)data)->getType() == CGame::EET_METEOR)
 			_explosionLevel = ((CMeteor *)data)->_explosionLevel + 1;
 	}

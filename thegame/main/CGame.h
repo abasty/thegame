@@ -126,11 +126,12 @@ public:
 
 	// SDL sound
 	void startSound();
-	void playSound(Mix_Chunk *);
+	void playSound(Mix_Chunk *, Uint8 distance);
 	void pollSound();
 	Mix_Music *stream;
 	Mix_Chunk *laserSound;
-	//Mix_Chunk *impactSound;
+	Mix_Chunk *impactSound;
+	Mix_Chunk *bidonSound;
 };
 
 extern CGame *Game;
