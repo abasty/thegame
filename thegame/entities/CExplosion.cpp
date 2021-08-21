@@ -15,14 +15,13 @@ CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *t
 	node = _particleNode = Engine->Smgr->addParticleSystemSceneNode(false, 0, CGame::ENID_EXPLOSION);
 	node->setPosition(position);
 
-	// There isstill a problem with transparency and alpha channel
 	scene::IParticleEmitter *em = _particleNode->createSphereEmitter(
 		core::vector3df(0.0f, 0.0f, 0.0f),
 		10,
 		core::vector3df(0.0f, 0.02f, 0.0f),
 		100, 100,
-		video::SColor(64, 255, 255, 255),
-		video::SColor(64, 255, 255, 255),
+		video::SColor(0, 255, 255, 255),
+		video::SColor(0, 255, 255, 255),
 		duration / 2, duration / 2, 360,
 		core::dimension2df(radius, radius),
 		core::dimension2df(radius, radius));
@@ -36,7 +35,7 @@ CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *t
 	node->setMaterialFlag(video::EMF_LIGHTING, false);
 	node->setMaterialFlag(video::EMF_ZWRITE_ENABLE, false);
 	node->setMaterialTexture(0, texture);
-	node->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
+	node->setMaterialType(video::EMT_TRANSPARENT_ADD_COLOR);
 
 	Game->playSound(Game->impactSound, 128);
 }
