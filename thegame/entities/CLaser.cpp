@@ -34,7 +34,7 @@ CLaser::CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture 
 	_lastPoint = _startPoint = aPosition;
 
 	_startTime = Engine->Timer->getTime();
-	_deathTime = _startTime + 10000;
+	_deathTime = _startTime + 2000;
 }
 
 CLaser::~CLaser()
@@ -51,7 +51,10 @@ CEntity *CLaser::collide(u32 t)
 	line3d<f32> ray(_lastPoint - _halfSizeVector, node->getPosition() + _halfSizeVector);
 	e = Engine->getEntityFromRay(ray, CGame::ENID_LASERABLE);
 	if (e)
+	{
 		markForRemoval(); // stop laser
+		Engine->Device->getLogger()->log("*** remove laser");
+	}
 	_lastPoint = node->getPosition();
 	return e;
 }
@@ -59,7 +62,12 @@ CEntity *CLaser::collide(u32 t)
 void CLaser::step(u32 t)
 {
 	if (t >= _deathTime)
+	{
 		markForRemoval();
+		Engine->Device->getLogger()->log("*** remove laser");
+	}
 	else
+	{
 		node->setPosition(_startPoint + (t - _startTime) * _speedVector);
+	}
 }
