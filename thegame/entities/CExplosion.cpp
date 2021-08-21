@@ -7,7 +7,7 @@
 
 #include "CExplosion.h"
 
-CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture* texture)
+CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *texture)
 {
 	_endTime = Engine->Timer->getTime() + duration;
 	_middleTime = Engine->Timer->getTime() + duration / 2;
@@ -16,21 +16,20 @@ CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture* t
 	node->setPosition(position);
 
 	// There isstill a problem with transparency and alpha channel
-	scene::IParticleEmitter* em = _particleNode->createSphereEmitter(
-		core::vector3df(0.0f,0.0f,0.0f),
+	scene::IParticleEmitter *em = _particleNode->createSphereEmitter(
+		core::vector3df(0.0f, 0.0f, 0.0f),
 		10,
-		core::vector3df(0.0f,0.02f,0.0f),
-		100,100,
+		core::vector3df(0.0f, 0.02f, 0.0f),
+		100, 100,
 		video::SColor(64, 255, 255, 255),
 		video::SColor(64, 255, 255, 255),
 		duration / 2, duration / 2, 360,
 		core::dimension2df(radius, radius),
-		core::dimension2df(radius, radius)
-	);
+		core::dimension2df(radius, radius));
 	_particleNode->setEmitter(em);
 	em->drop();
 
-	scene::IParticleAffector* paf = _particleNode->createFadeOutParticleAffector(video::SColor(0,0,0,0), duration);
+	scene::IParticleAffector *paf = _particleNode->createFadeOutParticleAffector(video::SColor(0, 0, 0, 0), duration);
 	_particleNode->addAffector(paf);
 	paf->drop();
 

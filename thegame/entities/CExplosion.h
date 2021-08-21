@@ -23,19 +23,19 @@ class CExplosion : public CEntity
 private:
 	u32 _endTime;
 	u32 _middleTime;
-	IParticleSystemSceneNode* _particleNode;
+	IParticleSystemSceneNode *_particleNode;
 
 	// From CEntity and IStepable
 	virtual u32 getType() { return CGame::EET_EXPLOSION; };
 	virtual u32 getNodeID() { return CGame::ENID_EXPLOSION; };
 
-	virtual void beforeStep(u32 t) {};
-	virtual CEntity* collide(u32 t) { return 0; };
-	virtual void collision(CEntity* e) {};
+	virtual void beforeStep(u32 t){};
+	virtual CEntity *collide(u32 t) { return 0; };
+	virtual void collision(CEntity *e){};
 	virtual void step(u32 t);
 
 public:
-	CExplosion(vector3df position, u32 duration, f32 radius, ITexture* texture);
+	CExplosion(vector3df position, u32 duration, f32 radius, ITexture *texture);
 	virtual ~CExplosion();
 };
 

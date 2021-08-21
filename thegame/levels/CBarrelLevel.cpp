@@ -36,7 +36,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	// FIXME First texture sometimes fails to load correctly
 	_aim = Engine->Driver->getTexture("media/particles/aim.bmp");
 	_menu = Engine->Driver->getTexture("media/menu/pause.png");
-	Engine->Driver->makeColorKeyTexture(_aim, core::position2d<s32>(0,0));
+	Engine->Driver->makeColorKeyTexture(_aim, core::position2d<s32>(0, 0));
 
 	odeWorldID = dWorldCreate();
 	odeSpaceID = dHashSpaceCreate(0);
@@ -45,11 +45,10 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	if (config.getAsBoolean("sky.dome"))
 	{
 		SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture(
-			config.getAsString("sky.texture")),
-			config.getAsInteger("sky.horiRes"),
-			config.getAsInteger("sky.vertRes"),
-			1.0
-		);
+													   config.getAsString("sky.texture")),
+												   config.getAsInteger("sky.horiRes"),
+												   config.getAsInteger("sky.vertRes"),
+												   1.0);
 	}
 	else
 	{
@@ -60,23 +59,22 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 			Engine->Driver->getTexture("media/skybox/sky_front.jpg"),
 			Engine->Driver->getTexture("media/skybox/sky.jpg"),
 			Engine->Driver->getTexture("media/skybox/sky.jpg"),
-			0, 0
-		);
+			0, 0);
 	}
 
 	Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
-	ILightSceneNode* lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);
+	ILightSceneNode *lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);
 	lightNode->setLightType(video::ELT_DIRECTIONAL);
 	lightNode->setRotation(vector3df(0, 120, 0));
 
-//	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000));
+	//	lightNode->getLightData().Attenuation = vector3df(1.0f, 1.0f / 10000, 1.0f / (10000 * 10000));
 
 	CMeteor::shared = new CMeteorShared();
 	markForAddEntity(_spacecraft = new CSpacecraft());
 	markForAddEntity(_shuttle = new CShuttle());
-//	markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0f, -120.0f)));
+	//	markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0f, -120.0f)));
 	markForAddEntity(new CSpaceship(vector3df(0.0, -50.0f, -300.0f)));
-//	markForAddEntity(new CSpaceship(vector3df(80.0, -50.0f, -250.0f)));
+	//	markForAddEntity(new CSpaceship(vector3df(80.0, -50.0f, -250.0f)));
 
 	/* irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)
@@ -100,7 +98,7 @@ CBarrelLevel::~CBarrelLevel()
 		Engine->Timer->start();
 }
 
-bool CBarrelLevel::handleEvent(const SEvent& event)
+bool CBarrelLevel::handleEvent(const SEvent &event)
 {
 	// Pause key
 	if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
@@ -135,32 +133,31 @@ void CBarrelLevel::draw()
 			_menu,
 			rect<s32>(0, 0, screenSize.Width, screenSize.Height),
 			rect<s32>(0, 0, _menu->getOriginalSize().Width, _menu->getOriginalSize().Height),
-			0, 0, true
-		);
+			0, 0, true);
 
-/*		stringc tmp = stringc(menu->getOriginalSize().Width) + "x" + stringc(menu->getOriginalSize().Height);
+		/*		stringc tmp = stringc(menu->getOriginalSize().Width) + "x" + stringc(menu->getOriginalSize().Height);
 		Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
 	}
 
-	Engine->Driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16,screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100,255,255,255), true);
+	Engine->Driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16, screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
 
 	wchar_t scoreStr[64];
 	swprintf(scoreStr, 64, L"SCORE: %07u", Game->Score);
 	core::dimension2d<u32> scoreSize = _scoreFont->getDimension(scoreStr);
-//	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
-	_scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, 0, 0, 0), video::SColor(200,255,255,255));
+	//	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	_scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, 0, 0, 0), video::SColor(200, 255, 255, 255));
 
 	swprintf(scoreStr, 64, L"RECORD: %07u", Game->Record);
 	scoreSize = _scoreFont->getDimension(scoreStr);
-	_scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	_scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
-	swprintf(scoreStr, 64, L"SPEED: %04u", (u32) _spacecraft->velocity);
-	_scoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200,255,255,255));
+	swprintf(scoreStr, 64, L"SPEED: %04u", (u32)_spacecraft->velocity);
+	_scoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200, 255, 255, 255));
 
-	swprintf(scoreStr, 64, L"HP: %04u", (u32) _spacecraft->healthPoints);
-	_scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
+	swprintf(scoreStr, 64, L"HP: %04u", (u32)_spacecraft->healthPoints);
+	_scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
-/*
+	/*
 	matrix4 m;
 	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
 	vector3df position = spacecraft->node->getPosition();
@@ -191,5 +188,4 @@ void CBarrelLevel::draw()
 		Engine->Driver->draw2DPolygon(position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), 6, moveHudColor, 6);
 		Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), moveHudColor);
 	}
-
 }

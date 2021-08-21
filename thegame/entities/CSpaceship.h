@@ -22,8 +22,7 @@ using namespace irr::scene;
 using namespace irr::video;
 using namespace d3;
 
-
-class CSpaceship: public CEntity
+class CSpaceship : public CEntity
 {
 private:
 	// Physics data
@@ -35,7 +34,7 @@ private:
 	dJointID _gyroscope;
 
 	// Scene graph
-/*	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
+	/*	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
 	ISceneNode* _shipNodeXY;				// The ship node that defines XY rotation (empty node), i.e the direction
 	ISceneNode* _shipNodeZ;					// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation*/
 
@@ -44,12 +43,12 @@ public:
 	f32 velocity;
 	u32 healthPoints;
 
-	CSpaceship(const vector3df& position);
+	CSpaceship(const vector3df &position);
 	virtual ~CSpaceship();
 
 	virtual void beforeStep(u32 t);
-	virtual CEntity* collide(u32 t) { return 0; };
-	virtual void collision(CEntity* e);
+	virtual CEntity *collide(u32 t) { return 0; };
+	virtual void collision(CEntity *e);
 	virtual void step(u32 t);
 
 	virtual u32 getType() { return CGame::EET_SPACESHIP; };

@@ -24,17 +24,17 @@ using namespace irr;
 using namespace irr::scene;
 using namespace d3;
 
-CEngine* Engine = NULL;
+CEngine *Engine = NULL;
 
 class CCoreEventReceiver : public IEventReceiver
 {
-	public:
-		CCoreEventReceiver() {}
+public:
+	CCoreEventReceiver() {}
 
- 		virtual bool OnEvent(const SEvent& event)
- 		{
- 			return Engine->dispatchEvent(event);
- 		};
+	virtual bool OnEvent(const SEvent &event)
+	{
+		return Engine->dispatchEvent(event);
+	};
 };
 
 #if 0
@@ -98,7 +98,7 @@ public:
 
 #endif
 
-CEngine::CEngine(int argc, char* argv[])
+CEngine::CEngine(int argc, char *argv[])
 {
 	video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;
 	f32 Scale = 1.0;
@@ -106,12 +106,11 @@ CEngine::CEngine(int argc, char* argv[])
 	core::stringc baseDirectory;
 
 	const struct option long_options[] =
-	{
-		{"geometry", 1, 0, 'g'},
-		{"scale", 1, 0, 's'},
-		{"soft-rendering", 0, 0, 'b' },
-		{0, 0, 0, 0}
-	};
+		{
+			{"geometry", 1, 0, 'g'},
+			{"scale", 1, 0, 's'},
+			{"soft-rendering", 0, 0, 'b'},
+			{0, 0, 0, 0}};
 
 	int c;
 	int option_index;
@@ -126,8 +125,8 @@ CEngine::CEngine(int argc, char* argv[])
 	ArgV = argv;
 	AnimationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
 	u32 fps = 25;
-	dt_ms = 1000 / fps;		// Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
-	dt_s = (dReal) dt_ms / (dReal) 1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
+	dt_ms = 1000 / fps;					 // Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
+	dt_s = (dReal)dt_ms / (dReal)1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
 	Level = 0;
 
 	Width = 800;
@@ -137,35 +136,35 @@ CEngine::CEngine(int argc, char* argv[])
 	{
 		switch (c)
 		{
-			case 's':
-				Scale = atof(optarg);
+		case 's':
+			Scale = atof(optarg);
+			break;
+		case 'g':
+		{
+			int W, H;
+			char *end;
+			W = strtoul(optarg, &end, 0);
+			if (W <= 0)
 				break;
-			case 'g':
-			{
-				int W, H;
-				char* end;
-				W = strtoul(optarg, &end, 0);
-				if (W <= 0)
-					break;
-				H = strtoul(++end, NULL, 0);
-				if (H <= 0)
-					break;
-				Width = W;
-				Height = H;
+			H = strtoul(++end, NULL, 0);
+			if (H <= 0)
 				break;
-			}
-			case 'b':
-				driverType = video::EDT_BURNINGSVIDEO;
-				break;
-			case 'f':
-				fullscreen = true;
-			default:
-				break;
+			Width = W;
+			Height = H;
+			break;
+		}
+		case 'b':
+			driverType = video::EDT_BURNINGSVIDEO;
+			break;
+		case 'f':
+			fullscreen = true;
+		default:
+			break;
 		}
 	}
 
 	// TODO Enable Shadows
-/*	Device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
+	/*	Device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
 		16, fullscreen, false, false, new CCoreEventReceiver());*/
 
 	SIrrlichtCreationParameters params;
@@ -207,9 +206,9 @@ CEngine::CEngine(int argc, char* argv[])
 	{
 		while (optind < ArgC)
 		{
-			core::stringc filename (ArgV[optind++]);
+			core::stringc filename(ArgV[optind++]);
 			core::stringc extension;
-			core::getFileNameExtension ( extension, filename );
+			core::getFileNameExtension(extension, filename);
 			extension.make_lower();
 
 			printf("Loading %s\n", filename.c_str());
@@ -220,7 +219,7 @@ CEngine::CEngine(int argc, char* argv[])
 			}
 			if (LastLoadedModel)
 			{
-				ICameraSceneNode* camera = Smgr->addCameraSceneNodeMaya();
+				ICameraSceneNode *camera = Smgr->addCameraSceneNodeMaya();
 				camera->setTarget(core::vector3df(0.0, 0.0, 0.0));
 				camera->drop();
 			}
@@ -239,14 +238,14 @@ CEngine::CEngine(int argc, char* argv[])
 	if (!mediaLoaded)
 		Device->getLogger()->log("No media file archive found.", ELL_WARNING);
 
-//	FileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
+	//	FileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
 
 	// NOTE: we can change "time speed" for replay action
 	//Timer->setSpeed(0.5);
 
 	FrameNextTime = Timer->getRealTime();
 
-//	init(Timer->getTime());
+	//	init(Timer->getTime());
 }
 
 CEngine::~CEngine()
@@ -262,9 +261,9 @@ CEngine::~CEngine()
 // have been updated. We then update irrlicht physic objects and related ODE objetcs.
 void CEngine::updateBones(void)
 {
-	core::list<IAnimatedMeshSceneNode*>::Iterator iter;
+	core::list<IAnimatedMeshSceneNode *>::Iterator iter;
 
-	for(iter = Level->AnimatedModels.begin(); iter != Level->AnimatedModels.end(); iter++)
+	for (iter = Level->AnimatedModels.begin(); iter != Level->AnimatedModels.end(); iter++)
 	{
 		(*iter)->animateJoints();
 	}
@@ -275,7 +274,7 @@ void CEngine::updateGeoms(void)
 	// Geoms linked with ODE bodies have been updated by ODE
 
 	// Now update geoms computed from 1 or 2 irrlicht nodes.
-/*	core::list<CPhysicsSceneNode*>::Iterator iter;
+	/*	core::list<CPhysicsSceneNode*>::Iterator iter;
 
 	for(iter = Geoms.begin(); iter != Geoms.end(); iter++)
 	{
@@ -284,14 +283,14 @@ void CEngine::updateGeoms(void)
 	}*/
 }
 
-void* CEngine::loadMediaFile(const c8* fn)
+void *CEngine::loadMediaFile(const c8 *fn)
 {
 	// modify the name if it a .pk3 file
 
-	core::stringc filename (fn);
+	core::stringc filename(fn);
 
 	core::stringc extension;
-	core::getFileNameExtension (extension, filename);
+	core::getFileNameExtension(extension, filename);
 	extension.make_lower();
 
 	// if a texture is loaded apply it to the current model..
@@ -303,17 +302,16 @@ void* CEngine::loadMediaFile(const c8* fn)
 		extension == ".pbm" ||
 		extension == ".psd" ||
 		extension == ".tga" ||
-		extension == ".bmp"
-		)
+		extension == ".bmp")
 	{
-		video::ITexture * texture = Device->getVideoDriver()->getTexture( filename.c_str() );
-		if ( texture && LastLoadedModel )
+		video::ITexture *texture = Device->getVideoDriver()->getTexture(filename.c_str());
+		if (texture && LastLoadedModel)
 		{
 			// always reload texture TODO test si on ne peut pas le remettre
-//  			Device->getVideoDriver()->removeTexture ( texture );
-//  			texture = Device->getVideoDriver()->getTexture( filename.c_str() );
+			//  			Device->getVideoDriver()->removeTexture ( texture );
+			//  			texture = Device->getVideoDriver()->getTexture( filename.c_str() );
 
-			LastLoadedModel->setMaterialTexture (0, texture);
+			LastLoadedModel->setMaterialTexture(0, texture);
 		}
 		return texture;
 	}
@@ -321,23 +319,23 @@ void* CEngine::loadMediaFile(const c8* fn)
 	// if a archive is loaded add it to the FileSystems..
 	if (extension == ".d3")
 	{
-		Device->getFileSystem()->addFileArchive(filename.c_str (), true, true, irr::io::EFAT_ZIP);
+		Device->getFileSystem()->addFileArchive(filename.c_str(), true, true, irr::io::EFAT_ZIP);
 		return 0;
 	}
 
 	// load a model into the engine
 	LastLoadedModel = 0;
 
-	scene::IAnimatedMesh* m = Smgr->getMesh(filename.c_str());
+	scene::IAnimatedMesh *m = Smgr->getMesh(filename.c_str());
 	if (!m)
 		return 0;
 
 	// set default material properties
 	LastLoadedModel = Smgr->addAnimatedMeshSceneNode(m);
- 	LastLoadedModel->setMaterialFlag(video::EMF_LIGHTING, false);
+	LastLoadedModel->setMaterialFlag(video::EMF_LIGHTING, false);
 	LastLoadedModel->setAnimationEndCallback(AnimationEndCallBack);
 	// TODO Add shadows if needed
-/*	LastLoadedModel->addShadowVolumeSceneNode();
+	/*	LastLoadedModel->addShadowVolumeSceneNode();
 	Smgr->setShadowColor(video::SColor(150,0,0,0));*/
 	// Add model to Animated models list
 	Level->AnimatedModels.push_back(LastLoadedModel);
@@ -351,7 +349,7 @@ void CEngine::registerForEvents(IEventHandler *eventHandler)
 
 void CEngine::unRegisterForEvents(IEventHandler *eventHandler)
 {
-	for(list<IEventHandler*>::Iterator i = eventHandlerList.begin(); i != eventHandlerList.end(); i++)
+	for (list<IEventHandler *>::Iterator i = eventHandlerList.begin(); i != eventHandlerList.end(); i++)
 	{
 		if (*i == eventHandler)
 		{
@@ -361,10 +359,10 @@ void CEngine::unRegisterForEvents(IEventHandler *eventHandler)
 	}
 }
 
-bool CEngine::dispatchEvent(const SEvent& event)
+bool CEngine::dispatchEvent(const SEvent &event)
 {
 	bool handled = false;
-	for(list<IEventHandler*>::Iterator i = Engine->eventHandlerList.begin(); i != Engine->eventHandlerList.end(); i++)
+	for (list<IEventHandler *>::Iterator i = Engine->eventHandlerList.begin(); i != Engine->eventHandlerList.end(); i++)
 		if ((handled = (*i)->handleEvent(event)))
 			break;
 	return handled;
@@ -384,7 +382,7 @@ void d3::CEngine::exitCurrentLevel()
 
 void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 {
-	if (dGeomIsSpace (o1) || dGeomIsSpace (o2))
+	if (dGeomIsSpace(o1) || dGeomIsSpace(o2))
 	{
 		// colliding a space with something
 		dSpaceCollide2(o1, o2, data, &hitboxesCallback);
@@ -400,8 +398,8 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 
 		if (n > 0)
 		{
-			ISceneNode* node1 = (ISceneNode*) dGeomGetData(o1);
-			ISceneNode* node2 = (ISceneNode*) dGeomGetData(o2);
+			ISceneNode *node1 = (ISceneNode *)dGeomGetData(o1);
+			ISceneNode *node2 = (ISceneNode *)dGeomGetData(o2);
 			core::stringc code("H ");
 			if (strcmp(node1->getName(), node2->getName()) <= 0)
 				code = code + node1->getName() + " " + node2->getName();
@@ -413,20 +411,20 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 	}
 }
 
-CEntity* CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
+CEntity *CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
 {
-	CEntity* e = 0;
-	ISceneNode* collidedNode = Collisions->getSceneNodeFromRayBB(ray, id);
+	CEntity *e = 0;
+	ISceneNode *collidedNode = Collisions->getSceneNodeFromRayBB(ray, id);
 	if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
 		e = Level->getEntityFromNode(collidedNode);
-	if (e) {
-		Device->getLogger()->log("*** Collision");
+	if (e)
+	{
+		// Device->getLogger()->log("*** Collision");
 	}
 	return e;
 }
 
-
-void CEngine::say2D(const c8* voice, const c8* textID)
+void CEngine::say2D(const c8 *voice, const c8 *textID)
 {
 	c8 fileName[1024];
 	snprintf(fileName, 1024, "media/voices/%s-%s.wav", voice, textID);
@@ -447,7 +445,7 @@ void CEngine::exitLoop(s32 status)
 s32 CEngine::runLoop()
 {
 	isRunning = true;
-	while(isRunning)
+	while (isRunning)
 	{
 		// Check device and driver
 		if (!Device->run() || !Driver)

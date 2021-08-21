@@ -8,18 +8,18 @@
 #include "CSpaceship.h"
 #include "CLuaContext.h"
 
-CSpaceship::CSpaceship(const vector3df& position) : CEntity(), velocity(50), healthPoints(100)
+CSpaceship::CSpaceship(const vector3df &position) : CEntity(), velocity(50), healthPoints(100)
 {
-//	CLuaContext config("scripts/CSpaceship");
+	//	CLuaContext config("scripts/CSpaceship");
 
 	_massInKg = 1e+3f;
-	_reactorForceInN = _massInKg * 100.0f;		// this will give a 100 m.s-2 acceleration each time applied
+	_reactorForceInN = _massInKg * 100.0f; // this will give a 100 m.s-2 acceleration each time applied
 	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
 
 	// The entity node defines only the position of the spaceship (empty node)
 
 	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
-	IMesh* mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
+	IMesh *mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 	node->setPosition(position);
 	node->setRotation(vector3df(0, 180, 0));
@@ -30,7 +30,7 @@ CSpaceship::CSpaceship(const vector3df& position) : CEntity(), velocity(50), hea
 	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
 	// FIXME: physics will not preserve the ship UP vector
 	addBodyAndGeom(_massInKg, ECF_ACTIVE);
-/*	dBodySetLinearVel(bodyID, 0, 0, -velocity);
+	/*	dBodySetLinearVel(bodyID, 0, 0, -velocity);
 	dBodyAddRelTorque(bodyID, 0, 0, _reactorForceInN * 10);*/
 
 	_reactorZ = dJointCreateLMotor(Engine->Level->odeWorldID, 0);
@@ -40,7 +40,7 @@ CSpaceship::CSpaceship(const vector3df& position) : CEntity(), velocity(50), hea
 	dJointSetLMotorParam(_reactorZ, dParamVel, -100);
 	dJointSetLMotorParam(_reactorZ, dParamFMax, _reactorForceInN / 2.0);
 
-/*	_reactorXY = dJointCreateLMotor(Engine->Level->odeWorldID, 0);
+	/*	_reactorXY = dJointCreateLMotor(Engine->Level->odeWorldID, 0);
 	dJointAttach(_reactorXY, bodyID, 0);
 	dJointSetLMotorNumAxes(_reactorXY, 2);
 	dJointSetLMotorAxis(_reactorXY, 0, 0, 1.0f, 0.0f, 0.0f);
@@ -48,7 +48,7 @@ CSpaceship::CSpaceship(const vector3df& position) : CEntity(), velocity(50), hea
 	dJointSetLMotorParam(_reactorXY, dParamVel, 0);
 	dJointSetLMotorParam(_reactorXY, dParamFMax, _reactorForceInN / 2.0); */
 
-/*	_gyroscope = dJointCreateAMotor(Engine->Level->odeWorldID, 0);
+	/*	_gyroscope = dJointCreateAMotor(Engine->Level->odeWorldID, 0);
 	dJointAttach(_gyroscope, bodyID, 0);
 
 	dJointSetAMotorNumAxes(_gyroscope, 1);
@@ -65,8 +65,8 @@ CSpaceship::CSpaceship(const vector3df& position) : CEntity(), velocity(50), hea
 CSpaceship::~CSpaceship()
 {
 	dJointDestroy(_reactorZ);
-//	dJointDestroy(_reactorXY);
-//	dJointDestroy(_gyroscope);
+	//	dJointDestroy(_reactorXY);
+	//	dJointDestroy(_gyroscope);
 	node->remove();
 }
 
@@ -99,9 +99,9 @@ void CSpaceship::beforeStep(u32 t)
 		sprintf(dbgStr, "rollDelta = %f", rollDelta);
 		// Engine->Device->getLogger()->log(dbgStr);
 
-		const dReal* vODE = dBodyGetAngularVel(bodyID);
+		const dReal *vODE = dBodyGetAngularVel(bodyID);
 		vector3df v(vODE[0], vODE[1], vODE[2]);
-//		f32 norm = v.getLength();
+		//		f32 norm = v.getLength();
 		sprintf(dbgStr, "angular velo = %f %f %f", v.X, v.Y, v.Z);
 		// Engine->Device->getLogger()->log(dbgStr);
 
@@ -111,23 +111,22 @@ void CSpaceship::beforeStep(u32 t)
 		sprintf(dbgStr, "linear velo = %f %f %f, l = %f", v.X, v.Y, v.Z, norm);
 		// Engine->Device->getLogger()->log(dbgStr);
 
-
 		dBodySetAngularVel(bodyID, 0, 0, 0);
 	}
 
-/*	if (rollDelta > 1.0f)
+	/*	if (rollDelta > 1.0f)
 	{
 		if (_rotateSpeedInDegreesByFrame >= rollDelta)
 			dBodyAddRelTorque(bodyID, 0, 0, _rotateSpeedInDegreesByFrame);
 	} */
-//	dBodyAddForce(bodyID, 0, 0, _reactorForceInN);
+	//	dBodyAddForce(bodyID, 0, 0, _reactorForceInN);
 }
 
 void CSpaceship::step(u32 t)
 {
 }
 
-void CSpaceship::collision(CEntity* e)
+void CSpaceship::collision(CEntity *e)
 {
-	Engine->Device->getLogger()->log("### Collision");
+	// Engine->Device->getLogger()->log("### Collision");
 }

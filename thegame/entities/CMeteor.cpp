@@ -18,11 +18,11 @@ using namespace irr;
 using namespace irr::core;
 using namespace d3;
 
-CMeteorShared* CMeteor::shared = 0;
+CMeteorShared *CMeteor::shared = 0;
 
-CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
+CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
 {
-	static const char* images[] = { "barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1" };
+	static const char *images[] = {"barrel01", "digrevb1", "jonb1", "jonb2", "Ozb1", "pavorb1", "santuralb1", "Wilkob1"};
 	stringc texturePath;
 	dMass mass;
 
@@ -30,13 +30,13 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 	node->setPosition(position);
-//	node->setScale(vector3df(0.2, 0.2, 0.2));
+	//	node->setScale(vector3df(0.2, 0.2, 0.2));
 	node->setScale(vector3df(8, 8, 8));
 
 	texturePath = stringc("media/crates/") + stringc(images[shared->_random.random() % 8]) + stringc(".jpg");
 	_texture = Engine->Driver->getTexture(texturePath.c_str());
 	node->getMaterial(0).setTexture(0, _texture);
-//	node->setMaterialFlag(video::EMF_LIGHTING, false);
+	//	node->setMaterialFlag(video::EMF_LIGHTING, false);
 	node->setMaterialFlag(video::EMF_GOURAUD_SHADING, true);
 	node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
 	node->getMaterial(0).AmbientColor = video::SColor(0, 0, 0, 0);
@@ -49,11 +49,11 @@ CMeteor::CMeteor(IMesh* mesh, const vector3df& position) : _explosionLevel(0)
 	//node->setDebugDataVisible(EDS_BBOX);
 
 	// add a body and geom linked to it
-	addBodyAndGeom((dReal) 10, ECF_ACTIVE);
+	addBodyAndGeom((dReal)10, ECF_ACTIVE);
 
 	// add angular velocity
 	dBodySetAngularVel(bodyID, shared->_random.randomf() * PI / 4, shared->_random.randomf() * PI / 4, shared->_random.randomf() * PI / 4);
-//	dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
+	//	dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 
 	_fireEffect = 0;
 	_endTime = Engine->Timer->getTime() + 60 * 1000; // time to death
@@ -66,9 +66,9 @@ CMeteor::~CMeteor()
 	node->remove();
 }
 
-video::ITexture* CMeteor::getFireTexture()
+video::ITexture *CMeteor::getFireTexture()
 {
-	static const char* images[] = { "particlered", "particlewhite", "particlegreen", "particlemagenta", "particlecyan" };
+	static const char *images[] = {"particlered", "particlewhite", "particlegreen", "particlemagenta", "particlecyan"};
 
 	if (!_fireTexture)
 	{
@@ -89,20 +89,20 @@ void CMeteor::addFireEffect()
 
 	_fireEffect = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
 
-	scene::IParticleEmitter* em = _fireEffect->createBoxEmitter(
-		node->getBoundingBox(), // emitter size
-		core::vector3df(0.0f,0.0f,0.0f),   // initial direction
-		80,100,                             // emit rate
-		video::SColor(0,255,255,255),       // darkest color
-		video::SColor(0,255,255,255),       // brightest color
-		800,2000,0,                         // min and max age, angle
-		core::dimension2df(10.f,10.f),         // min size
-		core::dimension2df(10.f,10.f));        // max size
+	scene::IParticleEmitter *em = _fireEffect->createBoxEmitter(
+		node->getBoundingBox(),			   // emitter size
+		core::vector3df(0.0f, 0.0f, 0.0f), // initial direction
+		80, 100,						   // emit rate
+		video::SColor(0, 255, 255, 255),   // darkest color
+		video::SColor(0, 255, 255, 255),   // brightest color
+		800, 2000, 0,					   // min and max age, angle
+		core::dimension2df(10.f, 10.f),	   // min size
+		core::dimension2df(10.f, 10.f));   // max size
 
 	_fireEffect->setEmitter(em); // this grabs the emitter
-	em->drop(); // so we can drop it here without deleting it
+	em->drop();					 // so we can drop it here without deleting it
 
-	scene::IParticleAffector* paf = _fireEffect->createFadeOutParticleAffector();
+	scene::IParticleAffector *paf = _fireEffect->createFadeOutParticleAffector();
 	_fireEffect->addAffector(paf); // same goes for the affector
 	paf->drop();
 
@@ -112,7 +112,7 @@ void CMeteor::addFireEffect()
 	_fireEffect->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 }
 
-void CMeteor::enterState(SAutomataRecord* s, void* data)
+void CMeteor::enterState(SAutomataRecord *s, void *data)
 {
 	if (s->delta == ET_SMALL_COLLISION)
 	{
@@ -124,35 +124,34 @@ void CMeteor::enterState(SAutomataRecord* s, void* data)
 			snd->setIsPaused(false);
 			snd->drop();
 		}*/
-		if (((CEntity*) data)->getType() == CGame::EET_METEOR)
-			_explosionLevel = ((CMeteor*) data)->_explosionLevel + 1;
+		if (((CEntity *)data)->getType() == CGame::EET_METEOR)
+			_explosionLevel = ((CMeteor *)data)->_explosionLevel + 1;
 	}
 
 	switch (getState())
 	{
-		case ES_ALIVE:
-			break;
+	case ES_ALIVE:
+		break;
 
-		case ES_FIRED:
-			addFireEffect();
-			break;
+	case ES_FIRED:
+		addFireEffect();
+		break;
 
-		case ES_EXPLODED:
-			// TODO: score should be handled by the spacecraft I think
-			Game->addScore(10 * _explosionLevel);
-			Engine->Level->markForAddEntity(new CExplosion(
-				node->getPosition(),
-				shared->_random.random(500) + 750,
-				40, //shared->explosionGenerator.random(20) + 20,
-				getFireTexture()
-			));
+	case ES_EXPLODED:
+		// TODO: score should be handled by the spacecraft I think
+		Game->addScore(10 * _explosionLevel);
+		Engine->Level->markForAddEntity(new CExplosion(
+			node->getPosition(),
+			shared->_random.random(500) + 750,
+			40, //shared->explosionGenerator.random(20) + 20,
+			getFireTexture()));
 
-		case ES_DIED:
-			markForRemoval();
-			break;
+	case ES_DIED:
+		markForRemoval();
+		break;
 
-		default:
-			break;
+	default:
+		break;
 	}
 }
 
@@ -162,31 +161,31 @@ void CMeteor::step(u32 t)
 		transition(ET_END_TIME_REACHED);
 }
 
-void CMeteor::collision(CEntity* e)
+void CMeteor::collision(CEntity *e)
 {
-	CGame::E_ENTITY_TYPE type = e ? (CGame::E_ENTITY_TYPE) e->getType() : CGame::EET_UNKNOWN;
+	CGame::E_ENTITY_TYPE type = e ? (CGame::E_ENTITY_TYPE)e->getType() : CGame::EET_UNKNOWN;
 
 	switch (type)
 	{
-		case CGame::EET_METEOR:
-			transition(ET_SMALL_COLLISION, e);
-			break;
+	case CGame::EET_METEOR:
+		transition(ET_SMALL_COLLISION, e);
+		break;
 
-		case CGame::EET_LASER:
-			Game->addScore(15);
-			transition(ET_BIG_COLLISION, e);
-			break;
+	case CGame::EET_LASER:
+		Game->addScore(15);
+		transition(ET_BIG_COLLISION, e);
+		break;
 
-		case CGame::EET_SHUTTLE:
-			transition(ET_BIG_COLLISION, e);
-			break;
+	case CGame::EET_SHUTTLE:
+		transition(ET_BIG_COLLISION, e);
+		break;
 
-		case CGame::EET_SPACECRAFT:
-			transition(ET_BIG_COLLISION, e);
-			break;
+	case CGame::EET_SPACECRAFT:
+		transition(ET_BIG_COLLISION, e);
+		break;
 
-		default:
-			break;
+	default:
+		break;
 	}
 }
 

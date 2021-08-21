@@ -35,64 +35,64 @@ class CMeteorShared;
 class CMeteor : public CEntity, implements IAutomata, implements IAutomataEngine
 {
 private:
-	video::ITexture* _texture;
-	video::ITexture* _fireTexture;
-	IParticleSystemSceneNode* _fireEffect;
+	video::ITexture *_texture;
+	video::ITexture *_fireTexture;
+	IParticleSystemSceneNode *_fireEffect;
 	u32 _explosionLevel;
 	u32 _endTime;
-	IAutomataEngine* _automata;
+	IAutomataEngine *_automata;
 
 	void addFireEffect();
-	video::ITexture* getFireTexture();
+	video::ITexture *getFireTexture();
 
 public:
-
-	enum E_TRANSITION {
+	enum E_TRANSITION
+	{
 		ET_SMALL_COLLISION,
 		ET_END_TIME_REACHED,
 		ET_BIG_COLLISION,
 	};
 
-	enum E_STATE {
+	enum E_STATE
+	{
 		ES_ALIVE,
 		ES_FIRED,
 		ES_EXPLODED,
 		ES_DIED
 	};
 
-	static SAutomataRecord* getAutomataRecords()
+	static SAutomataRecord *getAutomataRecords()
 	{
 		static SAutomataRecord automataRecords[] =
-		{
-			{ CMeteor::ES_ALIVE, CMeteor::ET_SMALL_COLLISION, CMeteor::ES_FIRED },
-			{ CMeteor::ES_ALIVE, CMeteor::ET_BIG_COLLISION, CMeteor::ES_EXPLODED },
-			{ CMeteor::ES_ALIVE, CMeteor::ET_END_TIME_REACHED, CMeteor::ES_DIED },
-			{ CMeteor::ES_FIRED, CMeteor::ET_END_TIME_REACHED, CMeteor::ES_EXPLODED },
-			{ CMeteor::ES_EXPLODED, IAutomata::ET_NONE, CMeteor::ES_DIED },
-			EndAutomata
-		};
+			{
+				{CMeteor::ES_ALIVE, CMeteor::ET_SMALL_COLLISION, CMeteor::ES_FIRED},
+				{CMeteor::ES_ALIVE, CMeteor::ET_BIG_COLLISION, CMeteor::ES_EXPLODED},
+				{CMeteor::ES_ALIVE, CMeteor::ET_END_TIME_REACHED, CMeteor::ES_DIED},
+				{CMeteor::ES_FIRED, CMeteor::ET_END_TIME_REACHED, CMeteor::ES_EXPLODED},
+				{CMeteor::ES_EXPLODED, IAutomata::ET_NONE, CMeteor::ES_DIED},
+				EndAutomata};
 
 		return automataRecords;
 	}
 
-	CMeteor(IMesh* mesh, const vector3df& position);
+	CMeteor(IMesh *mesh, const vector3df &position);
 	virtual ~CMeteor();
 
 	// Fields shared by all CMeteor instances
-	static CMeteorShared* shared;
+	static CMeteorShared *shared;
 
 	// IAutomataEngine wrapper
-	virtual void transition(s32 delta, void* data = 0) { _automata->transition(delta, data); };
+	virtual void transition(s32 delta, void *data = 0) { _automata->transition(delta, data); };
 	virtual s32 getState() { return _automata->getState(); };
 
 	// IAutomata
-	virtual void enterState(SAutomataRecord* s, void* data);
-	virtual void exitState(SAutomataRecord* s, void* data) {};
+	virtual void enterState(SAutomataRecord *s, void *data);
+	virtual void exitState(SAutomataRecord *s, void *data){};
 
 	// From CEntity and IStepable
-	virtual void beforeStep(u32 t) {};
-	virtual CEntity* collide(u32 t) { return 0; };
-	virtual void collision(CEntity* e);
+	virtual void beforeStep(u32 t){};
+	virtual CEntity *collide(u32 t) { return 0; };
+	virtual void collision(CEntity *e);
 	virtual void step(u32 t);
 
 	virtual u32 getType() { return CGame::EET_METEOR; };
@@ -104,13 +104,11 @@ class CMeteorShared
 private:
 	friend class CMeteor;
 	CRandomGenerator _random;
-	CAutomataGraph* _automataGraph;
+	CAutomataGraph *_automataGraph;
 
 public:
 	CMeteorShared();
 	virtual ~CMeteorShared();
 };
-
-
 
 #endif

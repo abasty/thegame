@@ -31,18 +31,17 @@ private:
 	u32 _deathTime;
 
 public:
-	CLaser(const vector3df& aPosition, const vector3df& aRotation, ITexture* texture, const dimension2df& aSize = dimension2df(1, 15), f32 aSpeed = 500);
+	CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture *texture, const dimension2df &aSize = dimension2df(1, 15), f32 aSpeed = 500);
 	virtual ~CLaser();
 
 	// From CEntity and IStepable
-	virtual void beforeStep(u32 t) {};
-	virtual CEntity* collide(u32 t);
-	virtual void collision(CEntity* e) {};
+	virtual void beforeStep(u32 t){};
+	virtual CEntity *collide(u32 t);
+	virtual void collision(CEntity *e){};
 	virtual void step(u32 t);
 
 	virtual u32 getType() { return CGame::EET_LASER; };
 	virtual u32 getNodeID() { return CGame::ENID_LASER; };
-
 };
 
 #endif /*CLASER_H_*/
