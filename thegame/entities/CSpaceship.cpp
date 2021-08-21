@@ -19,13 +19,13 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), velocity(50), hea
 	// The entity node defines only the position of the spaceship (empty node)
 
 	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
-	IMesh *mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
+	IMesh *mesh = Engine->Smgr->getMesh("media/fighter/fighter1.3ds");
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 	node->setPosition(position);
-	node->setRotation(vector3df(0, 180, 0));
-	node->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
-	node->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
-	node->setMaterialType(video::EMT_REFLECTION_2_LAYER);
+	node->setRotation(vector3df(0, 270, 0));
+	node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
+	node->setMaterialType(video::EMT_SOLID);
+	node->getMaterial(0).EmissiveColor = irr::video::SColor(255,255,255,255);
 
 	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
 	// FIXME: physics will not preserve the ship UP vector
@@ -59,7 +59,7 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), velocity(50), hea
 	dJointSetAMotorParam(_gyroscope, dParamVel, 0);
 	dJointSetAMotorParam(_gyroscope, dParamFMax, _reactorForceInN); */
 
-	node->setDebugDataVisible(EDS_BBOX);
+	// node->setDebugDataVisible(EDS_BBOX);
 }
 
 CSpaceship::~CSpaceship()
