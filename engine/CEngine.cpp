@@ -37,6 +37,63 @@ public:
 	};
 };
 
+// classes to access irrlicht file system from irrklang
+class CIrrlichtFileReader : public IFileReader
+{
+	io::IReadFile* File;
+
+public:
+	CIrrlichtFileReader(io::IReadFile* aFile)
+	{
+		File = aFile;
+	}
+
+	virtual ~CIrrlichtFileReader()
+	{
+		File->drop();
+	};
+
+	virtual ik_s32 read(void* buffer, ik_u32 sizeToRead)
+	{
+		return File->read(buffer, sizeToRead);
+	}
+
+	virtual bool seek(ik_s32 finalPos, bool relativeMovement = false)
+	{
+		return File->seek(finalPos, relativeMovement);
+	}
+
+	virtual ik_s32 getSize()
+	{
+		return File->getSize();
+	}
+
+	virtual ik_s32 getPos()
+	{
+		return File->getPos();
+	}
+
+	virtual const ik_c8* getFileName()
+	{
+		return File->getFileName().c_str();
+	}
+};
+
+class CIrrlichtFileFactory : public IFileFactory
+{
+	io::IFileSystem* FileSystem;
+public:
+	CIrrlichtFileFactory(io::IFileSystem* aFileSystem)
+	{
+		FileSystem = aFileSystem;
+	}
+
+	virtual IFileReader* createFileReader(const ik_c8* filename)
+	{
+		return new CIrrlichtFileReader(FileSystem->createAndOpenFile(filename));
+	}
+};
+
 CEngine::CEngine(int argc, char *argv[])
 {
 	video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;
@@ -118,7 +175,6 @@ CEngine::CEngine(int argc, char *argv[])
 	if (Device == 0)
 		return; // could not create selected Driver.
 
-#if 0
 	// Open Sound and link to irrlicht file system
 	Sound = createIrrKlangDevice();
 	if (Sound == 0)
@@ -126,7 +182,6 @@ CEngine::CEngine(int argc, char *argv[])
 	CIrrlichtFileFactory* fileFactory = new CIrrlichtFileFactory(Device->getFileSystem());
 	Sound->addFileFactory(fileFactory);
 	fileFactory->drop();
-#endif
 
 	// Open ODE physics engine
 	dInitODE2(0);
@@ -191,7 +246,7 @@ CEngine::~CEngine()
 {
 	Device->closeDevice();
 	Device->drop();
-	// Sound->drop();
+	Sound->drop();
 	fputs("\n", stdout);
 	fflush(stdout);
 }
@@ -367,12 +422,10 @@ void CEngine::say2D(const c8 *voice, const c8 *textID)
 {
 	c8 fileName[1024];
 	snprintf(fileName, 1024, "media/voices/%s-%s.wav", voice, textID);
-#if 0
 	if (Engine->FileSystem->existFile(fileName))
 		Engine->Sound->play2D(fileName);
 	else
 		Engine->Device->getLogger()->log("Sound missing", fileName, ELL_ERROR);
-#endif
 }
 
 void CEngine::exitLoop(s32 status)

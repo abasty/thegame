@@ -294,7 +294,7 @@ void CSpacecraft::updateCameraAndCockpitNodes()
 
 	// update sound listener position TODO: Add the velocity
 	p = _cameraNode->getAbsolutePosition();
-	// Engine->Sound->setListenerPosition(p, _cameraNode->getTarget() - p, vector3df(0), _cameraNode->getUpVector() - p);
+	Engine->Sound->setListenerPosition(p, _cameraNode->getTarget() - p, vector3df(0), _cameraNode->getUpVector() - p);
 }
 
 // TODO: provide this function in the framework (CEngine)
@@ -392,7 +392,14 @@ void CSpacecraft::useWeapon()
 		addLaser(p4, rotation, _laser2Texture);
 	}
 
-	Game->playSound(Game->laserSound, 0);
+	// Game->playSound(Game->laserSound, 0);
+
+	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+	if (snd)
+	{
+		snd->setVolume(0.2);
+		snd->drop();
+	}
 }
 
 void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions &instructions)

@@ -13,7 +13,7 @@
 #define CENGINE_H_
 
 #include "irrlicht.h"
-// TODO: #include "irrKlang.h"
+#include "irrKlang.h"
 #include "ode/ode.h"
 
 #include "CLevel.h"
@@ -22,7 +22,7 @@
 
 using namespace irr;
 using namespace irr::core;
-// using namespace irrklang;
+using namespace irrklang;
 
 namespace d3 {
 
@@ -32,7 +32,7 @@ class CEngine : public ILoop
 		list<IEventHandler*> eventHandlerList;
 
 	public:
-		// ISoundEngine* Sound;
+		ISoundEngine* Sound;
 		IrrlichtDevice *Device;
 		video::IVideoDriver* Driver;
 		ISceneManager* Smgr;
