@@ -52,16 +52,17 @@ MEDIA_FILE := $(OBJECTS_DIR)/main.d3
 #### Compilation/Link directories and options
 
 # Include directories
-INCLUDE_DIRECTORIES := -I/usr/include/irrlicht -I/usr/include/lua5.2 -I/usr/include/ode -I$(ENGINE_DIR) $(addprefix -I, $(SOURCE_DIRS))
+INCLUDE_DIRECTORIES := -I/usr/include/irrlicht -I/usr/include/lua5.2 -I/usr/include/ode -I$(ENGINE_DIR) $(addprefix -I, $(SOURCE_DIRS)) -I$(ENGINE_DIR)/../irrklang/include
 win32: INCLUDE_DIRECTORIES += -I$(ENGINE_DIR)/win32/pthreads/include/pthread
 
 # Libraries
 LINK_LIBRARIES := -lIrrlicht -llua5.2 -lode
-debug release: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lSDL_mixer -lSDL
-win32: LINK_LIBRARIES += -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lirrKlang
+debug release: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lSDL_mixer -lSDL -lIrrKlang
+win32: LINK_LIBRARIES += -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lIrrKlang
 
 # Libraries directories
-debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/linux/lua/lib -L$(ENGINE_DIR)/linux/irrlicht/lib -L$(ENGINE_DIR)/linux/ode/lib -L$(ENGINE_DIR)/linux/irrklang/lib -L$(OBJECTS_DIR)
+# debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/linux/lua/lib -L$(ENGINE_DIR)/linux/irrlicht/lib -L$(ENGINE_DIR)/linux/ode/lib -L$(ENGINE_DIR)/linux/irrklang/lib -L$(OBJECTS_DIR)
+debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/../irrklang/bin/linux-gcc-64 -L$(OBJECTS_DIR)
 win32: LINK_DIRECTORIES := -L$(ENGINE_DIR)/win32/irrlicht/lib -L$(ENGINE_DIR)/win32/pthreads/lib -L$(ENGINE_DIR)/win32/lua/lib -L$(ENGINE_DIR)/win32/ode/lib -L$(ENGINE_DIR)/win32/irrklang/lib -L$(OBJECTS_DIR)
 
 # CXXFLAGS
@@ -95,9 +96,9 @@ $(CURDIR)/scripts/%.luc : %.lua
 	$(LUAC) -s -o $@ $<
 
 # Pre-built libraries
-# $(OBJECTS_DIR)/libIrrKlang.so : $(ENGINE_DIR)/linux/irrklang/lib/libIrrKlang.so
-# 	@echo Copying $@
-# 	cp $< $@
+$(OBJECTS_DIR)/libIrrKlang.so : $(ENGINE_DIR)/../irrklang/bin/linux-gcc-64/libIrrKlang.so
+	@echo Copying $@
+	cp $< $@
 
 $(OBJECTS_DIR)/irrKlang.dll : $(ENGINE_DIR)/win32/irrklang/bin/irrKlang.dll
 	@echo Copying $@
@@ -131,7 +132,7 @@ $(OBJECTS_VOICES) : $(SOURCES_VOICES)
 win32 debug release : $(GCH_DIR)/all.$(TARGET).h.gch
 
 # Binary
-win32 debug release: $(GAME_BINARY) $(OBJECTS_LUA)
+win32 debug release: $(GAME_BINARY) $(OBJECTS_LUA) $(OBJECTS_DIR)/libIrrKlang.so
 debug release: $(OBJECTS_DIR)/$(GAME_NAME).sh
 
 # Pre-built libraries
