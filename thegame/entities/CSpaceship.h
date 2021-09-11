@@ -26,12 +26,8 @@ class CSpaceship : public CEntity
 {
 private:
 	// Physics data
-	f32 _massInKg;
-	f32 _reactorForceInN;
-	f32 _rotateSpeedInDegreesByFrame;
-	dJointID _reactorZ;
-	dJointID _reactorXY;
-	dJointID _gyroscope;
+	vector3df velocity;
+	u32 last_t;
 
 	// Scene graph
 	/*	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
@@ -40,7 +36,7 @@ private:
 
 public:
 	// Charateristics
-	f32 velocity;
+	// f32 velocity;
 	u32 healthPoints;
 
 	CSpaceship(const vector3df &position);

@@ -8,7 +8,7 @@
 #include "CSpaceship.h"
 #include "CLuaContext.h"
 
-CSpaceship::CSpaceship(const vector3df &position) : CEntity(), velocity(50), healthPoints(100)
+CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 {
 	// Material TODO: it should be great if we can define a kind of "material
 	// definition file" with Lua for example
@@ -25,6 +25,9 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), velocity(50), hea
 	node->setPosition(position);
 
 	// node->setDebugDataVisible(EDS_BBOX);
+
+	velocity = vector3df(0.0, 0.0, -50.0);
+	last_t = 0;
 }
 
 CSpaceship::~CSpaceship()
@@ -41,21 +44,27 @@ CSpaceship::~CSpaceship()
 
 void CSpaceship::beforeStep(u32 t)
 {
-	Engine->Device->getLogger()->log("### CSpaceship::beforeStep");
+	// Engine->Device->getLogger()->log("### CSpaceship::beforeStep");
 }
 
 void CSpaceship::step(u32 t)
 {
-	Engine->Device->getLogger()->log("### CSpaceship::step");
+	if (last_t != 0)
+	{
+		f64 dt = t - last_t;
+		// Engine->Device->getLogger()->log("### CSpaceship::step");
+		node->setPosition(node->getPosition() + velocity * dt / 1000.0);
+	}
+	last_t = t;
 }
 
 CEntity *CSpaceship::collide(u32 t)
 {
-	Engine->Device->getLogger()->log("### CSpaceship::collide");
+	// Engine->Device->getLogger()->log("### CSpaceship::collide");
 	return 0;
 }
 
 void CSpaceship::collision(CEntity *e)
 {
-	Engine->Device->getLogger()->log("### CSpaceship::collision");
+	// Engine->Device->getLogger()->log("### CSpaceship::collision");
 }
