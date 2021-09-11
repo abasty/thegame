@@ -27,8 +27,9 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 	// node->setDebugDataVisible(EDS_BBOX);
 
 	velocity = vector3df(0.0, 0.0, -50.0);
-	angular_velocity = vector3df(0.0, 0.0, 25.0);
-	// angular_velocity = vector3df(25.0, 0.0, 0.0);
+	angular_velocity = vector3df(0.0, 0.0, 25.0); // Z OK
+	// angular_velocity = vector3df(25.0, 0.0, 0.0); // Same as Z ???
+	// angular_velocity = vector3df(0.0, 25.0, 0.0); // Y OK
 	last_t = 0;
 }
 
