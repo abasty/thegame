@@ -25,7 +25,7 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), velocity(50), hea
 	node->setRotation(vector3df(0, 270, 0));
 	node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
 	node->setMaterialType(video::EMT_SOLID);
-	node->getMaterial(0).EmissiveColor = irr::video::SColor(255,255,255,255);
+	node->getMaterial(0).EmissiveColor = irr::video::SColor(255, 255, 255, 255);
 
 	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
 	// FIXME: physics will not preserve the ship UP vector
