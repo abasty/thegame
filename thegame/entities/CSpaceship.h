@@ -27,6 +27,7 @@ class CSpaceship : public CEntity
 private:
 	// Physics data
 	vector3df velocity;
+	vector3df angular_velocity;
 	u32 last_t;
 
 	// Scene graph

@@ -27,6 +27,8 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 	// node->setDebugDataVisible(EDS_BBOX);
 
 	velocity = vector3df(0.0, 0.0, -50.0);
+	angular_velocity = vector3df(0.0, 0.0, 25.0);
+	// angular_velocity = vector3df(25.0, 0.0, 0.0);
 	last_t = 0;
 }
 
@@ -51,9 +53,10 @@ void CSpaceship::step(u32 t)
 {
 	if (last_t != 0)
 	{
-		f64 dt = t - last_t;
+		f64 dt = (t - last_t) / 1000.0;
 		// Engine->Device->getLogger()->log("### CSpaceship::step");
-		node->setPosition(node->getPosition() + velocity * dt / 1000.0);
+		node->setPosition(node->getPosition() + velocity * dt);
+		node->setRotation(node->getRotation() + angular_velocity * dt);
 	}
 	last_t = t;
 }
