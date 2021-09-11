@@ -47,7 +47,7 @@ public:
 	virtual ~CSpaceship();
 
 	virtual void beforeStep(u32 t);
-	virtual CEntity *collide(u32 t) { return 0; };
+	virtual CEntity *collide(u32 t);
 	virtual void collision(CEntity *e);
 	virtual void step(u32 t);
 
