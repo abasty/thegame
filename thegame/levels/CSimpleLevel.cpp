@@ -28,11 +28,16 @@ CSimpleLevel::CSimpleLevel() : CLevel()
     Engine->registerForEvents(this);
     Engine->Device->getCursorControl()->setVisible(false);
 
-    markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
-    markForAddEntity(new CSpaceship(vector3df(0.0, 0.0, 100.0f)));
-    markForAddEntity(new CSpaceship(vector3df(80.0, 0.0f, 60.0f)));
+    // markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
+    // markForAddEntity(new CSpaceship(vector3df(80.0, 0.0f, 60.0f)));
 
-    Engine->Smgr->addCameraSceneNodeFPS();
+    vector3df init = vector3df(0,0, 0);
+    markForAddEntity(spaceship = new CSpaceship(init));
+
+    camera = Engine->Smgr->addCameraSceneNodeFPS();
+    camera->setPosition(vector3df(0.0, 50.0, 0.0));
+    camera->setTarget(init);
+    camera->setUpVector(vector3df(0, 0, 1));
 }
 
 CSimpleLevel::~CSimpleLevel()

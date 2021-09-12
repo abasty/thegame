@@ -39,10 +39,11 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 
     // Define node initial position
     node->setPosition(position);
+    target = position + vector3df(10, 0, 0);
 
     // Define node physics
-    velocity = vector3df(0.0, 0.0, 50.0);
-    angular_velocity = vector3df(0.0, 0.0, 25.0); // Z OK
+    velocity = vector3df(0.0, 0.0, 0.0);
+    // angular_velocity = vector3df(0.0, 0.0, 25.0); // Z OK
     // angular_velocity = vector3df(25.0, 0.0, 0.0); // X OK
     // angular_velocity = vector3df(0.0, 25.0, 0.0); // Y OK
     last_t = 0;
@@ -63,10 +64,38 @@ CSpaceship::~CSpaceship()
 void CSpaceship::beforeStep(u32 t)
 {
     // Engine->Device->getLogger()->log("### CSpaceship::beforeStep");
+    // Given the target, compute the Y velocity
+
+    // v is the vector from node to target
+    vector3df v(target - node->getAbsolutePosition());
+    // Il faut le vecteur vers où on regarde
+
+    matrix4 m;
+    m.setRotationDegrees(node->getAbsoluteTransformation().getRotationDegrees());
+    m.inverseRotateVect(v);
+    f32 angleY = copysignf(acosf(v.Z / sqrtf(v.X * v.X + v.Z * v.Z)) * RADTODEG, v.X);
+    f32 angleX = copysignf(acosf(v.Z / sqrtf(v.Y * v.Y + v.Z * v.Z)) * RADTODEG, v.Y);
+    if (isnan(angleY))
+        angleY = 0.0f;
+    if (isnan(angleX))
+        angleX = 0.0f;
+
+    stringc tmp = stringc(v.X) + ", " + stringc(v.Y) + ", " + stringc(v.Z);
+    Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+
+    if (v.X != 0)
+    {
+        angular_velocity = vector3df(0.0, 25.0, 0.0);
+    }
 }
 
 void CSpaceship::step(u32 t)
 {
+    // TODO:
+    // 1. Reach a point: smooth target the point, go to the point Je suis dans
+    //    le plan de mon vaisseau, je vise le point, je ne peux avancer que
+    //    droit vers là où je vise
+    // 2. Make the ship to orbit around a point: this gives the "up vector"
     if (last_t != 0)
     {
         f64 dt = (t - last_t) / 1000.0;

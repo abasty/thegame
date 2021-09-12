@@ -30,7 +30,8 @@ using namespace d3;
 class CSimpleLevel : public CLevel, implements IEventHandler
 {
 private:
-    CSpaceship *_spaceship;
+    ICameraSceneNode *camera;
+    CSpaceship *spaceship;
 
 public:
     CSimpleLevel();

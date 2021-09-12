@@ -25,6 +25,11 @@ using namespace d3;
 class CSpaceship : public CEntity
 {
 private:
+    // target data
+    vector3df target;
+
+
+
     // Physics data
     vector3df velocity;
     vector3df angular_velocity;
@@ -51,6 +56,7 @@ public:
 
     virtual u32 getType() { return CGame::EET_SPACESHIP; };
     virtual u32 getNodeID() { return CGame::ENID_SPACESHIP; };
+
 };
 
 #endif /* CSPACESHIP_H_ */
