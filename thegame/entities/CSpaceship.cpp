@@ -16,18 +16,26 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 	// Or maybe, understand this error : Could not open material file: barrel.mtl
 
 	IMesh *mesh = Engine->Smgr->getMesh("media/fighter/fighter1.3ds");
+	// Use mesh manipulator to rotate the mesh (and not the node). This can be
+	// done in a 3D modeler as well. The idea isto align model with irrLicht
+	// coordonitate system
+	matrix4 m;
+	m.setRotationDegrees(vector3df(0, 270, 0));
+	Engine->Smgr->getMeshManipulator()->transform(mesh, m);
+
+	// Add node to the scene
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
+
+	// Apply material to the node
 	node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
 	node->setMaterialFlag(EMF_LIGHTING, false);
+	node->setDebugDataVisible(EDS_BBOX);
 
-	// When rotation is 0,0,0, the angular velocity applies well
-	// node->setRotation(vector3df(0, 270, 0));
-
+	// Define node initial position
 	node->setPosition(position);
 
-	// node->setDebugDataVisible(EDS_BBOX);
-
-	velocity = vector3df(0.0, 0.0, 0.0);
+	// Define node physics
+	velocity = vector3df(0.0, 0.0, 50.0);
 	angular_velocity = vector3df(0.0, 0.0, 25.0); // Z OK
 	// angular_velocity = vector3df(25.0, 0.0, 0.0); // X OK
 	// angular_velocity = vector3df(0.0, 25.0, 0.0); // Y OK
