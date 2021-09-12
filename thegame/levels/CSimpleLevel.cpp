@@ -26,8 +26,7 @@ using namespace d3;
 CSimpleLevel::CSimpleLevel() : CLevel()
 {
 	Engine->registerForEvents(this);
-
-	// Engine->Device->getCursorControl()->setVisible(false);
+	Engine->Device->getCursorControl()->setVisible(false);
 
 	markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
 	markForAddEntity(new CSpaceship(vector3df(0.0, 0.0, 100.0f)));
