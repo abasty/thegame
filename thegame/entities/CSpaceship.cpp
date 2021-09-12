@@ -18,9 +18,8 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 	IMesh *mesh = Engine->Smgr->getMesh("media/fighter/fighter1.3ds");
 	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 	node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
-	node->setMaterialType(video::EMT_SOLID);
-	node->getMaterial(0).EmissiveColor = irr::video::SColor(255, 255, 255, 255);
-	node->setRotation(vector3df(0, 270, 0));
+	node->setMaterialFlag(EMF_LIGHTING, false);
+
 
 	node->setPosition(position);
 
