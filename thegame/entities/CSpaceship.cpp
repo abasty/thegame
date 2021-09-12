@@ -115,24 +115,50 @@ void CSpaceship::step(u32 t)
     // 2. Make the ship to orbit around a point: this gives the "up vector"
     if (last_t != 0)
     {
+        // The delta time with the last step
         f64 dt = (t - last_t) / 1000.0;
 
-        vector3df dp = target - node->getAbsolutePosition();
-        vector3df dpn = dp; dpn.normalize();
-        stringc tmp = stringc(dp.X) + ", " + stringc(dp.Y) + ", " + stringc(dp.Z);
-        Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
-        tmp = stringc(dpn.X) + ", " + stringc(dpn.Y) + ", " + stringc(dpn.Z);
-        Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
-        vector3df np = dp.normalize() * 5.0 * dt;
-        if (abs(dp.X) < 0.0001 || np.X / dp.X > 1)
+        // The position of the node
+        vector3df p = node->getPosition();
+
+        // The delta position between current and target position
+        vector3df dp = target - p;
+
+        // The normalized vector between the current and target position
+        vector3df dpn = dp;
+        dpn.normalize();
+
+        // stringc tmp = stringc(dp.X) + ", " + stringc(dp.Y) + ", " + stringc(dp.Z);
+        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+        // tmp = stringc(dpn.X) + ", " + stringc(dpn.Y) + ", " + stringc(dpn.Z);
+        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+
+        // The velocity of the ship in all directions in unit/s. For now a
+        // constant, it should be a curve depending on the distance and the
+        // acceleration capabilities of the ship
+        const f64 max_velocity = 10.0;
+
+        // The maximum velocity integrated against time
+        f64 max_velocity_dt = max_velocity * dt;
+
+        // The new relative position of the ship, applying the velocity to the
+        // normalized direction vector, integrated against time
+        vector3df np = dpn * max_velocity_dt;
+
+        // For each axe, we check that the new relative position does not
+        // overflow the targeted one. If we overflow, we fallback to the real
+        // relative position
+        if (abs(dp.X) < max_velocity_dt || np.X / dpn.X > 1)
             np.X = dp.X;
-        if (abs(dp.Y) < 0.0001 || np.Y / dp.Y > 1)
+        if (abs(dp.Y) < max_velocity_dt || np.Y / dpn.Y > 1)
             np.Y = dp.Y;
-        if (abs(dp.Z) < 0.0001 || np.Z / dp.Z > 1)
+        if (abs(dp.Z) < max_velocity_dt || np.Z / dpn.Z > 1)
             np.Z = dp.Z;
-        node->setPosition(node->getAbsolutePosition() + np);
 
+        // Finally, we add the new relative position to the current position
+        node->setPosition(p + np);
 
+        // TODO: Ship rotation is dependant of the current position changes
         node->setRotation(node->getRotation() + angular_velocity * dt);
     }
     last_t = t;
