@@ -13,9 +13,6 @@
 #ifndef GAME_H_
 #define GAME_H_
 
-#include <SDL/SDL.h>
-#include <SDL/SDL_mixer.h>
-
 #include "CppInterface.h"
 
 #include "CEngine.h"
@@ -125,13 +122,13 @@ public:
 	virtual void exitLoop(s32 status = -1);
 
 	// SDL sound
-	void startSound();
+	/* void startSound();
 	void playSound(Mix_Chunk *, Uint8 distance);
 	void pollSound();
 	Mix_Music *stream;
 	Mix_Chunk *laserSound;
 	Mix_Chunk *impactSound;
-	Mix_Chunk *bidonSound;
+	Mix_Chunk *bidonSound; */
 };
 
 extern CGame *Game;
