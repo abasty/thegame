@@ -49,6 +49,8 @@ public:
     CSpaceship(const vector3df &position);
     virtual ~CSpaceship();
 
+	static void initStatic() { meshRotationDone = false; };
+
     virtual void beforeStep(u32 t);
     virtual CEntity *collide(u32 t);
     virtual void collision(CEntity *e);

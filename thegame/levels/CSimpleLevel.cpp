@@ -30,6 +30,7 @@ CSimpleLevel::CSimpleLevel() : CLevel()
 
     // markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
     // markForAddEntity(new CSpaceship(vector3df(80.0, 0.0f, 60.0f)));
+    CSpaceship::initStatic();
 
     vector3df init = vector3df(0, 0, 0);
     markForAddEntity(spaceship = new CSpaceship(init));
