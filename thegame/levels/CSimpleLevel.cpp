@@ -34,6 +34,9 @@ CSimpleLevel::CSimpleLevel() : CLevel()
     vector3df init = vector3df(0,0, 0);
     markForAddEntity(spaceship = new CSpaceship(init));
 
+    cube = Engine->Smgr->addCubeSceneNode(30);
+    cube->setDebugDataVisible(EDS_MESH_WIRE_OVERLAY | EDS_NORMALS);
+
     camera = Engine->Smgr->addCameraSceneNodeFPS();
     camera->setPosition(vector3df(0.0, 50.0, 0.0));
     camera->setTarget(init);
@@ -60,6 +63,7 @@ bool CSimpleLevel::handleEvent(const SEvent &event)
     return false;
 }
 
+/*
 void CSimpleLevel::step(u32 t)
 {
     // Nothing more to do for now !
@@ -70,3 +74,4 @@ void CSimpleLevel::draw()
 {
     CLevel::draw();
 }
+*/
