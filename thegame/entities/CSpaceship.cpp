@@ -68,9 +68,14 @@ void CSpaceship::beforeStep(u32 t)
 
     // v is the vector from node to target
     vector3df v(target - node->getAbsolutePosition());
-    // Il faut le vecteur vers où on regarde
-
+    // u is the forward vector
+    vector3df u(0, 0, 1); // look forward node relative
     matrix4 m;
+    m.setRotationDegrees(node->getRotation()); // get the rotation matrix of the node
+    m.transformVect(u);                        // look forward after applying the node rotation matrix
+
+    // We have the two vectors u and v. We need to know the Euler angles angle between them
+    /*matrix4 m;
     m.setRotationDegrees(node->getAbsoluteTransformation().getRotationDegrees());
     m.inverseRotateVect(v);
     f32 angleY = copysignf(acosf(v.Z / sqrtf(v.X * v.X + v.Z * v.Z)) * RADTODEG, v.X);
@@ -78,7 +83,7 @@ void CSpaceship::beforeStep(u32 t)
     if (isnan(angleY))
         angleY = 0.0f;
     if (isnan(angleX))
-        angleX = 0.0f;
+        angleX = 0.0f;*/
 
     stringc tmp = stringc(v.X) + ", " + stringc(v.Y) + ", " + stringc(v.Z);
     Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
