@@ -73,9 +73,17 @@ void CSimpleLevel::step(u32 t)
     // Nothing more to do for now !
     CLevel::step(t);
 }
+*/
 
+// The ::draw() method allows levels to add info on screen. In this example, the
+// position ofthe spaceship
 void CSimpleLevel::draw()
 {
     CLevel::draw();
+    if (Engine->Font)
+    {
+        vector3df ship = spaceship->node->getPosition();
+        stringc tmp = stringc("ship pos: ") + stringc(int(ship.X)) + ", " + stringc(int(ship.Y)) + ", " + stringc(int(ship.Z));
+        Engine->Font->draw(tmp.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255, 0, 0, 0));
+    }
 }
-*/

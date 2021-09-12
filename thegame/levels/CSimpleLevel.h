@@ -43,8 +43,8 @@ public:
 
     // CLevel related methods
     /*
-    virtual void step(u32 t);
-    virtual void draw();*/
+    virtual void step(u32 t);*/
+    virtual void draw();
 };
 
 #endif // SIMPLELEVEL_H_

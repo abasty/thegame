@@ -39,7 +39,7 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 
     // Define node initial position
     node->setPosition(position);
-    target = position + vector3df(10, 0, 0);
+    target = position + vector3df(-50, -100, 10);
 
     // Define node physics
     velocity = vector3df(0.0, 0.0, 0.0);
