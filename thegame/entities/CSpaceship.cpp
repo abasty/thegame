@@ -64,40 +64,6 @@ CSpaceship::~CSpaceship()
 void CSpaceship::beforeStep(u32 t)
 {
     // Engine->Device->getLogger()->log("### CSpaceship::beforeStep");
-    // Given the target, compute the Y velocity
-
-    // // v is the vector from node to target
-    // vector3df v(target - node->getAbsolutePosition());
-    // // u is the forward vector
-    // vector3df u(0, 0, 1); // look forward node relative
-    // matrix4 m;
-    // m.setRotationDegrees(node->getRotation()); // get the rotation matrix of the node
-    // m.transformVect(u);                        // look forward after applying the node rotation matrix
-
-    // // We have the two vectors u and v. We need to know the Euler angles angle between them
-    // /*matrix4 m;
-    // m.setRotationDegrees(node->getAbsoluteTransformation().getRotationDegrees());
-    // m.inverseRotateVect(v);
-    // f32 angleY = copysignf(acosf(v.Z / sqrtf(v.X * v.X + v.Z * v.Z)) * RADTODEG, v.X);
-    // f32 angleX = copysignf(acosf(v.Z / sqrtf(v.Y * v.Y + v.Z * v.Z)) * RADTODEG, v.Y);
-    // if (isnan(angleY))
-    //     angleY = 0.0f;
-    // if (isnan(angleX))
-    //     angleX = 0.0f;*/
-
-    // stringc tmp = stringc(v.X) + ", " + stringc(v.Y) + ", " + stringc(v.Z);
-    // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
-
-    // if (v.X != 0)
-    // {
-    //     angular_velocity = vector3df(0.0, 25.0, 0.0);
-    // }
-
-    // Ici on va calculer la vitesse pour le step en cours
-    // vector3df dP = target - node->getAbsolutePosition();
-    // stringc tmp = stringc(dP.X) + ", " + stringc(dP.Y) + ", " + stringc(dP.Z);
-    // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
-    // velocity = dP.normalize() * 5.0;
 }
 
 CEntity *CSpaceship::collide(u32 t)
