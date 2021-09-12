@@ -31,6 +31,7 @@ private:
     u32 last_t;
 
     // Scene graph
+    static bool meshRotationDone;
     /*	ISceneNode* _aimNode;					// The aim node that defines the rotation of the aim (empty node)
     ISceneNode* _shipNodeXY;				// The ship node that defines XY rotation (empty node), i.e the direction
     ISceneNode* _shipNodeZ;					// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation*/

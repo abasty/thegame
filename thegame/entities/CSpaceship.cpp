@@ -8,7 +8,7 @@
 #include "CSpaceship.h"
 #include "CLuaContext.h"
 
-static bool transformDone = false;
+bool CSpaceship::meshRotationDone = false;
 
 CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 {
@@ -21,13 +21,14 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
     // Use mesh manipulator to rotate the mesh (and not the node). This can be
     // done in a 3D modeler as well. The idea is to align model with irrLicht
     // coordonitate system. It must be done only once.
-    if (!transformDone)
+    if (!meshRotationDone)
     {
-        transformDone = true;
+        meshRotationDone = true;
         matrix4 m;
         m.setRotationDegrees(vector3df(0, 90, 0));
         Engine->Smgr->getMeshManipulator()->transform(mesh, m);
     }
+
     // Add node to the scene
     node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 
