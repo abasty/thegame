@@ -30,18 +30,18 @@ using namespace d3;
 class CSimpleLevel : public CLevel, implements IEventHandler
 {
 private:
-	CSpaceship *_spaceship;
+    CSpaceship *_spaceship;
 
 public:
-	CSimpleLevel();
-	virtual ~CSimpleLevel();
+    CSimpleLevel();
+    virtual ~CSimpleLevel();
 
-	// IEventHandler related methods
-	virtual bool handleEvent(const SEvent &event);
+    // IEventHandler related methods
+    virtual bool handleEvent(const SEvent &event);
 
-	// CLevel related methods
-	virtual void step(u32 t);
-	virtual void draw();
+    // CLevel related methods
+    virtual void step(u32 t);
+    virtual void draw();
 };
 
 #endif // SIMPLELEVEL_H_
