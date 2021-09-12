@@ -31,11 +31,11 @@ CSimpleLevel::CSimpleLevel() : CLevel()
     // markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
     // markForAddEntity(new CSpaceship(vector3df(80.0, 0.0f, 60.0f)));
 
-    vector3df init = vector3df(0,0, 0);
+    vector3df init = vector3df(0, 0, 0);
     markForAddEntity(spaceship = new CSpaceship(init));
 
-    cube = Engine->Smgr->addCubeSceneNode(30);
-    cube->setDebugDataVisible(EDS_MESH_WIRE_OVERLAY | EDS_NORMALS);
+    // cube = Engine->Smgr->addCubeSceneNode(30);
+    // cube->setDebugDataVisible(EDS_MESH_WIRE_OVERLAY | EDS_NORMALS);
 
     camera = Engine->Smgr->addCameraSceneNodeFPS();
     camera->setPosition(vector3df(0.0, 50.0, 0.0));
