@@ -28,7 +28,7 @@ CGame::CGame(int argc, char *argv[]) : CEngine::CEngine(argc, argv), Score(0), R
     //	Engine->driver->setTextureCreationFlag(ETCF_CREATE_MIP_MAPS, false);
     Engine->device->setWindowCaption(L"The Game");
     Engine->registerForEvents(this);
-   _automata = new CAutomata(getAutomataRecords(), this);
+    _automata = new CAutomata(getAutomataRecords(), this);
 }
 
 CGame::~CGame()
@@ -122,7 +122,12 @@ int main(int argc, char **argv)
     Engine = Game = new CGame(argc, argv);
     if (debugPlay)
         Game->transition(CGame::ET_START);
-    Game->transition(Game->runLoop());
+
+    while (Game->getState() != CGame::ET_STOP)
+    {
+        Game->transition(Game->runLoop());
+    }
+
     delete Game;
 
     return EXIT_SUCCESS;
