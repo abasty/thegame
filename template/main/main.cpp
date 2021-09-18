@@ -20,7 +20,7 @@ int main (int argc, char **argv)
     Engine = new CEngine(argc, argv);
     new CLevel();
     Engine->start();
-    delete Engine->Level;
+    delete Engine->level;
     delete Engine;
 
     return EXIT_SUCCESS;

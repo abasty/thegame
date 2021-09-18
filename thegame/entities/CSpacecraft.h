@@ -48,7 +48,7 @@ public:
     f32 radius;
 
     //	SAutoPilot() : activated(false), voice("dolores-en"), target(0), radius(0) {}
-    SAutoPilot() : activated(false), voice((Engine->Timer->getRealTime() & 1) == 0 ? "lucas-fr" : "dolores-en"), target(0), radius(0) {}
+    SAutoPilot() : activated(false), voice((Engine->timer->getRealTime() & 1) == 0 ? "lucas-fr" : "dolores-en"), target(0), radius(0) {}
 };
 
 class CSpacecraft : public CEntity, implements IEventHandler

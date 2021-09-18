@@ -28,13 +28,13 @@ CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
 
     _automata = new CAutomata(shared->_automataGraph, this);
 
-    node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
+    node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
     node->setPosition(position);
     //	node->setScale(vector3df(0.2, 0.2, 0.2));
     node->setScale(vector3df(8, 8, 8));
 
     texturePath = stringc("media/crates/") + stringc(images[shared->_random.random() % 8]) + stringc(".jpg");
-    _texture = Engine->Driver->getTexture(texturePath.c_str());
+    _texture = Engine->driver->getTexture(texturePath.c_str());
     node->getMaterial(0).setTexture(0, _texture);
     //	node->setMaterialFlag(video::EMF_LIGHTING, false);
     node->setMaterialFlag(video::EMF_GOURAUD_SHADING, true);
@@ -56,7 +56,7 @@ CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
     //	dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 
     _fireEffect = 0;
-    _endTime = Engine->Timer->getTime() + 60 * 1000; // time to death
+    _endTime = Engine->timer->getTime() + 60 * 1000; // time to death
 
     _fireTexture = 0;
 }
@@ -73,7 +73,7 @@ video::ITexture *CMeteor::getFireTexture()
     if (!_fireTexture)
     {
         stringc texturePath = stringc("media/particles/") + stringc(images[shared->_random.random() % 5]) + stringc(".bmp");
-        _fireTexture = Engine->Driver->getTexture(texturePath.c_str());
+        _fireTexture = Engine->driver->getTexture(texturePath.c_str());
     }
 
     return _fireTexture;
@@ -85,9 +85,9 @@ void CMeteor::addFireEffect()
         return;
 
     u32 duration = shared->_random.random(1000) + 750;
-    _endTime = Engine->Timer->getTime() + duration;
+    _endTime = Engine->timer->getTime() + duration;
 
-    _fireEffect = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
+    _fireEffect = Engine->scene->addParticleSystemSceneNode(false, node, 0);
 
     scene::IParticleEmitter *em = _fireEffect->createBoxEmitter(
         node->getBoundingBox(),			   // emitter size
@@ -117,7 +117,7 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
     if (s->delta == ET_SMALL_COLLISION)
     {
         // FIXME: The sound is played twice because two collision occur when two meteor collide
-        irrklang::ISound* snd = Engine->Sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
+        irrklang::ISound* snd = Engine->sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
         if (snd)
         {
             snd->setMinDistance(100.0f);
@@ -143,7 +143,7 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
     case ES_EXPLODED:
         // TODO: score should be handled by the spacecraft I think
         Game->addScore(10 * _explosionLevel);
-        Engine->Level->markForAddEntity(new CExplosion(
+        Engine->level->markForAddEntity(new CExplosion(
             node->getPosition(),
             shared->_random.random(500) + 750,
             40, //shared->explosionGenerator.random(20) + 20,

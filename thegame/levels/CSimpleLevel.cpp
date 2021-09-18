@@ -26,9 +26,9 @@ using namespace d3;
 CSimpleLevel::CSimpleLevel() : CLevel()
 {
     Engine->registerForEvents(this);
-    Engine->Device->getCursorControl()->setVisible(false);
+    Engine->device->getCursorControl()->setVisible(false);
 
-    font = Engine->Env->getFont("media/fonts/lcd28.xml");
+    font = Engine->gui->getFont("media/fonts/lcd28.xml");
 
     // markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
     // markForAddEntity(new CSpaceship(vector3df(80.0, 0.0f, 60.0f)));
@@ -40,10 +40,10 @@ CSimpleLevel::CSimpleLevel() : CLevel()
     vector3df init = vector3df(0, 0, 0);
     markForAddEntity(spaceship = new CSpaceship(init, vector3df(-50, -100, 10), 10.0));
 
-    // cube = Engine->Smgr->addCubeSceneNode(30);
+    // cube = Engine->scene->addCubeSceneNode(30);
     // cube->setDebugDataVisible(EDS_MESH_WIRE_OVERLAY | EDS_NORMALS);
 
-    camera = Engine->Smgr->addCameraSceneNodeFPS();
+    camera = Engine->scene->addCameraSceneNodeFPS();
     camera->setPosition(vector3df(0.0, 50.0, 0.0));
     camera->setTarget(init);
     camera->setUpVector(vector3df(0, 0, 1));
@@ -59,10 +59,10 @@ bool CSimpleLevel::handleEvent(const SEvent &event)
     // Pause key
     if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
     {
-        if (Engine->Timer->isStopped())
-            Engine->Timer->start();
+        if (Engine->timer->isStopped())
+            Engine->timer->start();
         else
-            Engine->Timer->stop();
+            Engine->timer->stop();
         return true;
     }
 

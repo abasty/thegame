@@ -17,7 +17,7 @@ CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 
     //	CLuaContext config("scripts/CSpaceship");
     // Or maybe, understand this error : Could not open material file: barrel.mtl
 
-    IMesh *mesh = Engine->Smgr->getMesh("media/fighter/fighter1.3ds");
+    IMesh *mesh = Engine->scene->getMesh("media/fighter/fighter1.3ds");
     // Use mesh manipulator to rotate the mesh (and not the node). This can be
     // done in a 3D modeler as well. The idea is to align model with irrLicht
     // coordonitate system. It must be done only once.
@@ -26,14 +26,14 @@ CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 
         meshRotationDone = true;
         matrix4 m;
         m.setRotationDegrees(vector3df(0, 90, 0));
-        Engine->Smgr->getMeshManipulator()->transform(mesh, m);
+        Engine->scene->getMeshManipulator()->transform(mesh, m);
     }
 
     // Add node to the scene
-    node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
+    node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
 
     // Apply material to the node
-    node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
+    node->setMaterialTexture(0, Engine->driver->getTexture("media/fighter/psionic.jpg"));
     node->setMaterialFlag(EMF_LIGHTING, false);
     node->setDebugDataVisible(EDS_BBOX);
 
@@ -64,12 +64,12 @@ CSpaceship::~CSpaceship()
 
 void CSpaceship::beforeStep(u32 t)
 {
-    // Engine->Device->getLogger()->log("### CSpaceship::beforeStep");
+    // Engine->device->getLogger()->log("### CSpaceship::beforeStep");
 }
 
 CEntity *CSpaceship::collide(u32 t)
 {
-    // Engine->Device->getLogger()->log("### CSpaceship::collide");
+    // Engine->device->getLogger()->log("### CSpaceship::collide");
     return 0;
 }
 
@@ -96,9 +96,9 @@ void CSpaceship::step(u32 t)
         dpn.normalize();
 
         // stringc tmp = stringc(dp.X) + ", " + stringc(dp.Y) + ", " + stringc(dp.Z);
-        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+        // Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);
         // tmp = stringc(dpn.X) + ", " + stringc(dpn.Y) + ", " + stringc(dpn.Z);
-        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+        // Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);
 
         // The velocity of the ship in all directions in unit/s. For now a
         // constant, it should be a curve depending on the distance and the
@@ -133,5 +133,5 @@ void CSpaceship::step(u32 t)
 
 void CSpaceship::collision(CEntity *e)
 {
-    // Engine->Device->getLogger()->log("### CSpaceship::collision");
+    // Engine->device->getLogger()->log("### CSpaceship::collision");
 }

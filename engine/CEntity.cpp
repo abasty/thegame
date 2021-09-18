@@ -73,7 +73,7 @@ void CEntity::addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDB
     // if the entity has a mass then create a body to manage velocity, forces, etc.
     if (total_mass > 0)
     {
-        bodyID = dBodyCreate(Engine->Level->odeWorldID);
+        bodyID = dBodyCreate(Engine->level->odeWorldID);
         dMass mass;
         dMassSetBoxTotal(&mass, total_mass, (dReal) boundingBoxExtent.X, (dReal) boundingBoxExtent.Y, (dReal) boundingBoxExtent.Z);
         dBodySetMass(bodyID, &mass);
@@ -89,7 +89,7 @@ void CEntity::addBodyAndGeom(dSpaceID space, dReal total_mass, E_COLLISION_FEEDB
 
 void CEntity::addBodyAndGeom(dReal total_mass, E_COLLISION_FEEDBACK collisionFeedback, ISceneNode* sceneNode)
 {
-    addBodyAndGeom(Engine->Level->odeSpaceID, total_mass, collisionFeedback, sceneNode);
+    addBodyAndGeom(Engine->level->odeSpaceID, total_mass, collisionFeedback, sceneNode);
 }
 
 void CEntity::updateNodeFromPhysics()

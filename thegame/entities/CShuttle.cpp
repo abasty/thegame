@@ -7,13 +7,13 @@ CShuttle::CShuttle() : _lastT(-12000)
 {
     _automata = new CAutomata(getAutomataRecords(), this);
 
-    IMesh *mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
-    Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
-    node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
+    IMesh *mesh = Engine->scene->getMesh("media/shuttle/shuttle01.3ds");
+    Engine->scene->getMeshManipulator()->recalculateNormals(mesh);
+    node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
 
-    _meteorMesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
+    _meteorMesh = Engine->scene->getMesh("media/crates/barrel.obj");
 
-    //	node = Engine->Smgr->addSphereSceneNode(10, 32);
+    //	node = Engine->scene->addSphereSceneNode(10, 32);
 
     node->setPosition(vector3df(0.0, 0.0, -1500.0));
     //	node->setScale(vector3df(2, 2, 2));
@@ -21,7 +21,7 @@ CShuttle::CShuttle() : _lastT(-12000)
     // 	node->setMaterialFlag(video::EMF_LIGHTING, true);
     // 	node->setMaterialFlag(video::EMF_GOURAUD_SHADING, false);
     node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
-    node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
+    node->getMaterial(0).setTexture(0, Engine->driver->getTexture("media/shuttle/S01_512.jpg"));
     node->getMaterial(0).AmbientColor = video::SColorf(0.0, 0.0, 0.0).toSColor();
     node->getMaterial(0).DiffuseColor = video::SColorf(1.0, 1.0, 1.0).toSColor();
     //	node->getMaterial(0).SpecularColor = video::SColor(255, 128, 128, 128);
@@ -29,7 +29,7 @@ CShuttle::CShuttle() : _lastT(-12000)
 
     //	node->setDebugDataVisible(EDS_BBOX);
 
-    _fireTexture = Engine->Driver->getTexture("media/particles/particlegreen.bmp");
+    _fireTexture = Engine->driver->getTexture("media/particles/particlegreen.bmp");
 
     // Create independent body and geom because we do not want the shuttle to be influenced by collision
     addBodyAndGeom(100000, ECF_INACTIVE);
@@ -63,7 +63,7 @@ void CShuttle::step(u32 t)
         vector3df position(cos(a) * r, sin(a) * r, node->getBoundingBox().MaxEdge.Z + 10);
         m.transformVect(position);
 
-        Engine->Level->markForAddEntity(new CMeteor(_meteorMesh, position));
+        Engine->level->markForAddEntity(new CMeteor(_meteorMesh, position));
     }
 }
 
@@ -71,7 +71,7 @@ void CShuttle::collision(CEntity *e)
 {
     if (e->getType() == CGame::EET_LASER)
     {
-        Engine->Level->markForAddEntity(new CExplosion(
+        Engine->level->markForAddEntity(new CExplosion(
             e->node->getPosition(),
             1000,
             1,

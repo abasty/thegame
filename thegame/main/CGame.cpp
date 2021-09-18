@@ -29,9 +29,9 @@ CGame::CGame(int argc, char *argv[]) : Score(0), Record(5000)
     _automata = new CAutomata(getAutomataRecords(), this);
 
     Engine = new CEngine(argc, argv);
-    Engine->Driver->setTextureCreationFlag(ETCF_ALWAYS_16_BIT, true);
-    //	Engine->Driver->setTextureCreationFlag(ETCF_CREATE_MIP_MAPS, false);
-    Engine->Device->setWindowCaption(L"The Game");
+    Engine->driver->setTextureCreationFlag(ETCF_ALWAYS_16_BIT, true);
+    //	Engine->driver->setTextureCreationFlag(ETCF_CREATE_MIP_MAPS, false);
+    Engine->device->setWindowCaption(L"The Game");
     Engine->registerForEvents(this);
     isRunning = false;
 }
@@ -48,7 +48,7 @@ s32 CGame::runLoop()
     transition(ET_START);
     while (isRunning)
     {
-        if (!Engine->Driver || !Engine->Device->run())
+        if (!Engine->driver || !Engine->device->run())
             transition(ET_ERROR);
         else
             transition(Engine->runLoop());

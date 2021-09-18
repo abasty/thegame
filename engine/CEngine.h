@@ -32,33 +32,25 @@ class CEngine : public ILoop
         list<IEventHandler*> eventHandlerList;
 
     public:
-        ISoundEngine* Sound;
-        IrrlichtDevice *Device;
-        video::IVideoDriver* Driver;
-        ISceneManager* Smgr;
-        ISceneCollisionManager* Collisions;
-        gui::IGUIEnvironment* Env;
-        gui::IGUIFont* Font;
-        ITimer* Timer;
-        io::IFileSystem* FileSystem;
-        scene::IAnimationEndCallBack* AnimationEndCallBack;
-        u32 FrameNextTime;
+        ISoundEngine* sound;
+        IrrlichtDevice *device;
+        video::IVideoDriver* driver;
+        ISceneManager* scene;
+        ISceneCollisionManager* collider;
+        gui::IGUIEnvironment* gui;
+        gui::IGUIFont* font;
+        ITimer* timer;
+        io::IFileSystem* fileSystem;
+        u32 nextFrameTime;
         u32 dt_ms;
         dReal dt_s;
-        scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
-        bool IntegratorHasRun;
-        int Width;
-        int Height;
-        CLevel* Level;
+        int width;
+        int height;
+        CLevel* level;
 
 
         CEngine(int argc, char* argv[]);
         virtual ~CEngine();
-
-        void* loadMediaFile(const c8* fn);
-
-        int ArgC;
-        char** ArgV;
 
         // ILoop
         virtual s32 runLoop();

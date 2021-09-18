@@ -24,9 +24,9 @@ namespace d3
 {
     CLevel::CLevel()
     {
-        if (Engine->Level)
-            delete Engine->Level;
-        Engine->Level = this;
+        if (Engine->level)
+            delete Engine->level;
+        Engine->level = this;
 
         SkyBox = 0;
         Background = video::SColor(255, 180, 180, 180);
@@ -48,14 +48,14 @@ namespace d3
         Entities.clear();
 
         // TODO: Try to move Engine code in CEngine (Engine->clearLevel())
-        Engine->Smgr->clear();
-        Engine->Smgr->getMeshCache()->clear();
-        Engine->Env->clear();
+        Engine->scene->clear();
+        Engine->scene->getMeshCache()->clear();
+        Engine->gui->clear();
         const video::SMaterial m;
-        Engine->Driver->setMaterial(m);
-        Engine->Driver->removeAllTextures();
-        Engine->Driver->removeAllHardwareBuffers();
-        Engine->Sound->removeAllSoundSources();
+        Engine->driver->setMaterial(m);
+        Engine->driver->removeAllTextures();
+        Engine->driver->removeAllHardwareBuffers();
+        Engine->sound->removeAllSoundSources();
         AnimatedModels.clear();
 
         if (odeHitboxesSpaceID)
@@ -66,7 +66,7 @@ namespace d3
             dWorldDestroy(odeWorldID);
         if (odeContactGroupID)
             dJointGroupDestroy(odeContactGroupID);
-        Engine->Level = 0;
+        Engine->level = 0;
     }
 
     void CLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
@@ -108,12 +108,12 @@ namespace d3
 
     void CLevel::staticNearCallback(void *data, dGeomID o1, dGeomID o2)
     {
-        Engine->Level->nearCallback(data, o1, o2);
+        Engine->level->nearCallback(data, o1, o2);
     }
 
     void CLevel::step(u32 t)
     {
-        if (Engine->Timer->isStopped())
+        if (Engine->timer->isStopped())
             return;
 
         beforeStepEntities(t);
@@ -137,7 +137,7 @@ namespace d3
         if (odeWorldID)
         {
             // simulation step
-            dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->Timer->getSpeed());
+            dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->timer->getSpeed());
         }
 
         if (odeContactGroupID)
@@ -156,14 +156,14 @@ namespace d3
 
     void CLevel::draw()
     {
-        Engine->Smgr->drawAll();
-        if (Engine->Font)
+        Engine->scene->drawAll();
+        if (Engine->font)
         {
             core::stringw str(L"FPS: ");
-            str.append(core::stringw(Engine->Driver->getFPS()));
+            str.append(core::stringw(Engine->driver->getFPS()));
             str += L" Tris: ";
-            str.append(core::stringw(Engine->Driver->getPrimitiveCountDrawn()));
-            Engine->Font->draw(str.c_str(), core::rect<s32>(0, 100, 300, 50), video::SColor(255, 0, 0, 255));
+            str.append(core::stringw(Engine->driver->getPrimitiveCountDrawn()));
+            Engine->font->draw(str.c_str(), core::rect<s32>(0, 100, 300, 50), video::SColor(255, 0, 0, 255));
         }
     }
 

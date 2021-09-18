@@ -24,7 +24,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     CLuaContext config("scripts/CSpacecraft");
 
     Engine->registerForEvents(this);
-    _cursorControl = Engine->Device->getCursorControl();
+    _cursorControl = Engine->device->getCursorControl();
     _cursorControl->setPosition(0.5f, 0.5f);
     mousePosition = _cursorControl->getRelativePosition();
 
@@ -32,33 +32,33 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     _reactorForceInN = _massInKg * 100.0f; // this will give a 100 m.s-2 acceleration each time applied
 
     // The entity node defines only the position of the spacecraft (empty node)
-    node = Engine->Smgr->addEmptySceneNode(0, 0);
+    node = Engine->scene->addEmptySceneNode(0, 0);
 
     // The aim node
-    _aimNode = Engine->Smgr->addEmptySceneNode(node, 0);
+    _aimNode = Engine->scene->addEmptySceneNode(node, 0);
 
     // The ship node that defines XY rotation (empty node), i.e the direction
-    _shipNodeXY = Engine->Smgr->addEmptySceneNode(node, 0);
+    _shipNodeXY = Engine->scene->addEmptySceneNode(node, 0);
     _shipNodeXY->setVisible(_cameraForShip && !_cameraInCockpit);
 
     // The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
-    IMesh *mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
+    IMesh *mesh = Engine->scene->getMesh("media/sbird/sbird.obj");
     matrix4 R, S;
     R.setRotationDegrees(vector3df(0, -90.0, 0.0));
     S.setScale(4.0);
-    Engine->Smgr->getMeshManipulator()->transform(mesh, R);
-    Engine->Smgr->getMeshManipulator()->transform(mesh, S);
+    Engine->scene->getMeshManipulator()->transform(mesh, R);
+    Engine->scene->getMeshManipulator()->transform(mesh, S);
 
-    _shipNodeZ = Engine->Smgr->addMeshSceneNode(mesh, _shipNodeXY, getNodeID());
-    _shipNodeZ->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
-    _shipNodeZ->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
+    _shipNodeZ = Engine->scene->addMeshSceneNode(mesh, _shipNodeXY, getNodeID());
+    _shipNodeZ->setMaterialTexture(1, Engine->driver->getTexture("media/sbird/elian.jpg"));
+    _shipNodeZ->setMaterialTexture(0, Engine->driver->getTexture("media/images/tycho2-polar2.jpeg"));
     _shipNodeZ->setMaterialType(video::EMT_REFLECTION_2_LAYER);
 
     // go the reverse way
     _shipNodeXY->setRotation(vector3df(0, 180, 0));
 
     // The light on the ship
-    _lightNode = Engine->Smgr->addLightSceneNode(_shipNodeXY, vector3df(0.0, 0.0, -30.0));
+    _lightNode = Engine->scene->addLightSceneNode(_shipNodeXY, vector3df(0.0, 0.0, -30.0));
     _lightNode->setID(0);
     _lightNode->setLightType(video::ELT_SPOT);
     video::SLight &ligthData = _lightNode->getLightData();
@@ -75,25 +75,25 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     dBodySetLinearVel(bodyID, 0, 0, velocity);
 
     // camera node
-    _cameraNode = Engine->Smgr->addCameraSceneNode(0);
+    _cameraNode = Engine->scene->addCameraSceneNode(0);
     _cameraNode->setFarValue(5000);
     _cameraNode->setID(0);
 
     // cockpit node
-    mesh = Engine->Smgr->getMesh("media/cockpits/cockpit2.obj");
-    _cockpitNode = Engine->Smgr->addMeshSceneNode(mesh, 0, 0);
+    mesh = Engine->scene->getMesh("media/cockpits/cockpit2.obj");
+    _cockpitNode = Engine->scene->addMeshSceneNode(mesh, 0, 0);
 
     // Target node
-    _targetNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
-    video::ITexture *texture = Engine->Driver->getTexture("media/images/cercle-magenta.png");
+    _targetNode = Engine->scene->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
+    video::ITexture *texture = Engine->driver->getTexture("media/images/cercle-magenta.png");
     _targetNode->setMaterialTexture(0, texture);
     _targetNode->setMaterialFlag(video::EMF_LIGHTING, false);
     _targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
     _targetNode->setVisible(false);
 
     // Locked node
-    _lockedNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
-    texture = Engine->Driver->getTexture("media/images/cercle-red.png");
+    _lockedNode = Engine->scene->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
+    texture = Engine->driver->getTexture("media/images/cercle-red.png");
     _lockedNode->setMaterialTexture(0, texture);
     _lockedNode->setMaterialFlag(video::EMF_LIGHTING, false);
     _lockedNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
@@ -105,8 +105,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
     _rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
 
-    _laser1Texture = Engine->Driver->getTexture(config.getAsString("spacecraft.laser1", "media/laser/laser-red-round.png"));
-    _laser2Texture = Engine->Driver->getTexture(config.getAsString("spacecraft.laser2", "media/laser/laser-green-round.png"));
+    _laser1Texture = Engine->driver->getTexture(config.getAsString("spacecraft.laser1", "media/laser/laser-red-round.png"));
+    _laser2Texture = Engine->driver->getTexture(config.getAsString("spacecraft.laser2", "media/laser/laser-green-round.png"));
 
     say("buzz");
 }
@@ -124,7 +124,7 @@ void CSpacecraft::say(const c8 *textID, u32 waitTime)
 {
     if (textID == 0 && _sayBuffer != 0)
     {
-        if (Engine->Timer->getRealTime() >= _sayTime)
+        if (Engine->timer->getRealTime() >= _sayTime)
         {
             Engine->say2D(_autoPilot.voice, _sayBuffer);
             _sayBuffer = 0;
@@ -133,7 +133,7 @@ void CSpacecraft::say(const c8 *textID, u32 waitTime)
     else
     {
         _sayBuffer = textID;
-        _sayTime = Engine->Timer->getRealTime() + waitTime;
+        _sayTime = Engine->timer->getRealTime() + waitTime;
     }
 }
 
@@ -141,7 +141,7 @@ bool CSpacecraft::handleEvent(const SEvent &event)
 {
     static u32 lastSpaceTime = -10000;
 
-    if (Engine->Timer->isStopped())
+    if (Engine->timer->isStopped())
     {
         _userWeaponRequest = false;
         return false;
@@ -154,7 +154,7 @@ bool CSpacecraft::handleEvent(const SEvent &event)
         if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
         {
             const u32 doubleKeyTapTime = 250;
-            u32 t = Engine->Timer->getRealTime();
+            u32 t = Engine->timer->getRealTime();
 
             if ((t - lastSpaceTime) < doubleKeyTapTime)
             {
@@ -294,7 +294,7 @@ void CSpacecraft::updateCameraAndCockpitNodes()
 
     // update sound listener position TODO: Add the velocity
     p = _cameraNode->getAbsolutePosition();
-    Engine->Sound->setListenerPosition(p, _cameraNode->getTarget() - p, vector3df(0), _cameraNode->getUpVector() - p);
+    Engine->sound->setListenerPosition(p, _cameraNode->getTarget() - p, vector3df(0), _cameraNode->getUpVector() - p);
 }
 
 // TODO: provide this function in the framework (CEngine)
@@ -347,7 +347,7 @@ void CSpacecraft::updateTargets(u32 t)
 
 void CSpacecraft::addLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture *texture)
 {
-    Engine->Level->markForAddEntity(new CLaser(aPosition, aRotation, texture));
+    Engine->level->markForAddEntity(new CLaser(aPosition, aRotation, texture));
 }
 
 void CSpacecraft::useWeapon()
@@ -394,7 +394,7 @@ void CSpacecraft::useWeapon()
 
     // Game->playSound(Game->laserSound, 0);
 
-    irrklang::ISound* snd = Engine->Sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+    irrklang::ISound* snd = Engine->sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
     if (snd)
     {
         snd->setVolume(0.2);
@@ -468,7 +468,7 @@ bool CSpacecraftPilotHuman::handleEvent(const SEvent& event)
 {
     static u32 lastSpaceTime = -10000;
 
-    if (Engine->Timer->isStopped())
+    if (Engine->timer->isStopped())
     {
         _userWeaponRequest = false;
         return false;
@@ -481,7 +481,7 @@ bool CSpacecraftPilotHuman::handleEvent(const SEvent& event)
             if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
             {
                 const u32 doubleKeyTapTime = 250;
-                u32 t = Engine->Timer->getRealTime();
+                u32 t = Engine->timer->getRealTime();
 
                 if ((t - lastSpaceTime) < doubleKeyTapTime)
                 {
@@ -693,7 +693,7 @@ void CSpacecraft::collision(CEntity *e)
 {
     if (e->getType() == CGame::EET_METEOR)
     {
-        u32 t = Engine->Timer->getTime();
+        u32 t = Engine->timer->getTime();
 
         _perturbationTTL = t + 2000; // 2seconds of perturbation !
 

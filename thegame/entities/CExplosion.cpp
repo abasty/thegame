@@ -10,10 +10,10 @@
 
 CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *texture)
 {
-    _endTime = Engine->Timer->getTime() + duration;
-    _middleTime = Engine->Timer->getTime() + duration / 2;
+    _endTime = Engine->timer->getTime() + duration;
+    _middleTime = Engine->timer->getTime() + duration / 2;
 
-    node = _particleNode = Engine->Smgr->addParticleSystemSceneNode(false, 0, CGame::ENID_EXPLOSION);
+    node = _particleNode = Engine->scene->addParticleSystemSceneNode(false, 0, CGame::ENID_EXPLOSION);
     node->setPosition(position);
 
     scene::IParticleEmitter *em = _particleNode->createSphereEmitter(
@@ -39,7 +39,7 @@ CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *t
     node->setMaterialType(video::EMT_TRANSPARENT_ADD_COLOR);
 
     // Game->playSound(Game->impactSound, 128);
-    irrklang::ISound* snd = Engine->Sound->play3D("media/sound/explosion.wav", position, false, true);
+    irrklang::ISound* snd = Engine->sound->play3D("media/sound/explosion.wav", position, false, true);
     if (snd)
     {
         snd->setMinDistance(100.0f);

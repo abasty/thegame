@@ -20,7 +20,7 @@ using namespace d3;
 
 CLaser::CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture *texture, const dimension2df &aSize, f32 aSpeed)
 {
-    node = new COrientedBillboardSceneNode(Engine->Smgr->getRootSceneNode(), Engine->Smgr, 0, aPosition, aSize);
+    node = new COrientedBillboardSceneNode(Engine->scene->getRootSceneNode(), Engine->scene, 0, aPosition, aSize);
     node->setRotation(aRotation);
     node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
     node->getMaterial(0).setTexture(0, texture);
@@ -33,7 +33,7 @@ CLaser::CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture 
     _halfSizeVector = target.normalize() * aSize.Height / 2.0;
     _lastPoint = _startPoint = aPosition;
 
-    _startTime = Engine->Timer->getTime();
+    _startTime = Engine->timer->getTime();
     _deathTime = _startTime + 2000;
 }
 
@@ -53,7 +53,7 @@ CEntity *CLaser::collide(u32 t)
     if (e)
     {
         markForRemoval(); // stop laser
-        // Engine->Device->getLogger()->log("*** remove laser");
+        // Engine->device->getLogger()->log("*** remove laser");
     }
     _lastPoint = node->getPosition();
     return e;
@@ -64,7 +64,7 @@ void CLaser::step(u32 t)
     if (t >= _deathTime)
     {
         markForRemoval();
-        // Engine->Device->getLogger()->log("*** remove laser");
+        // Engine->device->getLogger()->log("*** remove laser");
     }
     else
     {
