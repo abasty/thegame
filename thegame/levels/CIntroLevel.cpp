@@ -25,22 +25,18 @@ CIntroLevel::~CIntroLevel()
 
 bool CIntroLevel::handleEvent(const SEvent &event)
 {
-    switch (event.EventType)
+    if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.PressedDown)
     {
-    case EET_KEY_INPUT_EVENT:
-    {
-        // Pressing P in this level runs the barrel level
-        if (event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
+        if (event.KeyInput.Key == 'P')
         {
-            Engine->exitLoop(CGame::ET_START);
+            Engine->exitLoop(CGame::ES_BARREL);
             return true;
         }
-        return false;
-    }
-
-    default:
-        return false;
-        break;
+        if (event.KeyInput.Key == 'S')
+        {
+            Engine->exitLoop(CGame::ES_SIMPLE);
+            return true;
+        }
     }
 
     return false;
