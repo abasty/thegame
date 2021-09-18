@@ -35,17 +35,13 @@ CGame::~CGame()
 
 bool CGame::handleEvent(const SEvent &event)
 {
-    switch (event.EventType)
+    if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.PressedDown)
     {
-    case EET_KEY_INPUT_EVENT:
-        // Pressing ESC in the game has different behavior but stops the current level.
-        // As it is declared here, it overrides level events.
-        if (event.KeyInput.Key == 27 && event.KeyInput.PressedDown)
+        if (event.KeyInput.Key == 27)
         {
             exitLoop(ES_STOP);
             return true;
         }
-        break;
     }
 
     return false;
@@ -73,7 +69,11 @@ void CGame::run(const E_STATE s)
         case ES_BARREL:
             runLevel(new CBarrelLevel());
             break;
+        case ES_SIMPLE:
+            runLevel(new CSimpleLevel());
+            break;
         }
+
         next = runLoop();
         exitCurrentLevel();
 
