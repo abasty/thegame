@@ -40,6 +40,9 @@ namespace d3
         void stepEntities(u32 t);
         void updateEntitiesFromBodies(void);
         void deleteAndAddMarkedEntities();
+        void updateBones(void);
+        void updateGeoms(void);
+        static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
 
     public:
         video::SColor Background;
@@ -60,6 +63,7 @@ namespace d3
         // Entity related methods
         CEntity *markForAddEntity(CEntity *anEntity);
         CEntity *getEntityFromNode(ISceneNode *node);
+        CEntity* getEntityFromRay(const line3d<f32> &ray, const s32 id);
     };
 
 }

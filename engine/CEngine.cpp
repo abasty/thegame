@@ -219,32 +219,6 @@ CEngine::~CEngine()
     fflush(stdout);
 }
 
-// Called by the renderer after device->run() and before drawing. At this time all visible irrlicht objects
-// have been updated. We then update irrlicht physic objects and related ODE objetcs.
-void CEngine::updateBones(void)
-{
-    core::list<IAnimatedMeshSceneNode *>::Iterator iter;
-
-    for (iter = level->AnimatedModels.begin(); iter != level->AnimatedModels.end(); iter++)
-    {
-        (*iter)->animateJoints();
-    }
-}
-
-void CEngine::updateGeoms(void)
-{
-    // Geoms linked with ODE bodies have been updated by ODE
-
-    // Now update geoms computed from 1 or 2 irrlicht nodes.
-    /*	core::list<CPhysicsSceneNode*>::Iterator iter;
-
-    for(iter = Geoms.begin(); iter != Geoms.end(); iter++)
-    {
-        (*iter)->update();
-
-    }*/
-}
-
 void CEngine::registerForEvents(IEventHandler *eventHandler)
 {
     eventHandlerList.push_back(eventHandler);
@@ -281,50 +255,6 @@ void d3::CEngine::exitCurrentLevel()
     if (level)
         delete level;
     // this->level is set to 0 in CLevel destructor
-}
-
-void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
-{
-    if (dGeomIsSpace(o1) || dGeomIsSpace(o2))
-    {
-        // colliding a space with something
-        dSpaceCollide2(o1, o2, data, &hitboxesCallback);
-    }
-    else
-    {
-        // colliding two non-space geoms, so generate contact
-        // points between o1 and o2
-        dContactGeom contact;
-
-        int n = dCollide(o1, o2, 1, &contact, sizeof(dContactGeom));
-        // add these contact points to the simulation ...
-
-        if (n > 0)
-        {
-            ISceneNode *node1 = (ISceneNode *)dGeomGetData(o1);
-            ISceneNode *node2 = (ISceneNode *)dGeomGetData(o2);
-            core::stringc code("H ");
-            if (strcmp(node1->getName(), node2->getName()) <= 0)
-                code = code + node1->getName() + " " + node2->getName();
-            else
-                code = code + node2->getName() + " " + node1->getName();
-
-            // ### Call hitbox collision callback
-        }
-    }
-}
-
-CEntity *CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
-{
-    CEntity *e = 0;
-    ISceneNode *collidedNode = collider->getSceneNodeFromRayBB(ray, id);
-    if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
-        e = level->getEntityFromNode(collidedNode);
-    if (e)
-    {
-        // device->getLogger()->log("*** Collision");
-    }
-    return e;
 }
 
 void CEngine::say2D(const c8 *voice, const c8 *textID)

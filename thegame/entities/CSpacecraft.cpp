@@ -328,7 +328,7 @@ void CSpacecraft::updateTargets(u32 t)
     vector3df start(node->getAbsolutePosition());
     vector3df end(start + target * 2000.0);
     line3d<f32> ray(start, end);
-    CEntity *e = Engine->getEntityFromRay(ray, CGame::ENID_TARGETABLE);
+    CEntity *e = Engine->level->getEntityFromRay(ray, CGame::ENID_TARGETABLE);
     if (e)
         _targetEntity.setLink(e);
 

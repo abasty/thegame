@@ -128,7 +128,7 @@ namespace d3
         // TODO: not sure we need another space
         if (odeHitboxesSpaceID)
         {
-            dSpaceCollide(odeHitboxesSpaceID, 0, &CEngine::hitboxesCallback);
+            dSpaceCollide(odeHitboxesSpaceID, 0, &hitboxesCallback);
         }
 
         // For entities that do not use ODE
@@ -147,8 +147,8 @@ namespace d3
 
         // Update irrlicht nodes after physics
         updateEntitiesFromBodies();
-        Engine->updateBones();
-        Engine->updateGeoms();
+        updateBones();
+        updateGeoms();
         stepEntities(t);
 
         deleteAndAddMarkedEntities();
@@ -235,6 +235,77 @@ namespace d3
         for (iter = Entities.begin(); iter != Entities.end(); iter++)
             if ((*iter)->bodyID)
                 (*iter)->updateNodeFromPhysics();
+    }
+
+    // Called by the renderer after device->run() and before drawing. At this
+    // time all visible irrlicht objects have been updated. We then update
+    // irrlicht physic objects and related ODE objetcs.
+    void CLevel::updateBones(void)
+    {
+        core::list<IAnimatedMeshSceneNode *>::Iterator iter;
+
+        for (iter = AnimatedModels.begin(); iter != AnimatedModels.end(); iter++)
+        {
+            (*iter)->animateJoints();
+        }
+    }
+
+    void CLevel::updateGeoms(void)
+    {
+        // Geoms linked with ODE bodies have been updated by ODE
+
+        // Now update geoms computed from 1 or 2 irrlicht nodes.
+        /*	core::list<CPhysicsSceneNode*>::Iterator iter;
+
+        for(iter = Geoms.begin(); iter != Geoms.end(); iter++)
+        {
+            (*iter)->update();
+
+        }*/
+    }
+
+    CEntity *CLevel::getEntityFromRay(const line3d<f32> &ray, const s32 id)
+    {
+        CEntity *e = 0;
+        ISceneNode *collidedNode = Engine->collider->getSceneNodeFromRayBB(ray, id);
+        if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
+            e = getEntityFromNode(collidedNode);
+        if (e)
+        {
+            // device->getLogger()->log("*** Collision");
+        }
+        return e;
+    }
+
+    void CLevel::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
+    {
+        if (dGeomIsSpace(o1) || dGeomIsSpace(o2))
+        {
+            // colliding a space with something
+            dSpaceCollide2(o1, o2, data, &hitboxesCallback);
+        }
+        else
+        {
+            // colliding two non-space geoms, so generate contact
+            // points between o1 and o2
+            dContactGeom contact;
+
+            int n = dCollide(o1, o2, 1, &contact, sizeof(dContactGeom));
+            // add these contact points to the simulation ...
+
+            if (n > 0)
+            {
+                ISceneNode *node1 = (ISceneNode *)dGeomGetData(o1);
+                ISceneNode *node2 = (ISceneNode *)dGeomGetData(o2);
+                core::stringc code("H ");
+                if (strcmp(node1->getName(), node2->getName()) <= 0)
+                    code = code + node1->getName() + " " + node2->getName();
+                else
+                    code = code + node2->getName() + " " + node1->getName();
+
+                // TODO: Call hitbox collision callback
+            }
+        }
     }
 
 }
