@@ -16,6 +16,7 @@
 #include "CEngine.h"
 
 #include "CGame.h"
+#include "CSimpleLevel.h"
 #include "CBarrelLevel.h"
 #include "CIntroLevel.h"
 
@@ -123,43 +124,6 @@ void CGame::addScore(u32 points)
 		Record = Score;
 }
 
-void CGame::startSound()
-{
-	stream = NULL;
-	laserSound = NULL;
-	// impactSound = NULL;
-
-	SDL_Init(SDL_INIT_AUDIO);
-
-	if (Mix_OpenAudio(22050, AUDIO_S16, 4, 128))
-		return;
-
-	stream = Mix_LoadMUS("media/sound/electroscape1.ogg");
-	if (stream)
-		Mix_PlayMusic(stream, -1);
-
-	laserSound = Mix_LoadWAV("media/sound/28910__junggle__btn100.wav");
-	impactSound = Mix_LoadWAV("media/sound/explosion.wav");
-	bidonSound = Mix_LoadWAV("media/sound/bidon.wav");
-}
-
-void CGame::playSound(Mix_Chunk *sample, Uint8 distance)
-{
-	if (sample)
-	{
-		int channel = Mix_PlayChannel(-1, sample, 0);
-		Mix_SetPosition(channel, 0, distance);
-	}
-}
-
-void CGame::pollSound(void)
-{
-	SDL_Event event;
-
-	while (SDL_PollEvent(&event))
-		;
-}
-
 int main(int argc, char **argv)
 {
 	bool debugPlay = false;
@@ -181,7 +145,6 @@ int main(int argc, char **argv)
 	debugPlay = true;
 
 	Game = new CGame(argc, argv);
-	Game->startSound();
 	if (debugPlay)
 		Game->transition(CGame::ET_START);
 	Game->runLoop();

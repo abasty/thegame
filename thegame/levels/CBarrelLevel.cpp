@@ -44,11 +44,11 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
 	if (config.getAsBoolean("sky.dome"))
 	{
-		SkyBox = Engine->Smgr->addSkyDomeSceneNode(Engine->Driver->getTexture(
-													   config.getAsString("sky.texture")),
-												   config.getAsInteger("sky.horiRes"),
-												   config.getAsInteger("sky.vertRes"),
-												   1.0);
+		SkyBox = Engine->Smgr->addSkyDomeSceneNode(
+			Engine->Driver->getTexture(config.getAsString("sky.texture")),
+			config.getAsInteger("sky.horiRes"),
+			config.getAsInteger("sky.vertRes"),
+			1.0);
 	}
 	else
 	{
@@ -72,11 +72,17 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 	CMeteor::shared = new CMeteorShared();
 	markForAddEntity(_spacecraft = new CSpacecraft());
 	markForAddEntity(_shuttle = new CShuttle());
-	markForAddEntity(new CSpaceship(vector3df(-80.0, -200.0f, -120.0f)));
-	markForAddEntity(new CSpaceship(vector3df(0.0, -200.0f, -300.0f)));
-	markForAddEntity(new CSpaceship(vector3df(80.0, -200.0f, -250.0f)));
 
-	irrklang::ISound* snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
+
+	// Magic rotate the starchip mesh, once and only once when the level is
+    // loaded/created.
+    CSpaceship::initStatic();
+
+	markForAddEntity(new CSpaceship(vector3df(-80.0, -200.0f, -120.0f), vector3df(0, 0, -1000000.0), 50.0));
+	markForAddEntity(new CSpaceship(vector3df(0.0, -200.0f, -300.0f), vector3df(0, 0, -1000000.0), 50.0));
+	markForAddEntity(new CSpaceship(vector3df(80.0, -200.0f, -250.0f), vector3df(0, 0, -1000000.0), 50.0));
+
+	irrklang::ISound *snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
 	if (snd)
 	{
 		snd->setVolume(0.1);
@@ -157,15 +163,16 @@ void CBarrelLevel::draw()
 	swprintf(scoreStr, 64, L"HP: %04u", (u32)_spacecraft->healthPoints);
 	_scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
-	/*
+	// Display debug spacecraft axis
+	#if 0
 	matrix4 m;
-	m.setRotationDegrees(spacecraft->node->getRotation());		// get the rotation matrix of the node
-	vector3df position = spacecraft->node->getPosition();
+	m.setRotationDegrees(_spacecraft->node->getRotation()); // get the rotation matrix of the node
+	vector3df position = _spacecraft->node->getPosition();
 
-	vector3df toZ = vector3df(0, 0, 1);			// look forward node relative
-	vector3df toY = vector3df(0, 1, 0);			// look forward node relative
-	vector3df toX = vector3df(1, 0, 0);			// look forward node relative
-	m.transformVect(toZ);						// look forward after applying the node rotation matrix
+	vector3df toZ = vector3df(0, 0, 1); // look forward node relative
+	vector3df toY = vector3df(0, 1, 0); // look forward node relative
+	vector3df toX = vector3df(1, 0, 0); // look forward node relative
+	m.transformVect(toZ);				// look forward after applying the node rotation matrix
 	toZ = toZ.normalize();
 	m.transformVect(toY);
 	toY = toY.normalize();
@@ -173,14 +180,14 @@ void CBarrelLevel::draw()
 	toX = toX.normalize();
 
 	video::SMaterial mat;
-	mat.Lighting=false;
+	mat.Lighting = false;
 	Engine->Driver->setMaterial(mat);
 	Engine->Driver->setTransform(video::ETS_WORLD, core::matrix4());
 
-	Engine->Driver->draw3DLine(position,position + toZ * 100, video::SColor(255, 0, 0, 255));
-	Engine->Driver->draw3DLine(position,position + toY * 10, video::SColor(255, 0, 255, 0));
-	Engine->Driver->draw3DLine(position,position + toX * 10, video::SColor(255, 255, 0, 0));
-*/
+	Engine->Driver->draw3DLine(position, position + toZ * 100, video::SColor(255, 0, 0, 255));
+	Engine->Driver->draw3DLine(position, position + toY * 10, video::SColor(255, 0, 255, 0));
+	Engine->Driver->draw3DLine(position, position + toX * 10, video::SColor(255, 255, 0, 0));
+	#endif
 
 	if (!Engine->Timer->isStopped())
 	{

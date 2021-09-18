@@ -120,13 +120,13 @@ CEngine::CEngine(int argc, char *argv[])
 	ArgC = argc;
 	ArgV = argv;
 	AnimationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
-	u32 fps = 25;
+	u32 fps = 60;
 	dt_ms = 1000 / fps;					 // Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
 	dt_s = (dReal)dt_ms / (dReal)1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
 	Level = 0;
 
-	Width = 800;
-	Height = 450;
+	Width = 1600;
+	Height = 900;
 
 	while ((c = getopt_long(ArgC, ArgV, "g:s:f", long_options, &option_index)) != -1)
 	{

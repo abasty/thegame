@@ -8,125 +8,130 @@
 #include "CSpaceship.h"
 #include "CLuaContext.h"
 
-CSpaceship::CSpaceship(const vector3df &position) : CEntity(), velocity(50), healthPoints(100)
+bool CSpaceship::meshRotationDone = false;
+
+CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 max_velocity) : CEntity(), healthPoints(100)
 {
-	//	CLuaContext config("scripts/CSpaceship");
+    // Material TODO: it should be great if we can define a kind of "material
+    // definition file" with Lua for example
+    //	CLuaContext config("scripts/CSpaceship");
+    // Or maybe, understand this error : Could not open material file: barrel.mtl
 
-	_massInKg = 1e+3f;
-	_reactorForceInN = _massInKg * 100.0f; // this will give a 100 m.s-2 acceleration each time applied
-	_rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
+    IMesh *mesh = Engine->Smgr->getMesh("media/fighter/fighter1.3ds");
+    // Use mesh manipulator to rotate the mesh (and not the node). This can be
+    // done in a 3D modeler as well. The idea is to align model with irrLicht
+    // coordonitate system. It must be done only once.
+    if (!meshRotationDone)
+    {
+        meshRotationDone = true;
+        matrix4 m;
+        m.setRotationDegrees(vector3df(0, 90, 0));
+        Engine->Smgr->getMeshManipulator()->transform(mesh, m);
+    }
 
-	// The entity node defines only the position of the spaceship (empty node)
+    // Add node to the scene
+    node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
 
-	// The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
-	IMesh *mesh = Engine->Smgr->getMesh("media/fighter/fighter1.3ds");
-	node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
-	node->setPosition(position);
-	node->setRotation(vector3df(0, 270, 0));
-	node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
-	node->setMaterialType(video::EMT_SOLID);
-	node->getMaterial(0).EmissiveColor = irr::video::SColor(255,255,255,255);
+    // Apply material to the node
+    node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
+    node->setMaterialFlag(EMF_LIGHTING, false);
+    node->setDebugDataVisible(EDS_BBOX);
 
-	// add a body to manage physics and a geometry to detect collision (but do not interact w/ physics)
-	// FIXME: physics will not preserve the ship UP vector
-	addBodyAndGeom(_massInKg, ECF_ACTIVE);
-	/*	dBodySetLinearVel(bodyID, 0, 0, -velocity);
-	dBodyAddRelTorque(bodyID, 0, 0, _reactorForceInN * 10);*/
+    // Define node initial position
+    node->setPosition(position);
+    target = position + dtarget;
 
-	_reactorZ = dJointCreateLMotor(Engine->Level->odeWorldID, 0);
-	dJointAttach(_reactorZ, bodyID, 0);
-	dJointSetLMotorNumAxes(_reactorZ, 1);
-	dJointSetLMotorAxis(_reactorZ, 0, 1, 0.0f, 0.0f, 1.0f);
-	dJointSetLMotorParam(_reactorZ, dParamVel, -100);
-	dJointSetLMotorParam(_reactorZ, dParamFMax, _reactorForceInN / 2.0);
-
-	/*	_reactorXY = dJointCreateLMotor(Engine->Level->odeWorldID, 0);
-	dJointAttach(_reactorXY, bodyID, 0);
-	dJointSetLMotorNumAxes(_reactorXY, 2);
-	dJointSetLMotorAxis(_reactorXY, 0, 0, 1.0f, 0.0f, 0.0f);
-	dJointSetLMotorAxis(_reactorXY, 1, 0, 0.0f, 1.0f, 0.0f);
-	dJointSetLMotorParam(_reactorXY, dParamVel, 0);
-	dJointSetLMotorParam(_reactorXY, dParamFMax, _reactorForceInN / 2.0); */
-
-	/*	_gyroscope = dJointCreateAMotor(Engine->Level->odeWorldID, 0);
-	dJointAttach(_gyroscope, bodyID, 0);
-
-	dJointSetAMotorNumAxes(_gyroscope, 1);
-//	dJointSetAMotorNumAxes(_gyroscope, 3);
-	dJointSetAMotorAxis(_gyroscope, 0, 1, 0.0f, 0.0f, 1.0f);
-//	dJointSetAMotorAxis(_gyroscope, 1, 1, 0.0f, 1.0f, 0.0f);
-//	dJointSetAMotorAxis(_gyroscope, 2, 1, 1.0f, 0.0f, 0.0f);
-	dJointSetAMotorParam(_gyroscope, dParamVel, 0);
-	dJointSetAMotorParam(_gyroscope, dParamFMax, _reactorForceInN); */
-
-	// node->setDebugDataVisible(EDS_BBOX);
+    // Define node physics
+    this->max_velocity = max_velocity;
+    velocity = vector3df(0.0, 0.0, 0.0);
+    // angular_velocity = vector3df(0.0, 0.0, 25.0); // Z OK
+    // angular_velocity = vector3df(25.0, 0.0, 0.0); // X OK
+    // angular_velocity = vector3df(0.0, 25.0, 0.0); // Y OK
+    last_t = 0;
 }
 
 CSpaceship::~CSpaceship()
 {
-	dJointDestroy(_reactorZ);
-	//	dJointDestroy(_reactorXY);
-	//	dJointDestroy(_gyroscope);
-	node->remove();
+    node->remove();
 }
+
+// Physics
+
+// Things are running this way:
+// CSpaceship::beforeStep
+// CSpaceship::collide
+// CSpaceship::step
 
 void CSpaceship::beforeStep(u32 t)
 {
-	static u32 lastT = 0;
+    // Engine->Device->getLogger()->log("### CSpaceship::beforeStep");
+}
 
-	// vector3df position = node->getAbsolutePosition();
-	// roll computation
-
-	// absolute vector for the target up vector
-	// NOTE: this can be computed for example by a normalized vector on the line between a far "gravity" point and the center of the object
-	// NOTE: For now, we just consider the plan (Ox,Oz) as the definition of the "horizontal plan".
-	vector3df targetUpVector(0, 1, 0);
-
-	// absolute vector of the current up vector
-	matrix4 M;
-	M.setRotationDegrees(node->getAbsoluteTransformation().getRotationDegrees());
-	vector3df currentUpVector = vector3df(0, 1, 0);
-	M.transformVect(currentUpVector);
-	currentUpVector = currentUpVector.normalize();
-
-	// roll angle between current and target up vector
-	f64 rollDelta = vector2df(currentUpVector.X, currentUpVector.Y).getAngleWith(vector2df(targetUpVector.X, targetUpVector.Y));
-
-	if (t - lastT > 1000)
-	{
-		char dbgStr[64];
-		lastT = t;
-		sprintf(dbgStr, "rollDelta = %f", rollDelta);
-		// Engine->Device->getLogger()->log(dbgStr);
-
-		const dReal *vODE = dBodyGetAngularVel(bodyID);
-		vector3df v(vODE[0], vODE[1], vODE[2]);
-		//		f32 norm = v.getLength();
-		sprintf(dbgStr, "angular velo = %f %f %f", v.X, v.Y, v.Z);
-		// Engine->Device->getLogger()->log(dbgStr);
-
-		vODE = dBodyGetLinearVel(bodyID);
-		v = vector3df(vODE[0], vODE[1], vODE[2]);
-		f32 norm = v.getLength();
-		sprintf(dbgStr, "linear velo = %f %f %f, l = %f", v.X, v.Y, v.Z, norm);
-		// Engine->Device->getLogger()->log(dbgStr);
-
-		dBodySetAngularVel(bodyID, 0, 0, 0);
-	}
-
-	/*	if (rollDelta > 1.0f)
-	{
-		if (_rotateSpeedInDegreesByFrame >= rollDelta)
-			dBodyAddRelTorque(bodyID, 0, 0, _rotateSpeedInDegreesByFrame);
-	} */
-	//	dBodyAddForce(bodyID, 0, 0, _reactorForceInN);
+CEntity *CSpaceship::collide(u32 t)
+{
+    // Engine->Device->getLogger()->log("### CSpaceship::collide");
+    return 0;
 }
 
 void CSpaceship::step(u32 t)
 {
+    // TODO:
+    // 1. Reach a point: smooth target the point, go to the point Je suis dans
+    //    le plan de mon vaisseau, je vise le point, je ne peux avancer que
+    //    droit vers là où je vise
+    // 2. Make the ship to orbit around a point: this gives the "up vector"
+    if (last_t != 0)
+    {
+        // The delta time with the last step
+        f64 dt = (t - last_t) / 1000.0;
+
+        // The position of the node
+        vector3df p = node->getPosition();
+
+        // The delta position between current and target position
+        vector3df dp = target - p;
+
+        // The normalized vector between the current and target position
+        vector3df dpn = dp;
+        dpn.normalize();
+
+        // stringc tmp = stringc(dp.X) + ", " + stringc(dp.Y) + ", " + stringc(dp.Z);
+        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+        // tmp = stringc(dpn.X) + ", " + stringc(dpn.Y) + ", " + stringc(dpn.Z);
+        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+
+        // The velocity of the ship in all directions in unit/s. For now a
+        // constant, it should be a curve depending on the distance and the
+        // acceleration capabilities of the ship
+        // const f64 max_velocity = 10.0;
+
+        // The maximum velocity integrated against time
+        f64 max_velocity_dt = max_velocity * dt;
+
+        // The new relative position of the ship, applying the velocity to the
+        // normalized direction vector, integrated against time
+        vector3df np = dpn * max_velocity_dt;
+
+        // For each axe, we check that the new relative position does not
+        // overflow the targeted one. If we overflow, we fallback to the real
+        // relative position
+        if (abs(dp.X) < max_velocity_dt || np.X / dpn.X > 1)
+            np.X = dp.X;
+        if (abs(dp.Y) < max_velocity_dt || np.Y / dpn.Y > 1)
+            np.Y = dp.Y;
+        if (abs(dp.Z) < max_velocity_dt || np.Z / dpn.Z > 1)
+            np.Z = dp.Z;
+
+        // Finally, we add the new relative position to the current position
+        node->setPosition(p + np);
+
+        // TODO: Ship rotation is dependant of the current position changes
+        node->setRotation(node->getRotation() + angular_velocity * dt);
+    }
+    last_t = t;
 }
 
 void CSpaceship::collision(CEntity *e)
 {
-	// Engine->Device->getLogger()->log("### Collision");
+    // Engine->Device->getLogger()->log("### CSpaceship::collision");
 }
