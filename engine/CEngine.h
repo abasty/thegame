@@ -41,7 +41,7 @@ class CEngine : public ILoop
         gui::IGUIFont* font;
         ITimer* timer;
         io::IFileSystem* fileSystem;
-        scene::IAnimationEndCallBack* AnimationEndCallBack;
+        scene::IAnimationEndCallBack* animationEndCallBack;
         u32 nextFrameTime;
         u32 dt_ms;
         dReal dt_s;

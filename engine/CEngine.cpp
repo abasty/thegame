@@ -119,7 +119,7 @@ CEngine::CEngine(int argc, char *argv[])
     LastLoadedModel = 0;
     ArgC = argc;
     ArgV = argv;
-    AnimationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
+    animationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
     u32 fps = 60;
     dt_ms = 1000 / fps;					 // Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
     dt_s = (dReal)dt_ms / (dReal)1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
@@ -327,7 +327,7 @@ void *CEngine::loadMediaFile(const c8 *fn)
     // set default material properties
     LastLoadedModel = scene->addAnimatedMeshSceneNode(m);
     LastLoadedModel->setMaterialFlag(video::EMF_LIGHTING, false);
-    LastLoadedModel->setAnimationEndCallback(AnimationEndCallBack);
+    LastLoadedModel->setAnimationEndCallback(animationEndCallBack);
     // TODO Add shadows if needed
     /*	LastLoadedModel->addShadowVolumeSceneNode();
     scene->setShadowColor(video::SColor(150,0,0,0));*/
