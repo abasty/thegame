@@ -157,13 +157,13 @@ namespace d3
     void CLevel::draw()
     {
         Engine->scene->drawAll();
-        if (Engine->Font)
+        if (Engine->font)
         {
             core::stringw str(L"FPS: ");
             str.append(core::stringw(Engine->driver->getFPS()));
             str += L" Tris: ";
             str.append(core::stringw(Engine->driver->getPrimitiveCountDrawn()));
-            Engine->Font->draw(str.c_str(), core::rect<s32>(0, 100, 300, 50), video::SColor(255, 0, 0, 255));
+            Engine->font->draw(str.c_str(), core::rect<s32>(0, 100, 300, 50), video::SColor(255, 0, 0, 255));
         }
     }
 

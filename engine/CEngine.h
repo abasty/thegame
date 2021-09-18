@@ -38,7 +38,7 @@ class CEngine : public ILoop
         ISceneManager* scene;
         ISceneCollisionManager* collider;
         gui::IGUIEnvironment* gui;
-        gui::IGUIFont* Font;
+        gui::IGUIFont* font;
         ITimer* Timer;
         io::IFileSystem* FileSystem;
         scene::IAnimationEndCallBack* AnimationEndCallBack;

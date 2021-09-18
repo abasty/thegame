@@ -194,7 +194,7 @@ CEngine::CEngine(int argc, char *argv[])
     Timer = device->getTimer();
     scene->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
     driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
-    Font = gui->getBuiltInFont();
+    font = gui->getBuiltInFont();
 
     if (optind < ArgC)
     {
