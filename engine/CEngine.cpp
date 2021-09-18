@@ -123,7 +123,7 @@ CEngine::CEngine(int argc, char *argv[])
     u32 fps = 60;
     dt_ms = 1000 / fps;					 // Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
     dt_s = (dReal)dt_ms / (dReal)1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
-    Level = 0;
+    level = 0;
 
     Width = 1600;
     Height = 900;
@@ -257,7 +257,7 @@ void CEngine::updateBones(void)
 {
     core::list<IAnimatedMeshSceneNode *>::Iterator iter;
 
-    for (iter = Level->AnimatedModels.begin(); iter != Level->AnimatedModels.end(); iter++)
+    for (iter = level->AnimatedModels.begin(); iter != level->AnimatedModels.end(); iter++)
     {
         (*iter)->animateJoints();
     }
@@ -332,7 +332,7 @@ void *CEngine::loadMediaFile(const c8 *fn)
     /*	LastLoadedModel->addShadowVolumeSceneNode();
     scene->setShadowColor(video::SColor(150,0,0,0));*/
     // Add model to Animated models list
-    Level->AnimatedModels.push_back(LastLoadedModel);
+    level->AnimatedModels.push_back(LastLoadedModel);
     return LastLoadedModel;
 }
 
@@ -364,14 +364,14 @@ bool CEngine::dispatchEvent(const SEvent &event)
 
 void d3::CEngine::runLevel(CLevel *level)
 {
-    // this->Level is set to level in CLevel constructor
+    // this->level is set to level in CLevel constructor
 }
 
 void d3::CEngine::exitCurrentLevel()
 {
-    if (Level)
-        delete Level;
-    // this->Level is set to 0 in CLevel destructor
+    if (level)
+        delete level;
+    // this->level is set to 0 in CLevel destructor
 }
 
 void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
@@ -410,7 +410,7 @@ CEntity *CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
     CEntity *e = 0;
     ISceneNode *collidedNode = collider->getSceneNodeFromRayBB(ray, id);
     if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
-        e = Level->getEntityFromNode(collidedNode);
+        e = level->getEntityFromNode(collidedNode);
     if (e)
     {
         // device->getLogger()->log("*** Collision");
@@ -456,15 +456,15 @@ s32 CEngine::runLoop()
 
         // Step current level
         if (!timer->isStopped())
-            Level->step(timer->getTime());
+            level->step(timer->getTime());
 
         // TODO: here we can jump over frames if needed
         if (!isRunning)
             break;
 
         // Draw current level
-        driver->beginScene(true, true, Level->Background);
-        Level->draw();
+        driver->beginScene(true, true, level->Background);
+        level->draw();
         driver->endScene();
     }
     return exitStatus;

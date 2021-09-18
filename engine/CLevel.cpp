@@ -24,9 +24,9 @@ namespace d3
 {
     CLevel::CLevel()
     {
-        if (Engine->Level)
-            delete Engine->Level;
-        Engine->Level = this;
+        if (Engine->level)
+            delete Engine->level;
+        Engine->level = this;
 
         SkyBox = 0;
         Background = video::SColor(255, 180, 180, 180);
@@ -66,7 +66,7 @@ namespace d3
             dWorldDestroy(odeWorldID);
         if (odeContactGroupID)
             dJointGroupDestroy(odeContactGroupID);
-        Engine->Level = 0;
+        Engine->level = 0;
     }
 
     void CLevel::nearCallback(void *data, dGeomID o1, dGeomID o2)
@@ -108,7 +108,7 @@ namespace d3
 
     void CLevel::staticNearCallback(void *data, dGeomID o1, dGeomID o2)
     {
-        Engine->Level->nearCallback(data, o1, o2);
+        Engine->level->nearCallback(data, o1, o2);
     }
 
     void CLevel::step(u32 t)

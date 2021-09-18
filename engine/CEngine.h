@@ -48,7 +48,7 @@ class CEngine : public ILoop
         scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
         int Width;
         int Height;
-        CLevel* Level;
+        CLevel* level;
 
 
         CEngine(int argc, char* argv[]);

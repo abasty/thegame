@@ -143,7 +143,7 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
     case ES_EXPLODED:
         // TODO: score should be handled by the spacecraft I think
         Game->addScore(10 * _explosionLevel);
-        Engine->Level->markForAddEntity(new CExplosion(
+        Engine->level->markForAddEntity(new CExplosion(
             node->getPosition(),
             shared->_random.random(500) + 750,
             40, //shared->explosionGenerator.random(20) + 20,

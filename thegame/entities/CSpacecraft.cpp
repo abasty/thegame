@@ -347,7 +347,7 @@ void CSpacecraft::updateTargets(u32 t)
 
 void CSpacecraft::addLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture *texture)
 {
-    Engine->Level->markForAddEntity(new CLaser(aPosition, aRotation, texture));
+    Engine->level->markForAddEntity(new CLaser(aPosition, aRotation, texture));
 }
 
 void CSpacecraft::useWeapon()

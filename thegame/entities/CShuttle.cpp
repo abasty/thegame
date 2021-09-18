@@ -63,7 +63,7 @@ void CShuttle::step(u32 t)
         vector3df position(cos(a) * r, sin(a) * r, node->getBoundingBox().MaxEdge.Z + 10);
         m.transformVect(position);
 
-        Engine->Level->markForAddEntity(new CMeteor(_meteorMesh, position));
+        Engine->level->markForAddEntity(new CMeteor(_meteorMesh, position));
     }
 }
 
@@ -71,7 +71,7 @@ void CShuttle::collision(CEntity *e)
 {
     if (e->getType() == CGame::EET_LASER)
     {
-        Engine->Level->markForAddEntity(new CExplosion(
+        Engine->level->markForAddEntity(new CExplosion(
             e->node->getPosition(),
             1000,
             1,
