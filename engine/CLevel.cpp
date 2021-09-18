@@ -55,7 +55,7 @@ namespace d3
         Engine->Driver->setMaterial(m);
         Engine->Driver->removeAllTextures();
         Engine->Driver->removeAllHardwareBuffers();
-        Engine->Sound->removeAllSoundSources();
+        Engine->sound->removeAllSoundSources();
         AnimatedModels.clear();
 
         if (odeHitboxesSpaceID)

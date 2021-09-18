@@ -82,7 +82,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     markForAddEntity(new CSpaceship(vector3df(0.0, -200.0f, -300.0f), vector3df(0, 0, -1000000.0), 50.0));
     markForAddEntity(new CSpaceship(vector3df(80.0, -200.0f, -250.0f), vector3df(0, 0, -1000000.0), 50.0));
 
-    irrklang::ISound *snd = Engine->Sound->play2D("media/sound/electroscape1.ogg", true, false, true);
+    irrklang::ISound *snd = Engine->sound->play2D("media/sound/electroscape1.ogg", true, false, true);
     if (snd)
     {
         snd->setVolume(0.1);

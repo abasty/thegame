@@ -117,7 +117,7 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
     if (s->delta == ET_SMALL_COLLISION)
     {
         // FIXME: The sound is played twice because two collision occur when two meteor collide
-        irrklang::ISound* snd = Engine->Sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
+        irrklang::ISound* snd = Engine->sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
         if (snd)
         {
             snd->setMinDistance(100.0f);

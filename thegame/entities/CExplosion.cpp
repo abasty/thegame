@@ -39,7 +39,7 @@ CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *t
     node->setMaterialType(video::EMT_TRANSPARENT_ADD_COLOR);
 
     // Game->playSound(Game->impactSound, 128);
-    irrklang::ISound* snd = Engine->Sound->play3D("media/sound/explosion.wav", position, false, true);
+    irrklang::ISound* snd = Engine->sound->play3D("media/sound/explosion.wav", position, false, true);
     if (snd)
     {
         snd->setMinDistance(100.0f);

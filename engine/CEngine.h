@@ -32,7 +32,7 @@ class CEngine : public ILoop
         list<IEventHandler*> eventHandlerList;
 
     public:
-        ISoundEngine* Sound;
+        ISoundEngine* sound;
         IrrlichtDevice *Device;
         video::IVideoDriver* Driver;
         ISceneManager* Smgr;

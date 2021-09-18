@@ -176,11 +176,11 @@ CEngine::CEngine(int argc, char *argv[])
         return; // could not create selected Driver.
 
     // Open Sound and link to irrlicht file system
-    Sound = createIrrKlangDevice();
-    if (Sound == 0)
+    sound = createIrrKlangDevice();
+    if (sound == 0)
         return;
     CIrrlichtFileFactory* fileFactory = new CIrrlichtFileFactory(Device->getFileSystem());
-    Sound->addFileFactory(fileFactory);
+    sound->addFileFactory(fileFactory);
     fileFactory->drop();
 
     // Open ODE physics engine
@@ -246,7 +246,7 @@ CEngine::~CEngine()
 {
     Device->closeDevice();
     Device->drop();
-    Sound->drop();
+    sound->drop();
     fputs("\n", stdout);
     fflush(stdout);
 }
@@ -423,7 +423,7 @@ void CEngine::say2D(const c8 *voice, const c8 *textID)
     c8 fileName[1024];
     snprintf(fileName, 1024, "media/voices/%s-%s.wav", voice, textID);
     if (Engine->FileSystem->existFile(fileName))
-        Engine->Sound->play2D(fileName);
+        Engine->sound->play2D(fileName);
     else
         Engine->Device->getLogger()->log("Sound missing", fileName, ELL_ERROR);
 }
