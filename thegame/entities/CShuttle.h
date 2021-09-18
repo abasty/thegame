@@ -39,7 +39,7 @@ public:
         static SAutomataRecord automataRecords[] =
             {
                 {CShuttle::ES_START, CShuttle::ET_START, CShuttle::ES_START},
-                {CGame::ES_NONE, CGame::ET_NONE, CGame::ES_NONE},
+                EndAutomata
             };
 
         return automataRecords;

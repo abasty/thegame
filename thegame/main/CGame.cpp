@@ -11,8 +11,6 @@
 //
 
 #include <getopt.h>
-#include <SDL/SDL_mixer.h>
-
 #include "CEngine.h"
 
 #include "CGame.h"
@@ -24,49 +22,15 @@ CGame *Game = NULL;
 
 CGame::CGame(int argc, char *argv[]) : CEngine::CEngine(argc, argv), Score(0), Record(5000)
 {
-    Engine->driver->setTextureCreationFlag(ETCF_ALWAYS_16_BIT, true);
-    //	Engine->driver->setTextureCreationFlag(ETCF_CREATE_MIP_MAPS, false);
-    Engine->device->setWindowCaption(L"The Game");
-    Engine->registerForEvents(this);
-    _automata = new CAutomata(getAutomataRecords(), this);
+    driver->setTextureCreationFlag(ETCF_ALWAYS_16_BIT, true);
+    //	driver->setTextureCreationFlag(ETCF_CREATE_MIP_MAPS, false);
+    device->setWindowCaption(L"The Game");
+    registerForEvents(this);
 }
 
 CGame::~CGame()
 {
-    Engine->unRegisterForEvents(this);
-    delete _automata;
-}
-
-void CGame::enterState(SAutomataRecord *s, void *data)
-{
-    switch (getState())
-    {
-    // create levels when entering
-    case ES_INTRO:
-        Engine->runLevel(new CIntroLevel());
-        break;
-
-    case ES_PLAY:
-        Engine->runLevel(new CBarrelLevel());
-        break;
-
-    // ES_END is a not a level but a state to quit the game
-    case ES_END:
-        exitLoop();
-        break;
-    }
-}
-
-void CGame::exitState(SAutomataRecord *s, void *data)
-{
-    // delete real levels when exiting
-    switch (getState())
-    {
-    case ES_INTRO:
-    case ES_PLAY:
-        Engine->exitCurrentLevel();
-        break;
-    }
+    unRegisterForEvents(this);
 }
 
 bool CGame::handleEvent(const SEvent &event)
@@ -74,18 +38,13 @@ bool CGame::handleEvent(const SEvent &event)
     switch (event.EventType)
     {
     case EET_KEY_INPUT_EVENT:
-    {
         // Pressing ESC in the game has different behavior but stops the current level.
         // As it is declared here, it overrides level events.
         if (event.KeyInput.Key == 27 && event.KeyInput.PressedDown)
         {
-            Engine->exitLoop(ET_STOP);
+            exitLoop(ES_STOP);
             return true;
         }
-    }
-
-    default:
-        return false;
         break;
     }
 
@@ -99,35 +58,36 @@ void CGame::addScore(u32 points)
         Record = Score;
 }
 
-int main(int argc, char **argv)
+void CGame::run(const E_STATE s)
 {
-    bool debugPlay = false;
+    state = s;
+    s32 next = ES_STOP;
 
-    /*int argcCopy = argc;
-    char** argVCopy = argv;
-    int option_index;
-    int c;
-
-
-    while ((c = getopt_long(argcCopy, argVCopy, "p", NULL, &option_index)) != -1)
+    while (state != ES_STOP)
     {
-        if (c == 'p')
+        switch (state)
         {
-            debugPlay = true;
+        case ES_INTRO:
+            runLevel(new CIntroLevel());
+            break;
+        case ES_BARREL:
+            runLevel(new CBarrelLevel());
             break;
         }
-    }*/
-    debugPlay = true;
+        next = runLoop();
+        exitCurrentLevel();
 
-    Engine = Game = new CGame(argc, argv);
-    if (debugPlay)
-        Game->transition(CGame::ET_START);
+        if (next == ES_STOP && state != ES_INTRO)
+            next = ES_INTRO;
 
-    while (Game->getState() != CGame::ET_STOP)
-    {
-        Game->transition(Game->runLoop());
+        state = next;
     }
+}
 
+int main(int argc, char **argv)
+{
+    Engine = Game = new CGame(argc, argv);
+    Game->run(CGame::ES_INTRO);
     delete Game;
 
     return EXIT_SUCCESS;
