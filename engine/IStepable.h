@@ -12,7 +12,7 @@
 #include "irrTypes.h"
 
 DeclareInterface(IStepable)
-	virtual void step(irr::u32 t) = 0;
+    virtual void step(irr::u32 t) = 0;
 EndInterface
 
 #endif /* ISTEPABLE_H_ */

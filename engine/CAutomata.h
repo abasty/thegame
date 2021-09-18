@@ -30,13 +30,13 @@ class CAutomata;
 class CAutomataGraph
 {
 private:
-	SAutomataRecord ** stateIndexes;
-	friend class CAutomata;
+    SAutomataRecord ** stateIndexes;
+    friend class CAutomata;
 
 public:
-	// Thic constructor create an automata graph from an automata definition.
-	CAutomataGraph(SAutomataRecord* automataRecords);
-	virtual ~CAutomataGraph();
+    // Thic constructor create an automata graph from an automata definition.
+    CAutomataGraph(SAutomataRecord* automataRecords);
+    virtual ~CAutomataGraph();
 };
 
 // The CAutomata class implements a IAutomataEngine interface : storage class for an
@@ -49,26 +49,26 @@ public:
 class CAutomata : implements IAutomataEngine
 {
 private:
-	CAutomataGraph* graph;
-	bool isGraphPrivate;
-	IAutomata* _automataInterface;
-	s32 state;
+    CAutomataGraph* graph;
+    bool isGraphPrivate;
+    IAutomata* _automataInterface;
+    s32 state;
 
 public:
-	// To share the same automata graph between several objects use this
-	// constructor after creating a CAutomataGraph.
-	CAutomata(CAutomataGraph* automataGraph, IAutomata* automataInterface);
+    // To share the same automata graph between several objects use this
+    // constructor after creating a CAutomataGraph.
+    CAutomata(CAutomataGraph* automataGraph, IAutomata* automataInterface);
 
-	// If the automata graph is private to one and only one object, this
-	// constructor may be used instead. This will auto-create the graph
-	// from the records. When the automata will be destroyed, the graph will
-	// be destroyed too.
-	CAutomata(SAutomataRecord* automataRecords, IAutomata* automataInterface);
+    // If the automata graph is private to one and only one object, this
+    // constructor may be used instead. This will auto-create the graph
+    // from the records. When the automata will be destroyed, the graph will
+    // be destroyed too.
+    CAutomata(SAutomataRecord* automataRecords, IAutomata* automataInterface);
 
-	virtual ~CAutomata();
+    virtual ~CAutomata();
 
-	virtual void transition(s32 delta, void* data = 0);
-	virtual s32 getState();
+    virtual void transition(s32 delta, void* data = 0);
+    virtual s32 getState();
 };
 
 }

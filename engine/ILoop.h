@@ -21,13 +21,13 @@ namespace d3 {
 class ILoop
 {
 protected:
-	bool isRunning;
-	s32 exitStatus;
+    bool isRunning;
+    s32 exitStatus;
 
 public:
 
-	virtual s32 runLoop() = 0;
-	virtual void exitLoop(s32 status = -1) = 0;
+    virtual s32 runLoop() = 0;
+    virtual void exitLoop(s32 status = -1) = 0;
 };
 
 }

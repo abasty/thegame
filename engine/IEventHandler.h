@@ -18,9 +18,9 @@
 
 namespace d3
 {
-	
+
 DeclareInterface(IEventHandler)
-	virtual bool handleEvent(const irr::SEvent& event) = 0;
+    virtual bool handleEvent(const irr::SEvent& event) = 0;
 EndInterface
 
 }

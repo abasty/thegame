@@ -9,7 +9,7 @@
 #define CLUACONTEXT_H_
 
 #ifdef __cplusplus
- 	extern "C" {
+     extern "C" {
 #endif
 
 #include "lua.h"
@@ -17,7 +17,7 @@
 #include "lualib.h"
 
 #ifdef __cplusplus
- 	}
+     }
 #endif
 
 # ifndef luaL_dobuffer
@@ -31,22 +31,22 @@ namespace d3
 class CLuaContext
 {
 private:
-	lua_State *L;
-	c8* _stringValue;
-	int _tryFile(const c8* filename);
-	int _get(const c8* name);
+    lua_State *L;
+    c8* _stringValue;
+    int _tryFile(const c8* filename);
+    int _get(const c8* name);
 
 public:
-	CLuaContext(const c8* filename = NULL);
-	virtual ~CLuaContext();
+    CLuaContext(const c8* filename = NULL);
+    virtual ~CLuaContext();
 
-	bool isValid();
-	int doFile(const c8* filename);
+    bool isValid();
+    int doFile(const c8* filename);
 
-	bool getAsBoolean(const c8* name, bool defaultValue = false);
-	u32 getAsInteger(const c8* name, u32 defaultValue = 0);
-	f32 getAsFloat(const c8* name, f32 defaultValue = 0.0f);
-	c8* getAsString(const c8* name, const c8* defaultValue = "");
+    bool getAsBoolean(const c8* name, bool defaultValue = false);
+    u32 getAsInteger(const c8* name, u32 defaultValue = 0);
+    f32 getAsFloat(const c8* name, f32 defaultValue = 0.0f);
+    c8* getAsString(const c8* name, const c8* defaultValue = "");
 };
 
 }
