@@ -76,7 +76,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
     // Magic rotate the starchip mesh, once and only once when the level is
     // loaded/created.
-    CSpaceship::initStatic();
+    CSpaceship::meshReset();
 
     markForAddEntity(new CSpaceship(vector3df(-80.0, -200.0f, -120.0f), vector3df(0, 0, -1000.0), 50.0));
     markForAddEntity(new CSpaceship(vector3df(0.0, -200.0f, -300.0f), vector3df(0, 0, -10000.0), 50.0));

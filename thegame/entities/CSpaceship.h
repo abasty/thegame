@@ -50,7 +50,7 @@ public:
     CSpaceship(const vector3df &position, const vector3df &dtarget, f64 max_velocity);
     virtual ~CSpaceship();
 
-    static void initStatic() { meshRotationDone = false; };
+    static void meshReset() { meshRotationDone = false; };
 
     virtual void beforeStep(u32 t);
     virtual CEntity *collide(u32 t);

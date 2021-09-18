@@ -35,7 +35,7 @@ CSimpleLevel::CSimpleLevel() : CLevel()
 
     // Magic rotate the starchip mesh, once and only once when the level is
     // loaded/created.
-    CSpaceship::initStatic();
+    CSpaceship::meshReset();
 
     vector3df init = vector3df(0, 0, 0);
     markForAddEntity(spaceship = new CSpaceship(init, vector3df(-50, -100, 10), 10.0));
