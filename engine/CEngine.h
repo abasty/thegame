@@ -36,7 +36,7 @@ class CEngine : public ILoop
         IrrlichtDevice *device;
         video::IVideoDriver* driver;
         ISceneManager* scene;
-        ISceneCollisionManager* Collisions;
+        ISceneCollisionManager* collider;
         gui::IGUIEnvironment* gui;
         gui::IGUIFont* Font;
         ITimer* Timer;

@@ -188,7 +188,7 @@ CEngine::CEngine(int argc, char *argv[])
 
     driver = device->getVideoDriver();
     scene = device->getSceneManager();
-    Collisions = scene->getSceneCollisionManager();
+    collider = scene->getSceneCollisionManager();
     gui = device->getGUIEnvironment();
     FileSystem = device->getFileSystem();
     Timer = device->getTimer();
@@ -408,7 +408,7 @@ void CEngine::hitboxesCallback(void *data, dGeomID o1, dGeomID o2)
 CEntity *CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
 {
     CEntity *e = 0;
-    ISceneNode *collidedNode = Collisions->getSceneNodeFromRayBB(ray, id);
+    ISceneNode *collidedNode = collider->getSceneNodeFromRayBB(ray, id);
     if (collidedNode && collidedNode->getID() != -1 && (collidedNode->getID() & id) != 0)
         e = Level->getEntityFromNode(collidedNode);
     if (e)
