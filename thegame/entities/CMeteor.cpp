@@ -25,8 +25,6 @@ CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
     stringc texturePath;
     dMass mass;
 
-    _automata = new CAutomata(shared->_automataGraph, this);
-
     node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
     node->setPosition(position);
     //	node->setScale(vector3df(0.2, 0.2, 0.2));
@@ -58,6 +56,8 @@ CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
     _endTime = Engine->timer->getTime() + 60 * 1000; // time to death
 
     _fireTexture = 0;
+
+    state = ES_ALIVE;
 }
 
 CMeteor::~CMeteor()
@@ -111,9 +111,10 @@ void CMeteor::addFireEffect()
     _fireEffect->setMaterialType(video::EMT_TRANSPARENT_VERTEX_ALPHA);
 }
 
-void CMeteor::enterState(SAutomataRecord *s, void *data)
+void CMeteor::enterState(const E_STATE s, const E_TRANSITION t, void *data)
 {
-    if (s->delta == ET_SMALL_COLLISION)
+    state = s;
+    if (t == ET_SMALL_COLLISION)
     {
         // FIXME: The sound is played twice because two collision occur when two meteor collide
         irrklang::ISound *snd = Engine->sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
@@ -130,7 +131,7 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
             _explosionLevel = ((CMeteor *)data)->_explosionLevel + 1;
     }
 
-    switch (getState())
+    switch (state)
     {
     case ES_ALIVE:
         break;
@@ -154,6 +155,32 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
 
     default:
         break;
+    }
+}
+
+void CMeteor::transition(const E_TRANSITION t, void *data)
+{
+    if (state == ES_ALIVE)
+    {
+        if (t == ET_SMALL_COLLISION)
+            enterState(ES_FIRED, t, data);
+        else if (t == ET_BIG_COLLISION)
+            enterState(ES_EXPLODED, t, data);
+        else if (t == ET_END_TIME_REACHED)
+            enterState(ES_DIED, t, data);
+    }
+    else if (state == ES_FIRED)
+    {
+        if (t == ET_END_TIME_REACHED)
+            enterState(ES_EXPLODED, t, data);
+    }
+    else if (state == ES_EXPLODED)
+    {
+        enterState(ES_DIED, t, data);
+    }
+    else
+    {
+        /* error */
     }
 }
 
@@ -189,14 +216,4 @@ void CMeteor::collision(CEntity *e)
     default:
         break;
     }
-}
-
-CMeteorShared::CMeteorShared()
-{
-    _automataGraph = new CAutomataGraph(CMeteor::getAutomataRecords());
-}
-
-CMeteorShared::~CMeteorShared()
-{
-    delete _automataGraph;
 }
