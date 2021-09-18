@@ -52,16 +52,14 @@ public:
     CEngine(int argc, char *argv[]);
     virtual ~CEngine();
 
+    void enterLevel(CLevel *level);
+    void exitLevel();
     virtual s32 enterLoop();
     virtual void exitLoop(s32 status = -1);
 
-    // CEngine
     void registerForEvents(IEventHandler *eventHandler);
     void unRegisterForEvents(IEventHandler *eventHandler);
     bool dispatchEvent(const SEvent &event);
-
-    void runLevel(CLevel *level);
-    void exitCurrentLevel();
 
     void say2D(const c8 *voice, const c8 *textID);
 };

@@ -39,10 +39,10 @@ public:
 // classes to access irrlicht file system from irrklang
 class CIrrlichtFileReader : public IFileReader
 {
-    io::IReadFile* File;
+    io::IReadFile *File;
 
 public:
-    CIrrlichtFileReader(io::IReadFile* aFile)
+    CIrrlichtFileReader(io::IReadFile *aFile)
     {
         File = aFile;
     }
@@ -52,7 +52,7 @@ public:
         File->drop();
     };
 
-    virtual ik_s32 read(void* buffer, ik_u32 sizeToRead)
+    virtual ik_s32 read(void *buffer, ik_u32 sizeToRead)
     {
         return File->read(buffer, sizeToRead);
     }
@@ -72,7 +72,7 @@ public:
         return File->getPos();
     }
 
-    virtual const ik_c8* getFileName()
+    virtual const ik_c8 *getFileName()
     {
         return File->getFileName().c_str();
     }
@@ -80,14 +80,15 @@ public:
 
 class CIrrlichtFileFactory : public IFileFactory
 {
-    io::IFileSystem* FileSystem;
+    io::IFileSystem *FileSystem;
+
 public:
-    CIrrlichtFileFactory(io::IFileSystem* aFileSystem)
+    CIrrlichtFileFactory(io::IFileSystem *aFileSystem)
     {
         FileSystem = aFileSystem;
     }
 
-    virtual IFileReader* createFileReader(const ik_c8* filename)
+    virtual IFileReader *createFileReader(const ik_c8 *filename)
     {
         return new CIrrlichtFileReader(FileSystem->createAndOpenFile(filename));
     }
@@ -115,7 +116,7 @@ CEngine::CEngine(int argc, char *argv[])
     scene = 0;
     gui = 0;
     u32 fps = 60;
-    dt_ms = 1000 / fps;					 // Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
+    dt_ms = 1000 / fps;                  // Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
     dt_s = (dReal)dt_ms / (dReal)1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
     level = 0;
 
@@ -170,7 +171,7 @@ CEngine::CEngine(int argc, char *argv[])
     sound = createIrrKlangDevice();
     if (sound == 0)
         return;
-    CIrrlichtFileFactory* fileFactory = new CIrrlichtFileFactory(device->getFileSystem());
+    CIrrlichtFileFactory *fileFactory = new CIrrlichtFileFactory(device->getFileSystem());
     sound->addFileFactory(fileFactory);
     fileFactory->drop();
 
@@ -244,12 +245,12 @@ bool CEngine::dispatchEvent(const SEvent &event)
     return handled;
 }
 
-void CEngine::runLevel(CLevel *level)
+void CEngine::enterLevel(CLevel *level)
 {
     // this->level is set to level in CLevel constructor
 }
 
-void CEngine::exitCurrentLevel()
+void CEngine::exitLevel()
 {
     if (level)
         delete level;

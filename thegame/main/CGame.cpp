@@ -64,18 +64,18 @@ void CGame::run(const E_STATE s)
         switch (state)
         {
         case ES_INTRO:
-            runLevel(new CIntroLevel());
+            enterLevel(new CIntroLevel());
             break;
         case ES_BARREL:
-            runLevel(new CBarrelLevel());
+            enterLevel(new CBarrelLevel());
             break;
         case ES_SIMPLE:
-            runLevel(new CSimpleLevel());
+            enterLevel(new CSimpleLevel());
             break;
         }
 
         next = enterLoop();
-        exitCurrentLevel();
+        exitLevel();
 
         if (next == ES_STOP && state != ES_INTRO)
             next = ES_INTRO;
