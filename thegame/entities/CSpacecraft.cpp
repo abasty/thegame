@@ -32,24 +32,24 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     _reactorForceInN = _massInKg * 100.0f; // this will give a 100 m.s-2 acceleration each time applied
 
     // The entity node defines only the position of the spacecraft (empty node)
-    node = Engine->Smgr->addEmptySceneNode(0, 0);
+    node = Engine->scene->addEmptySceneNode(0, 0);
 
     // The aim node
-    _aimNode = Engine->Smgr->addEmptySceneNode(node, 0);
+    _aimNode = Engine->scene->addEmptySceneNode(node, 0);
 
     // The ship node that defines XY rotation (empty node), i.e the direction
-    _shipNodeXY = Engine->Smgr->addEmptySceneNode(node, 0);
+    _shipNodeXY = Engine->scene->addEmptySceneNode(node, 0);
     _shipNodeXY->setVisible(_cameraForShip && !_cameraInCockpit);
 
     // The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
-    IMesh *mesh = Engine->Smgr->getMesh("media/sbird/sbird.obj");
+    IMesh *mesh = Engine->scene->getMesh("media/sbird/sbird.obj");
     matrix4 R, S;
     R.setRotationDegrees(vector3df(0, -90.0, 0.0));
     S.setScale(4.0);
-    Engine->Smgr->getMeshManipulator()->transform(mesh, R);
-    Engine->Smgr->getMeshManipulator()->transform(mesh, S);
+    Engine->scene->getMeshManipulator()->transform(mesh, R);
+    Engine->scene->getMeshManipulator()->transform(mesh, S);
 
-    _shipNodeZ = Engine->Smgr->addMeshSceneNode(mesh, _shipNodeXY, getNodeID());
+    _shipNodeZ = Engine->scene->addMeshSceneNode(mesh, _shipNodeXY, getNodeID());
     _shipNodeZ->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
     _shipNodeZ->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
     _shipNodeZ->setMaterialType(video::EMT_REFLECTION_2_LAYER);
@@ -58,7 +58,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     _shipNodeXY->setRotation(vector3df(0, 180, 0));
 
     // The light on the ship
-    _lightNode = Engine->Smgr->addLightSceneNode(_shipNodeXY, vector3df(0.0, 0.0, -30.0));
+    _lightNode = Engine->scene->addLightSceneNode(_shipNodeXY, vector3df(0.0, 0.0, -30.0));
     _lightNode->setID(0);
     _lightNode->setLightType(video::ELT_SPOT);
     video::SLight &ligthData = _lightNode->getLightData();
@@ -75,16 +75,16 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     dBodySetLinearVel(bodyID, 0, 0, velocity);
 
     // camera node
-    _cameraNode = Engine->Smgr->addCameraSceneNode(0);
+    _cameraNode = Engine->scene->addCameraSceneNode(0);
     _cameraNode->setFarValue(5000);
     _cameraNode->setID(0);
 
     // cockpit node
-    mesh = Engine->Smgr->getMesh("media/cockpits/cockpit2.obj");
-    _cockpitNode = Engine->Smgr->addMeshSceneNode(mesh, 0, 0);
+    mesh = Engine->scene->getMesh("media/cockpits/cockpit2.obj");
+    _cockpitNode = Engine->scene->addMeshSceneNode(mesh, 0, 0);
 
     // Target node
-    _targetNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
+    _targetNode = Engine->scene->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
     video::ITexture *texture = Engine->Driver->getTexture("media/images/cercle-magenta.png");
     _targetNode->setMaterialTexture(0, texture);
     _targetNode->setMaterialFlag(video::EMF_LIGHTING, false);
@@ -92,7 +92,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     _targetNode->setVisible(false);
 
     // Locked node
-    _lockedNode = Engine->Smgr->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
+    _lockedNode = Engine->scene->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
     texture = Engine->Driver->getTexture("media/images/cercle-red.png");
     _lockedNode->setMaterialTexture(0, texture);
     _lockedNode->setMaterialFlag(video::EMF_LIGHTING, false);

@@ -44,7 +44,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
     if (config.getAsBoolean("sky.dome"))
     {
-        SkyBox = Engine->Smgr->addSkyDomeSceneNode(
+        SkyBox = Engine->scene->addSkyDomeSceneNode(
             Engine->Driver->getTexture(config.getAsString("sky.texture")),
             config.getAsInteger("sky.horiRes"),
             config.getAsInteger("sky.vertRes"),
@@ -52,7 +52,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     }
     else
     {
-        SkyBox = Engine->Smgr->addSkyBoxSceneNode(
+        SkyBox = Engine->scene->addSkyBoxSceneNode(
             Engine->Driver->getTexture("media/skybox/sky.jpg"),
             Engine->Driver->getTexture("media/skybox/sky.jpg"),
             Engine->Driver->getTexture("media/skybox/sky.jpg"),
@@ -62,8 +62,8 @@ CBarrelLevel::CBarrelLevel() : CLevel()
             0, 0);
     }
 
-    Engine->Smgr->setAmbientLight(video::SColorf(1, 1, 1));
-    ILightSceneNode *lightNode = Engine->Smgr->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);
+    Engine->scene->setAmbientLight(video::SColorf(1, 1, 1));
+    ILightSceneNode *lightNode = Engine->scene->addLightSceneNode(0, vector3df(0, 0, 0), video::SColorf(1, 1, 1), 10000, 0);
     lightNode->setLightType(video::ELT_DIRECTIONAL);
     lightNode->setRotation(vector3df(0, 120, 0));
 

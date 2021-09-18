@@ -20,7 +20,7 @@ using namespace d3;
 
 CLaser::CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture *texture, const dimension2df &aSize, f32 aSpeed)
 {
-    node = new COrientedBillboardSceneNode(Engine->Smgr->getRootSceneNode(), Engine->Smgr, 0, aPosition, aSize);
+    node = new COrientedBillboardSceneNode(Engine->scene->getRootSceneNode(), Engine->scene, 0, aPosition, aSize);
     node->setRotation(aRotation);
     node->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
     node->getMaterial(0).setTexture(0, texture);

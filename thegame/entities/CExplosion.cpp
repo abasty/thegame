@@ -13,7 +13,7 @@ CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *t
     _endTime = Engine->Timer->getTime() + duration;
     _middleTime = Engine->Timer->getTime() + duration / 2;
 
-    node = _particleNode = Engine->Smgr->addParticleSystemSceneNode(false, 0, CGame::ENID_EXPLOSION);
+    node = _particleNode = Engine->scene->addParticleSystemSceneNode(false, 0, CGame::ENID_EXPLOSION);
     node->setPosition(position);
 
     scene::IParticleEmitter *em = _particleNode->createSphereEmitter(

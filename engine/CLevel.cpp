@@ -48,8 +48,8 @@ namespace d3
         Entities.clear();
 
         // TODO: Try to move Engine code in CEngine (Engine->clearLevel())
-        Engine->Smgr->clear();
-        Engine->Smgr->getMeshCache()->clear();
+        Engine->scene->clear();
+        Engine->scene->getMeshCache()->clear();
         Engine->Env->clear();
         const video::SMaterial m;
         Engine->Driver->setMaterial(m);
@@ -156,7 +156,7 @@ namespace d3
 
     void CLevel::draw()
     {
-        Engine->Smgr->drawAll();
+        Engine->scene->drawAll();
         if (Engine->Font)
         {
             core::stringw str(L"FPS: ");

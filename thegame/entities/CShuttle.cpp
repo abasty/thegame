@@ -7,13 +7,13 @@ CShuttle::CShuttle() : _lastT(-12000)
 {
     _automata = new CAutomata(getAutomataRecords(), this);
 
-    IMesh *mesh = Engine->Smgr->getMesh("media/shuttle/shuttle01.3ds");
-    Engine->Smgr->getMeshManipulator()->recalculateNormals(mesh);
-    node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
+    IMesh *mesh = Engine->scene->getMesh("media/shuttle/shuttle01.3ds");
+    Engine->scene->getMeshManipulator()->recalculateNormals(mesh);
+    node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
 
-    _meteorMesh = Engine->Smgr->getMesh("media/crates/barrel.obj");
+    _meteorMesh = Engine->scene->getMesh("media/crates/barrel.obj");
 
-    //	node = Engine->Smgr->addSphereSceneNode(10, 32);
+    //	node = Engine->scene->addSphereSceneNode(10, 32);
 
     node->setPosition(vector3df(0.0, 0.0, -1500.0));
     //	node->setScale(vector3df(2, 2, 2));

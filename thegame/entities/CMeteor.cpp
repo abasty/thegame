@@ -28,7 +28,7 @@ CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
 
     _automata = new CAutomata(shared->_automataGraph, this);
 
-    node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
+    node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
     node->setPosition(position);
     //	node->setScale(vector3df(0.2, 0.2, 0.2));
     node->setScale(vector3df(8, 8, 8));
@@ -87,7 +87,7 @@ void CMeteor::addFireEffect()
     u32 duration = shared->_random.random(1000) + 750;
     _endTime = Engine->Timer->getTime() + duration;
 
-    _fireEffect = Engine->Smgr->addParticleSystemSceneNode(false, node, 0);
+    _fireEffect = Engine->scene->addParticleSystemSceneNode(false, node, 0);
 
     scene::IParticleEmitter *em = _fireEffect->createBoxEmitter(
         node->getBoundingBox(),			   // emitter size

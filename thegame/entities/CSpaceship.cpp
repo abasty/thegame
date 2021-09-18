@@ -17,7 +17,7 @@ CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 
     //	CLuaContext config("scripts/CSpaceship");
     // Or maybe, understand this error : Could not open material file: barrel.mtl
 
-    IMesh *mesh = Engine->Smgr->getMesh("media/fighter/fighter1.3ds");
+    IMesh *mesh = Engine->scene->getMesh("media/fighter/fighter1.3ds");
     // Use mesh manipulator to rotate the mesh (and not the node). This can be
     // done in a 3D modeler as well. The idea is to align model with irrLicht
     // coordonitate system. It must be done only once.
@@ -26,11 +26,11 @@ CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 
         meshRotationDone = true;
         matrix4 m;
         m.setRotationDegrees(vector3df(0, 90, 0));
-        Engine->Smgr->getMeshManipulator()->transform(mesh, m);
+        Engine->scene->getMeshManipulator()->transform(mesh, m);
     }
 
     // Add node to the scene
-    node = Engine->Smgr->addMeshSceneNode(mesh, 0, getNodeID());
+    node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
 
     // Apply material to the node
     node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));

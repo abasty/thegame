@@ -114,7 +114,7 @@ CEngine::CEngine(int argc, char *argv[])
     Engine = this;
     Driver = 0;
     device = 0;
-    Smgr = 0;
+    scene = 0;
     Env = 0;
     LastLoadedModel = 0;
     ArgC = argc;
@@ -187,12 +187,12 @@ CEngine::CEngine(int argc, char *argv[])
     dInitODE2(0);
 
     Driver = device->getVideoDriver();
-    Smgr = device->getSceneManager();
-    Collisions = Smgr->getSceneCollisionManager();
+    scene = device->getSceneManager();
+    Collisions = scene->getSceneCollisionManager();
     Env = device->getGUIEnvironment();
     FileSystem = device->getFileSystem();
     Timer = device->getTimer();
-    Smgr->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
+    scene->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
     Driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
     Font = Env->getBuiltInFont();
 
@@ -213,7 +213,7 @@ CEngine::CEngine(int argc, char *argv[])
             }
             if (LastLoadedModel)
             {
-                ICameraSceneNode *camera = Smgr->addCameraSceneNodeMaya();
+                ICameraSceneNode *camera = scene->addCameraSceneNodeMaya();
                 camera->setTarget(core::vector3df(0.0, 0.0, 0.0));
                 camera->drop();
             }
@@ -320,17 +320,17 @@ void *CEngine::loadMediaFile(const c8 *fn)
     // load a model into the engine
     LastLoadedModel = 0;
 
-    scene::IAnimatedMesh *m = Smgr->getMesh(filename.c_str());
+    scene::IAnimatedMesh *m = scene->getMesh(filename.c_str());
     if (!m)
         return 0;
 
     // set default material properties
-    LastLoadedModel = Smgr->addAnimatedMeshSceneNode(m);
+    LastLoadedModel = scene->addAnimatedMeshSceneNode(m);
     LastLoadedModel->setMaterialFlag(video::EMF_LIGHTING, false);
     LastLoadedModel->setAnimationEndCallback(AnimationEndCallBack);
     // TODO Add shadows if needed
     /*	LastLoadedModel->addShadowVolumeSceneNode();
-    Smgr->setShadowColor(video::SColor(150,0,0,0));*/
+    scene->setShadowColor(video::SColor(150,0,0,0));*/
     // Add model to Animated models list
     Level->AnimatedModels.push_back(LastLoadedModel);
     return LastLoadedModel;

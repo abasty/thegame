@@ -35,7 +35,7 @@ class CEngine : public ILoop
         ISoundEngine* sound;
         IrrlichtDevice *device;
         video::IVideoDriver* Driver;
-        ISceneManager* Smgr;
+        ISceneManager* scene;
         ISceneCollisionManager* Collisions;
         gui::IGUIEnvironment* Env;
         gui::IGUIFont* Font;
