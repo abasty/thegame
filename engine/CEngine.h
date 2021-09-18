@@ -46,8 +46,8 @@ class CEngine : public ILoop
         u32 dt_ms;
         dReal dt_s;
         scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
-        int Width;
-        int Height;
+        int width;
+        int height;
         CLevel* level;
 
 

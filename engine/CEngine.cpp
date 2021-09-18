@@ -125,8 +125,8 @@ CEngine::CEngine(int argc, char *argv[])
     dt_s = (dReal)dt_ms / (dReal)1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
     level = 0;
 
-    Width = 1600;
-    Height = 900;
+    width = 1600;
+    height = 900;
 
     while ((c = getopt_long(ArgC, ArgV, "g:s:f", long_options, &option_index)) != -1)
     {
@@ -145,8 +145,8 @@ CEngine::CEngine(int argc, char *argv[])
             H = strtoul(++end, NULL, 0);
             if (H <= 0)
                 break;
-            Width = W;
-            Height = H;
+            width = W;
+            height = H;
             break;
         }
         case 'b':
@@ -160,12 +160,12 @@ CEngine::CEngine(int argc, char *argv[])
     }
 
     // TODO Enable Shadows
-    /*	device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
+    /*	device = createDevice(driverType, core::dimension2d<u32>(width, height),
         16, fullscreen, false, false, new CCoreEventReceiver());*/
 
     SIrrlichtCreationParameters params;
     params.DriverType = driverType;
-    params.WindowSize = core::dimension2d<u32>(Width, Height);
+    params.WindowSize = core::dimension2d<u32>(width, height);
     params.Bits = 16;
     params.Fullscreen = fullscreen;
     params.EventReceiver = new CCoreEventReceiver();
