@@ -25,7 +25,7 @@ CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 
     {
         meshRotationDone = true;
         matrix4 m;
-        m.setRotationDegrees(vector3df(0, 90, 0));
+        m.setRotationDegrees(vector3df(0, 270, 0));
         Engine->scene->getMeshManipulator()->transform(mesh, m);
     }
 
