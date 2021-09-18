@@ -34,7 +34,7 @@ CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
     node->setScale(vector3df(8, 8, 8));
 
     texturePath = stringc("media/crates/") + stringc(images[shared->_random.random() % 8]) + stringc(".jpg");
-    _texture = Engine->Driver->getTexture(texturePath.c_str());
+    _texture = Engine->driver->getTexture(texturePath.c_str());
     node->getMaterial(0).setTexture(0, _texture);
     //	node->setMaterialFlag(video::EMF_LIGHTING, false);
     node->setMaterialFlag(video::EMF_GOURAUD_SHADING, true);
@@ -73,7 +73,7 @@ video::ITexture *CMeteor::getFireTexture()
     if (!_fireTexture)
     {
         stringc texturePath = stringc("media/particles/") + stringc(images[shared->_random.random() % 5]) + stringc(".bmp");
-        _fireTexture = Engine->Driver->getTexture(texturePath.c_str());
+        _fireTexture = Engine->driver->getTexture(texturePath.c_str());
     }
 
     return _fireTexture;

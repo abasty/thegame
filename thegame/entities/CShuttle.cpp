@@ -21,7 +21,7 @@ CShuttle::CShuttle() : _lastT(-12000)
     // 	node->setMaterialFlag(video::EMF_LIGHTING, true);
     // 	node->setMaterialFlag(video::EMF_GOURAUD_SHADING, false);
     node->setMaterialFlag(video::EMF_NORMALIZE_NORMALS, true);
-    node->getMaterial(0).setTexture(0, Engine->Driver->getTexture("media/shuttle/S01_512.jpg"));
+    node->getMaterial(0).setTexture(0, Engine->driver->getTexture("media/shuttle/S01_512.jpg"));
     node->getMaterial(0).AmbientColor = video::SColorf(0.0, 0.0, 0.0).toSColor();
     node->getMaterial(0).DiffuseColor = video::SColorf(1.0, 1.0, 1.0).toSColor();
     //	node->getMaterial(0).SpecularColor = video::SColor(255, 128, 128, 128);
@@ -29,7 +29,7 @@ CShuttle::CShuttle() : _lastT(-12000)
 
     //	node->setDebugDataVisible(EDS_BBOX);
 
-    _fireTexture = Engine->Driver->getTexture("media/particles/particlegreen.bmp");
+    _fireTexture = Engine->driver->getTexture("media/particles/particlegreen.bmp");
 
     // Create independent body and geom because we do not want the shuttle to be influenced by collision
     addBodyAndGeom(100000, ECF_INACTIVE);

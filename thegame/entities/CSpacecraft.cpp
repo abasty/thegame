@@ -50,8 +50,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     Engine->scene->getMeshManipulator()->transform(mesh, S);
 
     _shipNodeZ = Engine->scene->addMeshSceneNode(mesh, _shipNodeXY, getNodeID());
-    _shipNodeZ->setMaterialTexture(1, Engine->Driver->getTexture("media/sbird/elian.jpg"));
-    _shipNodeZ->setMaterialTexture(0, Engine->Driver->getTexture("media/images/tycho2-polar2.jpeg"));
+    _shipNodeZ->setMaterialTexture(1, Engine->driver->getTexture("media/sbird/elian.jpg"));
+    _shipNodeZ->setMaterialTexture(0, Engine->driver->getTexture("media/images/tycho2-polar2.jpeg"));
     _shipNodeZ->setMaterialType(video::EMT_REFLECTION_2_LAYER);
 
     // go the reverse way
@@ -85,7 +85,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
     // Target node
     _targetNode = Engine->scene->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
-    video::ITexture *texture = Engine->Driver->getTexture("media/images/cercle-magenta.png");
+    video::ITexture *texture = Engine->driver->getTexture("media/images/cercle-magenta.png");
     _targetNode->setMaterialTexture(0, texture);
     _targetNode->setMaterialFlag(video::EMF_LIGHTING, false);
     _targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
@@ -93,7 +93,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
     // Locked node
     _lockedNode = Engine->scene->addBillboardSceneNode(0, core::dimension2d<f32>(50.0f, 50.0f));
-    texture = Engine->Driver->getTexture("media/images/cercle-red.png");
+    texture = Engine->driver->getTexture("media/images/cercle-red.png");
     _lockedNode->setMaterialTexture(0, texture);
     _lockedNode->setMaterialFlag(video::EMF_LIGHTING, false);
     _lockedNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
@@ -105,8 +105,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
 
     _rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
 
-    _laser1Texture = Engine->Driver->getTexture(config.getAsString("spacecraft.laser1", "media/laser/laser-red-round.png"));
-    _laser2Texture = Engine->Driver->getTexture(config.getAsString("spacecraft.laser2", "media/laser/laser-green-round.png"));
+    _laser1Texture = Engine->driver->getTexture(config.getAsString("spacecraft.laser1", "media/laser/laser-red-round.png"));
+    _laser2Texture = Engine->driver->getTexture(config.getAsString("spacecraft.laser2", "media/laser/laser-green-round.png"));
 
     say("buzz");
 }

@@ -34,9 +34,9 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     Engine->device->getCursorControl()->setVisible(false);
 
     // FIXME First texture sometimes fails to load correctly
-    _aim = Engine->Driver->getTexture("media/particles/aim.bmp");
-    _menu = Engine->Driver->getTexture("media/menu/pause.png");
-    Engine->Driver->makeColorKeyTexture(_aim, core::position2d<s32>(0, 0));
+    _aim = Engine->driver->getTexture("media/particles/aim.bmp");
+    _menu = Engine->driver->getTexture("media/menu/pause.png");
+    Engine->driver->makeColorKeyTexture(_aim, core::position2d<s32>(0, 0));
 
     odeWorldID = dWorldCreate();
     odeSpaceID = dHashSpaceCreate(0);
@@ -45,7 +45,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     if (config.getAsBoolean("sky.dome"))
     {
         SkyBox = Engine->scene->addSkyDomeSceneNode(
-            Engine->Driver->getTexture(config.getAsString("sky.texture")),
+            Engine->driver->getTexture(config.getAsString("sky.texture")),
             config.getAsInteger("sky.horiRes"),
             config.getAsInteger("sky.vertRes"),
             1.0);
@@ -53,12 +53,12 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     else
     {
         SkyBox = Engine->scene->addSkyBoxSceneNode(
-            Engine->Driver->getTexture("media/skybox/sky.jpg"),
-            Engine->Driver->getTexture("media/skybox/sky.jpg"),
-            Engine->Driver->getTexture("media/skybox/sky.jpg"),
-            Engine->Driver->getTexture("media/skybox/sky_front.jpg"),
-            Engine->Driver->getTexture("media/skybox/sky.jpg"),
-            Engine->Driver->getTexture("media/skybox/sky.jpg"),
+            Engine->driver->getTexture("media/skybox/sky.jpg"),
+            Engine->driver->getTexture("media/skybox/sky.jpg"),
+            Engine->driver->getTexture("media/skybox/sky.jpg"),
+            Engine->driver->getTexture("media/skybox/sky_front.jpg"),
+            Engine->driver->getTexture("media/skybox/sky.jpg"),
+            Engine->driver->getTexture("media/skybox/sky.jpg"),
             0, 0);
     }
 
@@ -127,7 +127,7 @@ void CBarrelLevel::step(u32 t)
 
 void CBarrelLevel::draw()
 {
-    core::dimension2d<u32> screenSize = Engine->Driver->getScreenSize();
+    core::dimension2d<u32> screenSize = Engine->driver->getScreenSize();
 
     CLevel::draw();
 
@@ -135,7 +135,7 @@ void CBarrelLevel::draw()
     {
         // Sometimes displays a white texture. Does not rely on sizes nor use of alpha, nor color
         // Like the texture itself is corrupted. Memory problem on the device ?
-        Engine->Driver->draw2DImage(
+        Engine->driver->draw2DImage(
             _menu,
             rect<s32>(0, 0, screenSize.Width, screenSize.Height),
             rect<s32>(0, 0, _menu->getOriginalSize().Width, _menu->getOriginalSize().Height),
@@ -145,7 +145,7 @@ void CBarrelLevel::draw()
         Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
     }
 
-    Engine->Driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16, screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
+    Engine->driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16, screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
 
     wchar_t scoreStr[64];
     swprintf(scoreStr, 64, L"SCORE: %07u", Game->Score);
@@ -181,18 +181,18 @@ void CBarrelLevel::draw()
 
     video::SMaterial mat;
     mat.Lighting = false;
-    Engine->Driver->setMaterial(mat);
-    Engine->Driver->setTransform(video::ETS_WORLD, core::matrix4());
+    Engine->driver->setMaterial(mat);
+    Engine->driver->setTransform(video::ETS_WORLD, core::matrix4());
 
-    Engine->Driver->draw3DLine(position, position + toZ * 100, video::SColor(255, 0, 0, 255));
-    Engine->Driver->draw3DLine(position, position + toY * 10, video::SColor(255, 0, 255, 0));
-    Engine->Driver->draw3DLine(position, position + toX * 10, video::SColor(255, 255, 0, 0));
+    Engine->driver->draw3DLine(position, position + toZ * 100, video::SColor(255, 0, 0, 255));
+    Engine->driver->draw3DLine(position, position + toY * 10, video::SColor(255, 0, 255, 0));
+    Engine->driver->draw3DLine(position, position + toX * 10, video::SColor(255, 255, 0, 0));
     #endif
 
     if (!Engine->Timer->isStopped())
     {
         video::SColor moveHudColor(0xff7a69b8);
-        Engine->Driver->draw2DPolygon(position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), 6, moveHudColor, 6);
-        Engine->Driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), moveHudColor);
+        Engine->driver->draw2DPolygon(position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), 6, moveHudColor, 6);
+        Engine->driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), moveHudColor);
     }
 }

@@ -112,7 +112,7 @@ CEngine::CEngine(int argc, char *argv[])
     int option_index;
 
     Engine = this;
-    Driver = 0;
+    driver = 0;
     device = 0;
     scene = 0;
     Env = 0;
@@ -173,7 +173,7 @@ CEngine::CEngine(int argc, char *argv[])
     device = createDeviceEx(params);
 
     if (device == 0)
-        return; // could not create selected Driver.
+        return; // could not create selected driver.
 
     // Open Sound and link to irrlicht file system
     sound = createIrrKlangDevice();
@@ -186,14 +186,14 @@ CEngine::CEngine(int argc, char *argv[])
     // Open ODE physics engine
     dInitODE2(0);
 
-    Driver = device->getVideoDriver();
+    driver = device->getVideoDriver();
     scene = device->getSceneManager();
     Collisions = scene->getSceneCollisionManager();
     Env = device->getGUIEnvironment();
     FileSystem = device->getFileSystem();
     Timer = device->getTimer();
     scene->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
-    Driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
+    driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
     Font = Env->getBuiltInFont();
 
     if (optind < ArgC)
@@ -440,7 +440,7 @@ s32 CEngine::runLoop()
     while (isRunning)
     {
         // Check device and driver
-        if (!device->run() || !Driver)
+        if (!device->run() || !driver)
         {
             exitLoop(IAutomata::ET_ERROR);
             break;
@@ -463,9 +463,9 @@ s32 CEngine::runLoop()
             break;
 
         // Draw current level
-        Driver->beginScene(true, true, Level->Background);
+        driver->beginScene(true, true, Level->Background);
         Level->draw();
-        Driver->endScene();
+        driver->endScene();
     }
     return exitStatus;
 }

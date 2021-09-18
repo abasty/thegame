@@ -52,9 +52,9 @@ namespace d3
         Engine->scene->getMeshCache()->clear();
         Engine->Env->clear();
         const video::SMaterial m;
-        Engine->Driver->setMaterial(m);
-        Engine->Driver->removeAllTextures();
-        Engine->Driver->removeAllHardwareBuffers();
+        Engine->driver->setMaterial(m);
+        Engine->driver->removeAllTextures();
+        Engine->driver->removeAllHardwareBuffers();
         Engine->sound->removeAllSoundSources();
         AnimatedModels.clear();
 
@@ -160,9 +160,9 @@ namespace d3
         if (Engine->Font)
         {
             core::stringw str(L"FPS: ");
-            str.append(core::stringw(Engine->Driver->getFPS()));
+            str.append(core::stringw(Engine->driver->getFPS()));
             str += L" Tris: ";
-            str.append(core::stringw(Engine->Driver->getPrimitiveCountDrawn()));
+            str.append(core::stringw(Engine->driver->getPrimitiveCountDrawn()));
             Engine->Font->draw(str.c_str(), core::rect<s32>(0, 100, 300, 50), video::SColor(255, 0, 0, 255));
         }
     }

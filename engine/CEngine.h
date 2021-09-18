@@ -34,7 +34,7 @@ class CEngine : public ILoop
     public:
         ISoundEngine* sound;
         IrrlichtDevice *device;
-        video::IVideoDriver* Driver;
+        video::IVideoDriver* driver;
         ISceneManager* scene;
         ISceneCollisionManager* Collisions;
         gui::IGUIEnvironment* Env;
@@ -46,7 +46,6 @@ class CEngine : public ILoop
         u32 dt_ms;
         dReal dt_s;
         scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
-        bool IntegratorHasRun;
         int Width;
         int Height;
         CLevel* Level;

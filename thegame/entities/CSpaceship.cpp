@@ -33,7 +33,7 @@ CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 
     node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
 
     // Apply material to the node
-    node->setMaterialTexture(0, Engine->Driver->getTexture("media/fighter/psionic.jpg"));
+    node->setMaterialTexture(0, Engine->driver->getTexture("media/fighter/psionic.jpg"));
     node->setMaterialFlag(EMF_LIGHTING, false);
     node->setDebugDataVisible(EDS_BBOX);
 
