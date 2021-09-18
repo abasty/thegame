@@ -89,7 +89,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
         snd->drop();
     }
 
-    _scoreFont = Engine->Env->getFont("media/fonts/lcd28.xml");
+    _scoreFont = Engine->gui->getFont("media/fonts/lcd28.xml");
 }
 
 CBarrelLevel::~CBarrelLevel()

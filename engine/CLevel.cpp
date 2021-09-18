@@ -50,7 +50,7 @@ namespace d3
         // TODO: Try to move Engine code in CEngine (Engine->clearLevel())
         Engine->scene->clear();
         Engine->scene->getMeshCache()->clear();
-        Engine->Env->clear();
+        Engine->gui->clear();
         const video::SMaterial m;
         Engine->driver->setMaterial(m);
         Engine->driver->removeAllTextures();

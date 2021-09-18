@@ -37,7 +37,7 @@ class CEngine : public ILoop
         video::IVideoDriver* driver;
         ISceneManager* scene;
         ISceneCollisionManager* Collisions;
-        gui::IGUIEnvironment* Env;
+        gui::IGUIEnvironment* gui;
         gui::IGUIFont* Font;
         ITimer* Timer;
         io::IFileSystem* FileSystem;

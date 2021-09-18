@@ -28,7 +28,7 @@ CSimpleLevel::CSimpleLevel() : CLevel()
     Engine->registerForEvents(this);
     Engine->device->getCursorControl()->setVisible(false);
 
-    font = Engine->Env->getFont("media/fonts/lcd28.xml");
+    font = Engine->gui->getFont("media/fonts/lcd28.xml");
 
     // markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
     // markForAddEntity(new CSpaceship(vector3df(80.0, 0.0f, 60.0f)));

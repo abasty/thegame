@@ -115,7 +115,7 @@ CEngine::CEngine(int argc, char *argv[])
     driver = 0;
     device = 0;
     scene = 0;
-    Env = 0;
+    gui = 0;
     LastLoadedModel = 0;
     ArgC = argc;
     ArgV = argv;
@@ -189,12 +189,12 @@ CEngine::CEngine(int argc, char *argv[])
     driver = device->getVideoDriver();
     scene = device->getSceneManager();
     Collisions = scene->getSceneCollisionManager();
-    Env = device->getGUIEnvironment();
+    gui = device->getGUIEnvironment();
     FileSystem = device->getFileSystem();
     Timer = device->getTimer();
     scene->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
     driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
-    Font = Env->getBuiltInFont();
+    Font = gui->getBuiltInFont();
 
     if (optind < ArgC)
     {
