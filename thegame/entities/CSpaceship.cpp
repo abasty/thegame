@@ -108,22 +108,22 @@ void CSpaceship::step(u32 t)
         // The maximum velocity integrated against time
         f64 max_velocity_dt = max_velocity * dt;
 
-        // The new relative position of the ship, applying the velocity to the
+        // The delta to apply to the position given the velocity and the
         // normalized direction vector, integrated against time
-        vector3df np = dpn * max_velocity_dt;
+        vector3df dp_v_dt = dpn * max_velocity_dt;
 
         // For each axe, we check that the new relative position does not
         // overflow the targeted one. If we overflow, we fallback to the real
         // relative position
-        if (abs(dp.X) < max_velocity_dt || np.X / dpn.X > 1)
-            np.X = dp.X;
-        if (abs(dp.Y) < max_velocity_dt || np.Y / dpn.Y > 1)
-            np.Y = dp.Y;
-        if (abs(dp.Z) < max_velocity_dt || np.Z / dpn.Z > 1)
-            np.Z = dp.Z;
+        if (abs(dp.X) < max_velocity_dt || abs(dp_v_dt.X) > abs(dp.X))
+            dp_v_dt.X = dp.X;
+        if (abs(dp.Y) < max_velocity_dt || abs(dp_v_dt.Y) > abs(dp.Y))
+            dp_v_dt.Y = dp.Y;
+        if (abs(dp.Z) < max_velocity_dt || abs(dp_v_dt.Y) > abs(dp.Y))
+            dp_v_dt.Z = dp.Z;
 
         // Finally, we add the new relative position to the current position
-        node->setPosition(p + np);
+        node->setPosition(p + dp_v_dt);
 
         // TODO: Ship rotation is dependant of the current position changes
         node->setRotation(node->getRotation() + angular_velocity * dt);
