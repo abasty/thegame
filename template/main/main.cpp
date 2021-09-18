@@ -17,11 +17,11 @@ using namespace d3;
 
 int main (int argc, char **argv)
 {
-	Engine = new CEngine(argc, argv);
-	new CLevel();
-	Engine->start();
-	delete Engine->Level;
-	delete Engine;
+    Engine = new CEngine(argc, argv);
+    new CLevel();
+    Engine->start();
+    delete Engine->Level;
+    delete Engine;
 
-	return EXIT_SUCCESS;
+    return EXIT_SUCCESS;
 }
