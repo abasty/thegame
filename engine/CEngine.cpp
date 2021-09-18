@@ -269,10 +269,10 @@ void CEngine::say2D(const c8 *voice, const c8 *textID)
 void CEngine::exitLoop(s32 status)
 {
     isRunning = false;
-    exitStatus = status;
+    exitState = status;
 }
 
-s32 CEngine::runLoop()
+s32 CEngine::enterLoop()
 {
     isRunning = true;
     while (isRunning)
@@ -305,5 +305,5 @@ s32 CEngine::runLoop()
         level->draw();
         driver->endScene();
     }
-    return exitStatus;
+    return exitState;
 }

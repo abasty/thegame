@@ -74,7 +74,7 @@ void CGame::run(const E_STATE s)
             break;
         }
 
-        next = runLoop();
+        next = enterLoop();
         exitCurrentLevel();
 
         if (next == ES_STOP && state != ES_INTRO)

@@ -18,16 +18,19 @@
 
 #include "CLevel.h"
 #include "IEventHandler.h"
-#include "ILoop.h"
 
 using namespace irr;
 using namespace irr::core;
 using namespace irrklang;
 
-class CEngine : public ILoop
+class CEngine
 {
 private:
     list<IEventHandler *> eventHandlerList;
+
+protected:
+    bool isRunning;
+    s32 exitState;
 
 public:
     ISoundEngine *sound;
@@ -49,8 +52,7 @@ public:
     CEngine(int argc, char *argv[]);
     virtual ~CEngine();
 
-    // ILoop
-    virtual s32 runLoop();
+    virtual s32 enterLoop();
     virtual void exitLoop(s32 status = -1);
 
     // CEngine
