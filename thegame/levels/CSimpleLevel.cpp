@@ -26,7 +26,7 @@ using namespace d3;
 CSimpleLevel::CSimpleLevel() : CLevel()
 {
     Engine->registerForEvents(this);
-    Engine->Device->getCursorControl()->setVisible(false);
+    Engine->device->getCursorControl()->setVisible(false);
 
     font = Engine->Env->getFont("media/fonts/lcd28.xml");
 

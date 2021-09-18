@@ -36,7 +36,7 @@ int CLuaContext::_tryFile(const c8* filename)
     int status;
     SLuaReadFile rf;
 
-    rf.file = Engine->Device->getFileSystem()->createAndOpenFile((const c8*) filename);
+    rf.file = Engine->device->getFileSystem()->createAndOpenFile((const c8*) filename);
 
     if (!rf.file)
         return -1;
@@ -46,7 +46,7 @@ int CLuaContext::_tryFile(const c8* filename)
     if (status)
     {
         const char* error = luaL_checkstring(L, -1);
-        Engine->Device->getLogger()->log("Error", error, ELL_ERROR);
+        Engine->device->getLogger()->log("Error", error, ELL_ERROR);
     }
 
     rf.file->drop();
@@ -75,7 +75,7 @@ int CLuaContext::doFile(const c8* filename)
             return 0;
     }
 
-    Engine->Device->getLogger()->log("Cannot open script file", filename, ELL_ERROR);
+    Engine->device->getLogger()->log("Cannot open script file", filename, ELL_ERROR);
 
     return -1;
 }

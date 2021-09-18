@@ -64,12 +64,12 @@ CSpaceship::~CSpaceship()
 
 void CSpaceship::beforeStep(u32 t)
 {
-    // Engine->Device->getLogger()->log("### CSpaceship::beforeStep");
+    // Engine->device->getLogger()->log("### CSpaceship::beforeStep");
 }
 
 CEntity *CSpaceship::collide(u32 t)
 {
-    // Engine->Device->getLogger()->log("### CSpaceship::collide");
+    // Engine->device->getLogger()->log("### CSpaceship::collide");
     return 0;
 }
 
@@ -96,9 +96,9 @@ void CSpaceship::step(u32 t)
         dpn.normalize();
 
         // stringc tmp = stringc(dp.X) + ", " + stringc(dp.Y) + ", " + stringc(dp.Z);
-        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+        // Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);
         // tmp = stringc(dpn.X) + ", " + stringc(dpn.Y) + ", " + stringc(dpn.Z);
-        // Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);
+        // Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);
 
         // The velocity of the ship in all directions in unit/s. For now a
         // constant, it should be a curve depending on the distance and the
@@ -133,5 +133,5 @@ void CSpaceship::step(u32 t)
 
 void CSpaceship::collision(CEntity *e)
 {
-    // Engine->Device->getLogger()->log("### CSpaceship::collision");
+    // Engine->device->getLogger()->log("### CSpaceship::collision");
 }

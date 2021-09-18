@@ -33,7 +33,7 @@ class CEngine : public ILoop
 
     public:
         ISoundEngine* sound;
-        IrrlichtDevice *Device;
+        IrrlichtDevice *device;
         video::IVideoDriver* Driver;
         ISceneManager* Smgr;
         ISceneCollisionManager* Collisions;

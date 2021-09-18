@@ -113,7 +113,7 @@ CEngine::CEngine(int argc, char *argv[])
 
     Engine = this;
     Driver = 0;
-    Device = 0;
+    device = 0;
     Smgr = 0;
     Env = 0;
     LastLoadedModel = 0;
@@ -160,7 +160,7 @@ CEngine::CEngine(int argc, char *argv[])
     }
 
     // TODO Enable Shadows
-    /*	Device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
+    /*	device = createDevice(driverType, core::dimension2d<u32>(Width, Height),
         16, fullscreen, false, false, new CCoreEventReceiver());*/
 
     SIrrlichtCreationParameters params;
@@ -170,28 +170,28 @@ CEngine::CEngine(int argc, char *argv[])
     params.Fullscreen = fullscreen;
     params.EventReceiver = new CCoreEventReceiver();
     params.AntiAlias = 8;
-    Device = createDeviceEx(params);
+    device = createDeviceEx(params);
 
-    if (Device == 0)
+    if (device == 0)
         return; // could not create selected Driver.
 
     // Open Sound and link to irrlicht file system
     sound = createIrrKlangDevice();
     if (sound == 0)
         return;
-    CIrrlichtFileFactory* fileFactory = new CIrrlichtFileFactory(Device->getFileSystem());
+    CIrrlichtFileFactory* fileFactory = new CIrrlichtFileFactory(device->getFileSystem());
     sound->addFileFactory(fileFactory);
     fileFactory->drop();
 
     // Open ODE physics engine
     dInitODE2(0);
 
-    Driver = Device->getVideoDriver();
-    Smgr = Device->getSceneManager();
+    Driver = device->getVideoDriver();
+    Smgr = device->getSceneManager();
     Collisions = Smgr->getSceneCollisionManager();
-    Env = Device->getGUIEnvironment();
-    FileSystem = Device->getFileSystem();
-    Timer = Device->getTimer();
+    Env = device->getGUIEnvironment();
+    FileSystem = device->getFileSystem();
+    Timer = device->getTimer();
     Smgr->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
     Driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
     Font = Env->getBuiltInFont();
@@ -230,7 +230,7 @@ CEngine::CEngine(int argc, char *argv[])
     if (!mediaLoaded)
         mediaLoaded = FileSystem->addFileArchive((baseDirectory + "/main.d3").c_str(), true, true, irr::io::EFAT_ZIP);
     if (!mediaLoaded)
-        Device->getLogger()->log("No media file archive found.", ELL_WARNING);
+        device->getLogger()->log("No media file archive found.", ELL_WARNING);
 
     //	FileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
 
@@ -244,8 +244,8 @@ CEngine::CEngine(int argc, char *argv[])
 
 CEngine::~CEngine()
 {
-    Device->closeDevice();
-    Device->drop();
+    device->closeDevice();
+    device->drop();
     sound->drop();
     fputs("\n", stdout);
     fflush(stdout);
@@ -298,12 +298,12 @@ void *CEngine::loadMediaFile(const c8 *fn)
         extension == ".tga" ||
         extension == ".bmp")
     {
-        video::ITexture *texture = Device->getVideoDriver()->getTexture(filename.c_str());
+        video::ITexture *texture = device->getVideoDriver()->getTexture(filename.c_str());
         if (texture && LastLoadedModel)
         {
             // always reload texture TODO test si on ne peut pas le remettre
-            //  			Device->getVideoDriver()->removeTexture ( texture );
-            //  			texture = Device->getVideoDriver()->getTexture( filename.c_str() );
+            //  			device->getVideoDriver()->removeTexture ( texture );
+            //  			texture = device->getVideoDriver()->getTexture( filename.c_str() );
 
             LastLoadedModel->setMaterialTexture(0, texture);
         }
@@ -313,7 +313,7 @@ void *CEngine::loadMediaFile(const c8 *fn)
     // if a archive is loaded add it to the FileSystems..
     if (extension == ".d3")
     {
-        Device->getFileSystem()->addFileArchive(filename.c_str(), true, true, irr::io::EFAT_ZIP);
+        device->getFileSystem()->addFileArchive(filename.c_str(), true, true, irr::io::EFAT_ZIP);
         return 0;
     }
 
@@ -413,7 +413,7 @@ CEntity *CEngine::getEntityFromRay(const line3d<f32> &ray, const s32 id)
         e = Level->getEntityFromNode(collidedNode);
     if (e)
     {
-        // Device->getLogger()->log("*** Collision");
+        // device->getLogger()->log("*** Collision");
     }
     return e;
 }
@@ -425,7 +425,7 @@ void CEngine::say2D(const c8 *voice, const c8 *textID)
     if (Engine->FileSystem->existFile(fileName))
         Engine->sound->play2D(fileName);
     else
-        Engine->Device->getLogger()->log("Sound missing", fileName, ELL_ERROR);
+        Engine->device->getLogger()->log("Sound missing", fileName, ELL_ERROR);
 }
 
 void CEngine::exitLoop(s32 status)
@@ -440,7 +440,7 @@ s32 CEngine::runLoop()
     while (isRunning)
     {
         // Check device and driver
-        if (!Device->run() || !Driver)
+        if (!device->run() || !Driver)
         {
             exitLoop(IAutomata::ET_ERROR);
             break;
@@ -449,7 +449,7 @@ s32 CEngine::runLoop()
         // Adjust frame rate
         if (Timer->getRealTime() < FrameNextTime)
         {
-            Device->sleep(2, false);
+            device->sleep(2, false);
             continue;
         }
         FrameNextTime = Timer->getRealTime() + dt_ms;

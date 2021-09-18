@@ -24,7 +24,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _came
     CLuaContext config("scripts/CSpacecraft");
 
     Engine->registerForEvents(this);
-    _cursorControl = Engine->Device->getCursorControl();
+    _cursorControl = Engine->device->getCursorControl();
     _cursorControl->setPosition(0.5f, 0.5f);
     mousePosition = _cursorControl->getRelativePosition();
 

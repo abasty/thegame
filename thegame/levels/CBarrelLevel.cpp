@@ -31,7 +31,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
     Engine->registerForEvents(this);
 
-    Engine->Device->getCursorControl()->setVisible(false);
+    Engine->device->getCursorControl()->setVisible(false);
 
     // FIXME First texture sometimes fails to load correctly
     _aim = Engine->Driver->getTexture("media/particles/aim.bmp");
@@ -142,7 +142,7 @@ void CBarrelLevel::draw()
             0, 0, true);
 
         /*		stringc tmp = stringc(menu->getOriginalSize().Width) + "x" + stringc(menu->getOriginalSize().Height);
-        Engine->Device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
+        Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
     }
 
     Engine->Driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16, screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
