@@ -20,15 +20,12 @@ using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
 using namespace irr::video;
-using namespace d3;
 
 class CSpaceship : public CEntity
 {
 private:
     // target data
     vector3df target;
-
-
 
     // Physics data
     f64 max_velocity;
@@ -59,7 +56,6 @@ public:
 
     virtual u32 getType() { return CGame::EET_SPACESHIP; };
     virtual u32 getNodeID() { return CGame::ENID_SPACESHIP; };
-
 };
 
 #endif /* CSPACESHIP_H_ */

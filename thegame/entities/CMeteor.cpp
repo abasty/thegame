@@ -16,7 +16,6 @@
 
 using namespace irr;
 using namespace irr::core;
-using namespace d3;
 
 CMeteorShared *CMeteor::shared = 0;
 
@@ -90,17 +89,17 @@ void CMeteor::addFireEffect()
     _fireEffect = Engine->scene->addParticleSystemSceneNode(false, node, 0);
 
     scene::IParticleEmitter *em = _fireEffect->createBoxEmitter(
-        node->getBoundingBox(),			   // emitter size
+        node->getBoundingBox(),            // emitter size
         core::vector3df(0.0f, 0.0f, 0.0f), // initial direction
-        80, 100,						   // emit rate
+        80, 100,                           // emit rate
         video::SColor(0, 255, 255, 255),   // darkest color
         video::SColor(0, 255, 255, 255),   // brightest color
-        800, 2000, 0,					   // min and max age, angle
-        core::dimension2df(10.f, 10.f),	   // min size
+        800, 2000, 0,                      // min and max age, angle
+        core::dimension2df(10.f, 10.f),    // min size
         core::dimension2df(10.f, 10.f));   // max size
 
     _fireEffect->setEmitter(em); // this grabs the emitter
-    em->drop();					 // so we can drop it here without deleting it
+    em->drop();                  // so we can drop it here without deleting it
 
     scene::IParticleAffector *paf = _fireEffect->createFadeOutParticleAffector();
     _fireEffect->addAffector(paf); // same goes for the affector
@@ -117,7 +116,7 @@ void CMeteor::enterState(SAutomataRecord *s, void *data)
     if (s->delta == ET_SMALL_COLLISION)
     {
         // FIXME: The sound is played twice because two collision occur when two meteor collide
-        irrklang::ISound* snd = Engine->sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
+        irrklang::ISound *snd = Engine->sound->play3D("media/sound/bidon.wav", node->getAbsolutePosition(), false, true);
         if (snd)
         {
             snd->setMinDistance(100.0f);

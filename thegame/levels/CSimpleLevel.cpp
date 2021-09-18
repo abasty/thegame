@@ -21,8 +21,6 @@ using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
 
-using namespace d3;
-
 CSimpleLevel::CSimpleLevel() : CLevel()
 {
     Engine->registerForEvents(this);

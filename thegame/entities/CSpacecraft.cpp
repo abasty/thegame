@@ -17,7 +17,6 @@
 
 using namespace irr;
 using namespace irr::core;
-using namespace d3;
 
 CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraForShip(true), _cameraInCockpit(true), _sayBuffer(0), _sayTime(0), velocity(52), healthPoints(100)
 {
@@ -308,7 +307,7 @@ void rotateNode(scene::ISceneNode *node, const vector3df &angle)
 
     matrix4 M, N;
     M.setRotationDegrees(node->getRotation()); // current rotation
-    N.setRotationDegrees(angle);			   // rotation to add
+    N.setRotationDegrees(angle);               // rotation to add
     M *= N;
     node->setRotation(M.getRotationDegrees());
 }
@@ -394,7 +393,7 @@ void CSpacecraft::useWeapon()
 
     // Game->playSound(Game->laserSound, 0);
 
-    irrklang::ISound* snd = Engine->sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
+    irrklang::ISound *snd = Engine->sound->play2D("media/sound/28910__junggle__btn100.wav", false, false, true);
     if (snd)
     {
         snd->setVolume(0.2);
@@ -673,7 +672,7 @@ void CSpacecraft::step(u32 t)
 {
     // update ship nodes and associated ODE geometry after ODE applied physics
     updateShipNodes();
-    updateGeomFromNode();		   // needed because body and geom are not associated (physics and collisions are not managed the same way)
+    updateGeomFromNode();          // needed because body and geom are not associated (physics and collisions are not managed the same way)
     updateCameraAndCockpitNodes(); // update entity related nodes
 
     // update targets (current and locked) once physics applied

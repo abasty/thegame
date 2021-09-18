@@ -20,8 +20,6 @@
 #include "ILoop.h"
 #include "CAutomata.h"
 
-using namespace d3;
-
 class CGame : implements IEventHandler, public ILoop, implements IAutomata, implements IAutomataEngine
 {
 private:
@@ -43,7 +41,7 @@ public:
     {
         // Must be power of 2 to enable irrlicht collision test. Can be
         // or-ed in convenient shortcuts depending on the object type
-        ENID_NONE = 0X0000,		  // node is not affected by irrlicht collision test
+        ENID_NONE = 0X0000,       // node is not affected by irrlicht collision test
         ENID_LASERABLE = 0x0001,  // node is affected by laser irrlicht ray collision test
         ENID_TARGETABLE = 0x0002, // node is targetable by spacecraft
 
@@ -71,13 +69,13 @@ public:
         ES_START, // virtual start state
         ES_INTRO, // the intro state
         ES_PLAY,  // the playing state
-        ES_END	  // virtual end state
+        ES_END    // virtual end state
     };
 
     enum E_TRANSITION
     {
         ET_START, // Start a level
-        ET_STOP	  // Stop current level
+        ET_STOP   // Stop current level
     };
 
     static SAutomataRecord *getAutomataRecords()

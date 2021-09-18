@@ -18,7 +18,6 @@
 
 using namespace irr;
 using namespace irr::video;
-using namespace d3;
 
 class CLaser : public CEntity
 {

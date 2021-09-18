@@ -25,8 +25,6 @@ using namespace irr::core;
 using namespace irr::scene;
 using namespace irr::video;
 
-using namespace d3;
-
 class CSimpleLevel : public CLevel, implements IEventHandler
 {
 private:

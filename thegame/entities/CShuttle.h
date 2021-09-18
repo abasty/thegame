@@ -10,8 +10,6 @@
 
 #include "CGame.h"
 
-using namespace d3;
-
 class CShuttle : public CEntity, implements IAutomata, implements IAutomataEngine
 {
 private:

@@ -13,7 +13,6 @@
 #include "CLevel.h"
 #include "IEventHandler.h"
 
-using namespace d3;
 using namespace irr;
 using namespace irr::video;
 

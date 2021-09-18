@@ -18,9 +18,6 @@
 using namespace irr;
 using namespace irr::core;
 
-namespace d3
-{
-
 class CRandomGenerator
 {
 public:
@@ -35,7 +32,5 @@ private:
     u32 m_w;
     u32 m_z;
 };
-
-}
 
 #endif /*CRANDOMGENERATOR_H_*/

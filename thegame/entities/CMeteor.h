@@ -28,8 +28,6 @@ using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
 
-using namespace d3;
-
 class CMeteorShared;
 
 class CMeteor : public CEntity, implements IAutomata, implements IAutomataEngine

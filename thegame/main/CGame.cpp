@@ -20,8 +20,6 @@
 #include "CBarrelLevel.h"
 #include "CIntroLevel.h"
 
-using namespace d3;
-
 CGame *Game = NULL;
 
 CGame::CGame(int argc, char *argv[]) : Score(0), Record(5000)

@@ -16,12 +16,7 @@
 #include "CppInterface.h"
 #include "IEventReceiver.h"
 
-namespace d3
-{
-
-DeclareInterface(IEventHandler)
-    virtual bool handleEvent(const irr::SEvent& event) = 0;
+DeclareInterface(IEventHandler) virtual bool handleEvent(const irr::SEvent &event) = 0;
 EndInterface
 
-}
 #endif /*IEVENTHANDLER_H_*/

@@ -16,8 +16,6 @@
 #include "CLaser.h"
 #include "COrientedBillboardSceneNode.h"
 
-using namespace d3;
-
 CLaser::CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture *texture, const dimension2df &aSize, f32 aSpeed)
 {
     node = new COrientedBillboardSceneNode(Engine->scene->getRootSceneNode(), Engine->scene, 0, aPosition, aSize);
@@ -27,8 +25,8 @@ CLaser::CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture 
 
     matrix4 m;
     m.setRotationDegrees(aRotation); // get the rotation matrix of the node
-    vector3df target(0, 0, 1);		 // look forward node relative
-    m.transformVect(target);		 // look forward after applying the node rotation matrix
+    vector3df target(0, 0, 1);       // look forward node relative
+    m.transformVect(target);         // look forward after applying the node rotation matrix
     _speedVector = target.normalize() * aSpeed / 1000.0;
     _halfSizeVector = target.normalize() * aSize.Height / 2.0;
     _lastPoint = _startPoint = aPosition;

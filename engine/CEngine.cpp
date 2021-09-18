@@ -22,7 +22,6 @@
 
 using namespace irr;
 using namespace irr::scene;
-using namespace d3;
 
 CEngine *Engine = NULL;
 
@@ -245,12 +244,12 @@ bool CEngine::dispatchEvent(const SEvent &event)
     return handled;
 }
 
-void d3::CEngine::runLevel(CLevel *level)
+void CEngine::runLevel(CLevel *level)
 {
     // this->level is set to level in CLevel constructor
 }
 
-void d3::CEngine::exitCurrentLevel()
+void CEngine::exitCurrentLevel()
 {
     if (level)
         delete level;

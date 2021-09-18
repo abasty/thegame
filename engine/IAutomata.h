@@ -14,8 +14,6 @@
 using namespace irr;
 using namespace irr::core;
 
-namespace d3 {
-
 // SAutomataRecord is the base type for each line of an automata definition.
 //
 // An automata definition is an array of automata records. Each automata
@@ -37,28 +35,27 @@ struct SAutomataRecord
     s32 toState;
 };
 
-#define EndAutomata { IAutomata::ES_NONE, IAutomata::ET_NONE, IAutomata::ES_NONE }
+#define EndAutomata                                                \
+    {                                                              \
+        IAutomata::ES_NONE, IAutomata::ET_NONE, IAutomata::ES_NONE \
+    }
 
 // The IAutomata interface defines a simple automata interface
-DeclareInterface(IAutomataEngine)
-    virtual void transition(s32 delta, void* data = 0) = 0;
-    virtual s32 getState() = 0;
+DeclareInterface(IAutomataEngine) virtual void transition(s32 delta, void *data = 0) = 0;
+virtual s32 getState() = 0;
 EndInterface
 
-DeclareInterface(IAutomata)
-    enum E_STATE {
-        ES_NONE = -1
+    DeclareInterface(IAutomata) enum E_STATE { ES_NONE = -1
     };
 
-    enum E_TRANSITION {
-        ET_NONE = -1,
-        ET_ERROR = -2
-    };
+enum E_TRANSITION
+{
+    ET_NONE = -1,
+    ET_ERROR = -2
+};
 
-    virtual void enterState(SAutomataRecord* s, void* data) = 0;
-    virtual void exitState(SAutomataRecord* s, void* data) = 0;
+virtual void enterState(SAutomataRecord *s, void *data) = 0;
+virtual void exitState(SAutomataRecord *s, void *data) = 0;
 EndInterface
-
-}
 
 #endif /* IAUTOMATA_H_ */

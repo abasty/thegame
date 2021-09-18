@@ -24,51 +24,46 @@ using namespace irr;
 using namespace irr::core;
 using namespace irrklang;
 
-namespace d3 {
-
 class CEngine : public ILoop
 {
-    private:
-        list<IEventHandler*> eventHandlerList;
+private:
+    list<IEventHandler *> eventHandlerList;
 
-    public:
-        ISoundEngine* sound;
-        IrrlichtDevice *device;
-        video::IVideoDriver* driver;
-        ISceneManager* scene;
-        ISceneCollisionManager* collider;
-        gui::IGUIEnvironment* gui;
-        gui::IGUIFont* font;
-        ITimer* timer;
-        io::IFileSystem* fileSystem;
-        u32 nextFrameTime;
-        u32 dt_ms;
-        dReal dt_s;
-        int width;
-        int height;
-        CLevel* level;
+public:
+    ISoundEngine *sound;
+    IrrlichtDevice *device;
+    video::IVideoDriver *driver;
+    ISceneManager *scene;
+    ISceneCollisionManager *collider;
+    gui::IGUIEnvironment *gui;
+    gui::IGUIFont *font;
+    ITimer *timer;
+    io::IFileSystem *fileSystem;
+    u32 nextFrameTime;
+    u32 dt_ms;
+    dReal dt_s;
+    int width;
+    int height;
+    CLevel *level;
 
+    CEngine(int argc, char *argv[]);
+    virtual ~CEngine();
 
-        CEngine(int argc, char* argv[]);
-        virtual ~CEngine();
+    // ILoop
+    virtual s32 runLoop();
+    virtual void exitLoop(s32 status = -1);
 
-        // ILoop
-        virtual s32 runLoop();
-        virtual void exitLoop(s32 status = -1);
+    // CEngine
+    void registerForEvents(IEventHandler *eventHandler);
+    void unRegisterForEvents(IEventHandler *eventHandler);
+    bool dispatchEvent(const SEvent &event);
 
-        // CEngine
-        void registerForEvents(IEventHandler* eventHandler);
-        void unRegisterForEvents(IEventHandler* eventHandler);
-        bool dispatchEvent(const SEvent& event);
+    void runLevel(CLevel *level);
+    void exitCurrentLevel();
 
-        void runLevel(CLevel* level);
-        void exitCurrentLevel();
-
-        void say2D(const c8* voice, const c8* textID);
+    void say2D(const c8 *voice, const c8 *textID);
 };
 
-}
-
-extern d3::CEngine *Engine;
+extern CEngine *Engine;
 
 #endif /*CENGINE_H_*/

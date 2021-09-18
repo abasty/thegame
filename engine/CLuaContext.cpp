@@ -13,39 +13,36 @@ using namespace irr;
 using namespace irr::core;
 using namespace irr::io;
 
-namespace d3
-{
-
-#define IREADFILE_BUFFER_SIZE	1024
+#define IREADFILE_BUFFER_SIZE 1024
 
 struct SLuaReadFile
 {
-    IReadFile* file;
+    IReadFile *file;
     char buffer[IREADFILE_BUFFER_SIZE];
 };
 
-const char* lua_IReadFile_reader(lua_State *L, void *data, size_t *size)
+const char *lua_IReadFile_reader(lua_State *L, void *data, size_t *size)
 {
-    SLuaReadFile* rf = (SLuaReadFile*) data;
-    *size = (size_t) rf->file->read(rf->buffer, IREADFILE_BUFFER_SIZE);
+    SLuaReadFile *rf = (SLuaReadFile *)data;
+    *size = (size_t)rf->file->read(rf->buffer, IREADFILE_BUFFER_SIZE);
     return rf->buffer;
 }
 
-int CLuaContext::_tryFile(const c8* filename)
+int CLuaContext::_tryFile(const c8 *filename)
 {
     int status;
     SLuaReadFile rf;
 
-    rf.file = Engine->device->getFileSystem()->createAndOpenFile((const c8*) filename);
+    rf.file = Engine->device->getFileSystem()->createAndOpenFile((const c8 *)filename);
 
     if (!rf.file)
         return -1;
 
-    status = lua_load(L, lua_IReadFile_reader, (void*) &rf, filename, NULL) || lua_pcall(L, 0, 0, 0);
+    status = lua_load(L, lua_IReadFile_reader, (void *)&rf, filename, NULL) || lua_pcall(L, 0, 0, 0);
 
     if (status)
     {
-        const char* error = luaL_checkstring(L, -1);
+        const char *error = luaL_checkstring(L, -1);
         Engine->device->getLogger()->log("Error", error, ELL_ERROR);
     }
 
@@ -59,7 +56,7 @@ bool CLuaContext::isValid()
     return L != 0;
 }
 
-int CLuaContext::doFile(const c8* filename)
+int CLuaContext::doFile(const c8 *filename)
 {
     if (isValid())
     {
@@ -80,35 +77,35 @@ int CLuaContext::doFile(const c8* filename)
     return -1;
 }
 
-int CLuaContext::_get(const c8* name)
+int CLuaContext::_get(const c8 *name)
 {
     stringc f("return ");
     f += name;
     return luaL_loadstring(L, f.c_str()) || lua_pcall(L, 0, 1, 0) || lua_isnil(L, -1);
 }
 
-bool CLuaContext::getAsBoolean(const c8* name, bool defaultValue)
+bool CLuaContext::getAsBoolean(const c8 *name, bool defaultValue)
 {
-    bool value = _get(name) == 0 ? (bool) lua_toboolean(L, -1) : defaultValue;
+    bool value = _get(name) == 0 ? (bool)lua_toboolean(L, -1) : defaultValue;
     lua_pop(L, 1);
     return value;
 }
 
-u32 CLuaContext::getAsInteger(const c8* name, u32 defaultValue)
+u32 CLuaContext::getAsInteger(const c8 *name, u32 defaultValue)
 {
-    u32 value = _get(name) == 0 ? (u32) lua_tointeger(L, -1) : defaultValue;
+    u32 value = _get(name) == 0 ? (u32)lua_tointeger(L, -1) : defaultValue;
     lua_pop(L, 1);
     return value;
 }
 
-f32 CLuaContext::getAsFloat(const c8* name, f32 defaultValue)
+f32 CLuaContext::getAsFloat(const c8 *name, f32 defaultValue)
 {
-    f32 value = _get(name) == 0 ? (f32) lua_tonumber(L, -1) : defaultValue;
+    f32 value = _get(name) == 0 ? (f32)lua_tonumber(L, -1) : defaultValue;
     lua_pop(L, 1);
     return value;
 }
 
-c8* CLuaContext::getAsString(const c8* name, const c8* defaultValue)
+c8 *CLuaContext::getAsString(const c8 *name, const c8 *defaultValue)
 {
     if (_stringValue)
         free(_stringValue);
@@ -117,7 +114,7 @@ c8* CLuaContext::getAsString(const c8* name, const c8* defaultValue)
     return _stringValue;
 }
 
-CLuaContext::CLuaContext(const c8* filename) : _stringValue(0)
+CLuaContext::CLuaContext(const c8 *filename) : _stringValue(0)
 {
     L = luaL_newstate();
     if (!L)
@@ -136,6 +133,4 @@ CLuaContext::~CLuaContext()
 
     if (_stringValue)
         free(_stringValue);
-}
-
 }

@@ -16,8 +16,6 @@ using namespace irr;
 using namespace irr::core;
 using namespace irr::video;
 
-using namespace d3;
-
 class CExplosion : public CEntity
 {
 private:

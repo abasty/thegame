@@ -13,9 +13,7 @@
 #include "CEngine.h"
 #include "irrlicht.h"
 
-using namespace d3;
-
-int main (int argc, char **argv)
+int main(int argc, char **argv)
 {
     Engine = new CEngine(argc, argv);
     new CLevel();

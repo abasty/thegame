@@ -23,8 +23,6 @@ using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
 
-using namespace d3;
-
 CBarrelLevel::CBarrelLevel() : CLevel()
 {
     CLuaContext config("scripts/CBarrelLevel");
@@ -72,7 +70,6 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     CMeteor::shared = new CMeteorShared();
     markForAddEntity(_spacecraft = new CSpacecraft());
     markForAddEntity(_shuttle = new CShuttle());
-
 
     // Magic rotate the starchip mesh, once and only once when the level is
     // loaded/created.
@@ -163,8 +160,8 @@ void CBarrelLevel::draw()
     swprintf(scoreStr, 64, L"HP: %04u", (u32)_spacecraft->healthPoints);
     _scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
-    // Display debug spacecraft axis
-    #if 0
+// Display debug spacecraft axis
+#if 0
     matrix4 m;
     m.setRotationDegrees(_spacecraft->node->getRotation()); // get the rotation matrix of the node
     vector3df position = _spacecraft->node->getPosition();
@@ -187,7 +184,7 @@ void CBarrelLevel::draw()
     Engine->driver->draw3DLine(position, position + toZ * 100, video::SColor(255, 0, 0, 255));
     Engine->driver->draw3DLine(position, position + toY * 10, video::SColor(255, 0, 255, 0));
     Engine->driver->draw3DLine(position, position + toX * 10, video::SColor(255, 255, 0, 0));
-    #endif
+#endif
 
     if (!Engine->timer->isStopped())
     {

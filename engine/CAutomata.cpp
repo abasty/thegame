@@ -12,14 +12,11 @@
 
 #include "CAutomata.h"
 
-namespace d3
-{
-
-CAutomataGraph::CAutomataGraph(SAutomataRecord* automataRecords)
+CAutomataGraph::CAutomataGraph(SAutomataRecord *automataRecords)
 {
     // get the state with max value
     s32 maxState = IAutomata::ES_NONE;
-    for (SAutomataRecord* s = automataRecords; s->fromState != IAutomata::ES_NONE; s++)
+    for (SAutomataRecord *s = automataRecords; s->fromState != IAutomata::ES_NONE; s++)
         if (s->fromState > maxState)
             maxState = s->fromState;
 
@@ -27,10 +24,10 @@ CAutomataGraph::CAutomataGraph(SAutomataRecord* automataRecords)
     // record for this state.
     if (maxState != IAutomata::ES_NONE)
     {
-        stateIndexes = new SAutomataRecord*[maxState + 1]; // +1 is because of state 0
+        stateIndexes = new SAutomataRecord *[maxState + 1]; // +1 is because of state 0
         s32 currentState = IAutomata::ES_NONE;
         SAutomataRecord **i = stateIndexes;
-        for (SAutomataRecord* s = automataRecords; s->fromState != IAutomata::ES_NONE; s++)
+        for (SAutomataRecord *s = automataRecords; s->fromState != IAutomata::ES_NONE; s++)
         {
             if (s->fromState != currentState)
             {
@@ -50,7 +47,7 @@ CAutomata::CAutomata(CAutomataGraph *automataGraph, IAutomata *automataInterface
 {
 }
 
-CAutomata::CAutomata(SAutomataRecord *automataRecords, IAutomata *automataInterface)  : isGraphPrivate(true), _automataInterface(automataInterface), state(0)
+CAutomata::CAutomata(SAutomataRecord *automataRecords, IAutomata *automataInterface) : isGraphPrivate(true), _automataInterface(automataInterface), state(0)
 {
     graph = new CAutomataGraph(automataRecords);
 }
@@ -61,9 +58,9 @@ CAutomata::~CAutomata()
         delete graph;
 }
 
-void CAutomata::transition(s32 delta, void* data)
+void CAutomata::transition(s32 delta, void *data)
 {
-    for (SAutomataRecord* s = graph->stateIndexes[state]; s->fromState == state; s++)
+    for (SAutomataRecord *s = graph->stateIndexes[state]; s->fromState == state; s++)
     {
         if (s->delta == delta)
         {
@@ -78,6 +75,4 @@ void CAutomata::transition(s32 delta, void* data)
 s32 CAutomata::getState()
 {
     return state;
-}
-
 }
