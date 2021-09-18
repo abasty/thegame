@@ -17,10 +17,9 @@
 
 #include "CEngine.h"
 #include "IEventHandler.h"
-#include "ILoop.h"
 #include "CAutomata.h"
 
-class CGame : public CEngine, implements IEventHandler, public ILoop, implements IAutomata, implements IAutomataEngine
+class CGame : public CEngine, implements IEventHandler, implements IAutomata, implements IAutomataEngine
 {
 private:
     IAutomataEngine *_automata;
@@ -114,10 +113,6 @@ public:
 
     // CGame
     void addScore(u32 points);
-
-    // ILoop
-    virtual s32 runLoop();
-    virtual void exitLoop(s32 status = -1);
 };
 
 extern CGame *Game;

@@ -24,40 +24,17 @@ CGame *Game = NULL;
 
 CGame::CGame(int argc, char *argv[]) : CEngine::CEngine(argc, argv), Score(0), Record(5000)
 {
-    _automata = new CAutomata(getAutomataRecords(), this);
-
-    Engine = Game = this;
     Engine->driver->setTextureCreationFlag(ETCF_ALWAYS_16_BIT, true);
     //	Engine->driver->setTextureCreationFlag(ETCF_CREATE_MIP_MAPS, false);
     Engine->device->setWindowCaption(L"The Game");
     Engine->registerForEvents(this);
-    isRunning = false;
+   _automata = new CAutomata(getAutomataRecords(), this);
 }
 
 CGame::~CGame()
 {
     Engine->unRegisterForEvents(this);
-    // delete Engine;
-}
-
-s32 CGame::runLoop()
-{
-    isRunning = true;
-    transition(ET_START);
-    while (isRunning)
-    {
-        if (!Engine->driver || !Engine->device->run())
-            transition(ET_ERROR);
-        else
-            transition(Engine->runLoop());
-    }
-    return exitStatus;
-}
-
-void CGame::exitLoop(s32 status)
-{
-    isRunning = false;
-    exitStatus = status;
+    delete _automata;
 }
 
 void CGame::enterState(SAutomataRecord *s, void *data)
@@ -142,10 +119,10 @@ int main(int argc, char **argv)
     }*/
     debugPlay = true;
 
-    Game = new CGame(argc, argv);
+    Engine = Game = new CGame(argc, argv);
     if (debugPlay)
         Game->transition(CGame::ET_START);
-    Game->runLoop();
+    Game->transition(Game->runLoop());
     delete Game;
 
     return EXIT_SUCCESS;
