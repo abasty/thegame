@@ -103,7 +103,7 @@ CEngine::CEngine(int argc, char *argv[])
     const struct option long_options[] =
         {
             {"geometry", 1, 0, 'g'},
-            {"scale", 1, 0, 's'},
+            {"fullscreen", 0, 0, 'f'},
             {"soft-rendering", 0, 0, 'b'},
             {0, 0, 0, 0}};
 
@@ -123,7 +123,7 @@ CEngine::CEngine(int argc, char *argv[])
     width = 1600;
     height = 900;
 
-    while ((c = getopt_long(argc, argv, "g:b:f", long_options, &option_index)) != -1)
+    while ((c = getopt_long(argc, argv, "g:f:b", long_options, &option_index)) != -1)
     {
         switch (c)
         {
