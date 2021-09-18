@@ -17,6 +17,7 @@
 
 #include "CGame.h"
 #include "CSimpleLevel.h"
+#include "CBarrelLevel.h"
 #include "CIntroLevel.h"
 
 using namespace d3;
@@ -71,7 +72,7 @@ void CGame::enterState(SAutomataRecord *s, void *data)
 		break;
 
 	case ES_PLAY:
-		Engine->runLevel(new CSimpleLevel());
+		Engine->runLevel(new CBarrelLevel());
 		break;
 
 	// ES_END is a not a level but a state to quit the game

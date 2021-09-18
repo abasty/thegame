@@ -31,6 +31,7 @@ private:
 
 
     // Physics data
+    f64 max_velocity;
     vector3df velocity;
     vector3df angular_velocity;
     u32 last_t;
@@ -46,7 +47,7 @@ public:
     // f32 velocity;
     u32 healthPoints;
 
-    CSpaceship(const vector3df &position);
+    CSpaceship(const vector3df &position, const vector3df &dtarget, f64 max_velocity);
     virtual ~CSpaceship();
 
 	static void initStatic() { meshRotationDone = false; };

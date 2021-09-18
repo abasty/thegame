@@ -38,7 +38,7 @@ CSimpleLevel::CSimpleLevel() : CLevel()
     CSpaceship::initStatic();
 
     vector3df init = vector3df(0, 0, 0);
-    markForAddEntity(spaceship = new CSpaceship(init));
+    markForAddEntity(spaceship = new CSpaceship(init, vector3df(-50, -100, 10), 10.0));
 
     // cube = Engine->Smgr->addCubeSceneNode(30);
     // cube->setDebugDataVisible(EDS_MESH_WIRE_OVERLAY | EDS_NORMALS);

@@ -10,7 +10,7 @@
 
 bool CSpaceship::meshRotationDone = false;
 
-CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
+CSpaceship::CSpaceship(const vector3df &position, const vector3df &dtarget, f64 max_velocity) : CEntity(), healthPoints(100)
 {
     // Material TODO: it should be great if we can define a kind of "material
     // definition file" with Lua for example
@@ -39,9 +39,10 @@ CSpaceship::CSpaceship(const vector3df &position) : CEntity(), healthPoints(100)
 
     // Define node initial position
     node->setPosition(position);
-    target = position + vector3df(-50, -100, 10);
+    target = position + dtarget;
 
     // Define node physics
+    this->max_velocity = max_velocity;
     velocity = vector3df(0.0, 0.0, 0.0);
     // angular_velocity = vector3df(0.0, 0.0, 25.0); // Z OK
     // angular_velocity = vector3df(25.0, 0.0, 0.0); // X OK
@@ -102,7 +103,7 @@ void CSpaceship::step(u32 t)
         // The velocity of the ship in all directions in unit/s. For now a
         // constant, it should be a curve depending on the distance and the
         // acceleration capabilities of the ship
-        const f64 max_velocity = 10.0;
+        // const f64 max_velocity = 10.0;
 
         // The maximum velocity integrated against time
         f64 max_velocity_dt = max_velocity * dt;
