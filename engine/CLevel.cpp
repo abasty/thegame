@@ -113,7 +113,7 @@ namespace d3
 
     void CLevel::step(u32 t)
     {
-        if (Engine->Timer->isStopped())
+        if (Engine->timer->isStopped())
             return;
 
         beforeStepEntities(t);
@@ -137,7 +137,7 @@ namespace d3
         if (odeWorldID)
         {
             // simulation step
-            dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->Timer->getSpeed());
+            dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->timer->getSpeed());
         }
 
         if (odeContactGroupID)

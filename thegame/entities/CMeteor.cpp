@@ -56,7 +56,7 @@ CMeteor::CMeteor(IMesh *mesh, const vector3df &position) : _explosionLevel(0)
     //	dBodySetLinearVel(bodyID, 0, 0, factory->R.random(100) - 50);
 
     _fireEffect = 0;
-    _endTime = Engine->Timer->getTime() + 60 * 1000; // time to death
+    _endTime = Engine->timer->getTime() + 60 * 1000; // time to death
 
     _fireTexture = 0;
 }
@@ -85,7 +85,7 @@ void CMeteor::addFireEffect()
         return;
 
     u32 duration = shared->_random.random(1000) + 750;
-    _endTime = Engine->Timer->getTime() + duration;
+    _endTime = Engine->timer->getTime() + duration;
 
     _fireEffect = Engine->scene->addParticleSystemSceneNode(false, node, 0);
 

@@ -33,7 +33,7 @@ CLaser::CLaser(const vector3df &aPosition, const vector3df &aRotation, ITexture 
     _halfSizeVector = target.normalize() * aSize.Height / 2.0;
     _lastPoint = _startPoint = aPosition;
 
-    _startTime = Engine->Timer->getTime();
+    _startTime = Engine->timer->getTime();
     _deathTime = _startTime + 2000;
 }
 

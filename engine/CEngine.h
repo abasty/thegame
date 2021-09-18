@@ -39,7 +39,7 @@ class CEngine : public ILoop
         ISceneCollisionManager* collider;
         gui::IGUIEnvironment* gui;
         gui::IGUIFont* font;
-        ITimer* Timer;
+        ITimer* timer;
         io::IFileSystem* FileSystem;
         scene::IAnimationEndCallBack* AnimationEndCallBack;
         u32 FrameNextTime;

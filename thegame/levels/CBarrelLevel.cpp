@@ -100,8 +100,8 @@ CBarrelLevel::~CBarrelLevel()
     CMeteor::shared = 0;
 
     // If the game has been paused in this level
-    if (Engine->Timer->isStopped())
-        Engine->Timer->start();
+    if (Engine->timer->isStopped())
+        Engine->timer->start();
 }
 
 bool CBarrelLevel::handleEvent(const SEvent &event)
@@ -109,10 +109,10 @@ bool CBarrelLevel::handleEvent(const SEvent &event)
     // Pause key
     if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
     {
-        if (Engine->Timer->isStopped())
-            Engine->Timer->start();
+        if (Engine->timer->isStopped())
+            Engine->timer->start();
         else
-            Engine->Timer->stop();
+            Engine->timer->stop();
         return true;
     }
 
@@ -131,7 +131,7 @@ void CBarrelLevel::draw()
 
     CLevel::draw();
 
-    if (Engine->Timer->isStopped())
+    if (Engine->timer->isStopped())
     {
         // Sometimes displays a white texture. Does not rely on sizes nor use of alpha, nor color
         // Like the texture itself is corrupted. Memory problem on the device ?
@@ -189,7 +189,7 @@ void CBarrelLevel::draw()
     Engine->driver->draw3DLine(position, position + toX * 10, video::SColor(255, 255, 0, 0));
     #endif
 
-    if (!Engine->Timer->isStopped())
+    if (!Engine->timer->isStopped())
     {
         video::SColor moveHudColor(0xff7a69b8);
         Engine->driver->draw2DPolygon(position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), 6, moveHudColor, 6);

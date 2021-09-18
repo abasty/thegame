@@ -191,7 +191,7 @@ CEngine::CEngine(int argc, char *argv[])
     collider = scene->getSceneCollisionManager();
     gui = device->getGUIEnvironment();
     FileSystem = device->getFileSystem();
-    Timer = device->getTimer();
+    timer = device->getTimer();
     scene->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
     driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
     font = gui->getBuiltInFont();
@@ -235,11 +235,11 @@ CEngine::CEngine(int argc, char *argv[])
     //	FileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
 
     // NOTE: we can change "time speed" for replay action
-    //Timer->setSpeed(0.5);
+    //timer->setSpeed(0.5);
 
-    FrameNextTime = Timer->getRealTime();
+    FrameNextTime = timer->getRealTime();
 
-    //	init(Timer->getTime());
+    //	init(timer->getTime());
 }
 
 CEngine::~CEngine()
@@ -447,16 +447,16 @@ s32 CEngine::runLoop()
         }
 
         // Adjust frame rate
-        if (Timer->getRealTime() < FrameNextTime)
+        if (timer->getRealTime() < FrameNextTime)
         {
             device->sleep(2, false);
             continue;
         }
-        FrameNextTime = Timer->getRealTime() + dt_ms;
+        FrameNextTime = timer->getRealTime() + dt_ms;
 
         // Step current level
-        if (!Timer->isStopped())
-            Level->step(Timer->getTime());
+        if (!timer->isStopped())
+            Level->step(timer->getTime());
 
         // TODO: here we can jump over frames if needed
         if (!isRunning)

@@ -124,7 +124,7 @@ void CSpacecraft::say(const c8 *textID, u32 waitTime)
 {
     if (textID == 0 && _sayBuffer != 0)
     {
-        if (Engine->Timer->getRealTime() >= _sayTime)
+        if (Engine->timer->getRealTime() >= _sayTime)
         {
             Engine->say2D(_autoPilot.voice, _sayBuffer);
             _sayBuffer = 0;
@@ -133,7 +133,7 @@ void CSpacecraft::say(const c8 *textID, u32 waitTime)
     else
     {
         _sayBuffer = textID;
-        _sayTime = Engine->Timer->getRealTime() + waitTime;
+        _sayTime = Engine->timer->getRealTime() + waitTime;
     }
 }
 
@@ -141,7 +141,7 @@ bool CSpacecraft::handleEvent(const SEvent &event)
 {
     static u32 lastSpaceTime = -10000;
 
-    if (Engine->Timer->isStopped())
+    if (Engine->timer->isStopped())
     {
         _userWeaponRequest = false;
         return false;
@@ -154,7 +154,7 @@ bool CSpacecraft::handleEvent(const SEvent &event)
         if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
         {
             const u32 doubleKeyTapTime = 250;
-            u32 t = Engine->Timer->getRealTime();
+            u32 t = Engine->timer->getRealTime();
 
             if ((t - lastSpaceTime) < doubleKeyTapTime)
             {
@@ -468,7 +468,7 @@ bool CSpacecraftPilotHuman::handleEvent(const SEvent& event)
 {
     static u32 lastSpaceTime = -10000;
 
-    if (Engine->Timer->isStopped())
+    if (Engine->timer->isStopped())
     {
         _userWeaponRequest = false;
         return false;
@@ -481,7 +481,7 @@ bool CSpacecraftPilotHuman::handleEvent(const SEvent& event)
             if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
             {
                 const u32 doubleKeyTapTime = 250;
-                u32 t = Engine->Timer->getRealTime();
+                u32 t = Engine->timer->getRealTime();
 
                 if ((t - lastSpaceTime) < doubleKeyTapTime)
                 {
@@ -693,7 +693,7 @@ void CSpacecraft::collision(CEntity *e)
 {
     if (e->getType() == CGame::EET_METEOR)
     {
-        u32 t = Engine->Timer->getTime();
+        u32 t = Engine->timer->getTime();
 
         _perturbationTTL = t + 2000; // 2seconds of perturbation !
 

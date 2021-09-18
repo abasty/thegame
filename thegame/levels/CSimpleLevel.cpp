@@ -59,10 +59,10 @@ bool CSimpleLevel::handleEvent(const SEvent &event)
     // Pause key
     if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
     {
-        if (Engine->Timer->isStopped())
-            Engine->Timer->start();
+        if (Engine->timer->isStopped())
+            Engine->timer->start();
         else
-            Engine->Timer->stop();
+            Engine->timer->stop();
         return true;
     }
 
