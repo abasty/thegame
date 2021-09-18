@@ -18,7 +18,6 @@
 
 #include "CEngine.h"
 #include "CEntity.h"
-#include "CAutomata.h"
 
 using namespace irr;
 using namespace irr::scene;
@@ -281,7 +280,7 @@ s32 CEngine::enterLoop()
         // Check device and driver
         if (!device->run() || !driver)
         {
-            exitLoop(IAutomata::ET_ERROR);
+            exitLoop();
             break;
         }
 

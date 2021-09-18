@@ -19,7 +19,6 @@
 
 #include "CEngine.h"
 #include "CEntity.h"
-#include "CAutomata.h"
 #include "CRandomGenerator.h"
 
 #include "CGame.h"

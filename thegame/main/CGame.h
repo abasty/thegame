@@ -17,7 +17,6 @@
 
 #include "CEngine.h"
 #include "IEventHandler.h"
-#include "CAutomata.h"
 
 class CGame : public CEngine, implements IEventHandler
 {
@@ -70,6 +69,7 @@ public:
         ES_BARREL,
         ES_SIMPLE,
         ES_STOP,
+        ES_ERROR,
     };
 
     // CGame

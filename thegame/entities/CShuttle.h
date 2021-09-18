@@ -9,7 +9,6 @@
 class CShuttle : public CEntity
 {
 private:
-    IAutomataEngine *_automata;
     u32 _lastT;
     CRandomGenerator _meteorPosition;
     IMesh *_meteorMesh;

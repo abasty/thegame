@@ -59,7 +59,7 @@ void CGame::run(const E_STATE s)
     state = s;
     s32 next = ES_STOP;
 
-    while (state != ES_STOP)
+    while (state != ES_STOP && state != ES_ERROR)
     {
         switch (state)
         {
@@ -76,6 +76,12 @@ void CGame::run(const E_STATE s)
 
         next = enterLoop();
         exitLevel();
+
+        if (next == -1)
+        {
+            state = ES_ERROR;
+            continue;
+        }
 
         if (next == ES_STOP && state != ES_INTRO)
             next = ES_INTRO;
