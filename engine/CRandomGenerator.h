@@ -24,16 +24,16 @@ namespace d3
 class CRandomGenerator
 {
 public:
-	CRandomGenerator(u32 seed1 = 36969, u32 seed2 = 18000);
-	virtual ~CRandomGenerator();
+    CRandomGenerator(u32 seed1 = 36969, u32 seed2 = 18000);
+    virtual ~CRandomGenerator();
 
-	s32 random();
-	s32 random(s32 n);
-	f32 randomf();
+    s32 random();
+    s32 random(s32 n);
+    f32 randomf();
 
 private:
-	u32 m_w;
-	u32 m_z;
+    u32 m_w;
+    u32 m_z;
 };
 
 }

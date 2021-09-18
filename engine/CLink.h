@@ -31,30 +31,30 @@ class CAnchor;
 class CLink
 {
 private:
-	friend class CAnchor;
-	CAnchor* anchor;
-	void breakLink();
+    friend class CAnchor;
+    CAnchor* anchor;
+    void breakLink();
 
 public:
-	CLink();
-	virtual ~CLink();
+    CLink();
+    virtual ~CLink();
 
-	void setLink(CAnchor* newAnchor);
-	CAnchor* getLink();
+    void setLink(CAnchor* newAnchor);
+    CAnchor* getLink();
 };
 
 class CAnchor
 {
 private:
-	friend class CLink;
-	list<CLink*> _backlinks;
-	list<CLink*>::Iterator find(CLink* backlink);
-	void addBacklink(CLink* backlink);
-	void removeBacklink(CLink* backlink);
+    friend class CLink;
+    list<CLink*> _backlinks;
+    list<CLink*>::Iterator find(CLink* backlink);
+    void addBacklink(CLink* backlink);
+    void removeBacklink(CLink* backlink);
 
 public:
-	CAnchor();
-	virtual ~CAnchor();
+    CAnchor();
+    virtual ~CAnchor();
 };
 
 #endif /* CLINK_H_ */

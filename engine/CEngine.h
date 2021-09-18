@@ -28,57 +28,57 @@ namespace d3 {
 
 class CEngine : public ILoop
 {
-	private:
-		list<IEventHandler*> eventHandlerList;
+    private:
+        list<IEventHandler*> eventHandlerList;
 
-	public:
-		ISoundEngine* Sound;
-		IrrlichtDevice *Device;
-		video::IVideoDriver* Driver;
-		ISceneManager* Smgr;
-		ISceneCollisionManager* Collisions;
-		gui::IGUIEnvironment* Env;
-		gui::IGUIFont* Font;
-		ITimer* Timer;
-		io::IFileSystem* FileSystem;
-		scene::IAnimationEndCallBack* AnimationEndCallBack;
-		u32 FrameNextTime;
-		u32 dt_ms;
-		dReal dt_s;
-		scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
-		bool IntegratorHasRun;
-		int Width;
-		int Height;
-		CLevel* Level;
+    public:
+        ISoundEngine* Sound;
+        IrrlichtDevice *Device;
+        video::IVideoDriver* Driver;
+        ISceneManager* Smgr;
+        ISceneCollisionManager* Collisions;
+        gui::IGUIEnvironment* Env;
+        gui::IGUIFont* Font;
+        ITimer* Timer;
+        io::IFileSystem* FileSystem;
+        scene::IAnimationEndCallBack* AnimationEndCallBack;
+        u32 FrameNextTime;
+        u32 dt_ms;
+        dReal dt_s;
+        scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
+        bool IntegratorHasRun;
+        int Width;
+        int Height;
+        CLevel* Level;
 
 
-		CEngine(int argc, char* argv[]);
-		virtual ~CEngine();
+        CEngine(int argc, char* argv[]);
+        virtual ~CEngine();
 
-		void* loadMediaFile(const c8* fn);
+        void* loadMediaFile(const c8* fn);
 
-		int ArgC;
-		char** ArgV;
+        int ArgC;
+        char** ArgV;
 
-		// ILoop
-		virtual s32 runLoop();
-		virtual void exitLoop(s32 status = -1);
+        // ILoop
+        virtual s32 runLoop();
+        virtual void exitLoop(s32 status = -1);
 
-		// CEngine
-		void registerForEvents(IEventHandler* eventHandler);
-		void unRegisterForEvents(IEventHandler* eventHandler);
-		bool dispatchEvent(const SEvent& event);
+        // CEngine
+        void registerForEvents(IEventHandler* eventHandler);
+        void unRegisterForEvents(IEventHandler* eventHandler);
+        bool dispatchEvent(const SEvent& event);
 
-		void runLevel(CLevel* level);
-		void exitCurrentLevel();
+        void runLevel(CLevel* level);
+        void exitCurrentLevel();
 
-		void updateBones(void);
-		void updateGeoms(void);
-		static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
+        void updateBones(void);
+        void updateGeoms(void);
+        static void hitboxesCallback(void *data, dGeomID o1, dGeomID o2);
 
-		CEntity* getEntityFromRay(const line3d<f32> &ray, const s32 id);
+        CEntity* getEntityFromRay(const line3d<f32> &ray, const s32 id);
 
-		void say2D(const c8* voice, const c8* textID);
+        void say2D(const c8* voice, const c8* textID);
 };
 
 }

@@ -32,31 +32,31 @@ namespace d3 {
 
 struct SAutomataRecord
 {
-	s32 fromState;
-	s32 delta;
-	s32 toState;
+    s32 fromState;
+    s32 delta;
+    s32 toState;
 };
 
 #define EndAutomata { IAutomata::ES_NONE, IAutomata::ET_NONE, IAutomata::ES_NONE }
 
 // The IAutomata interface defines a simple automata interface
 DeclareInterface(IAutomataEngine)
-	virtual void transition(s32 delta, void* data = 0) = 0;
-	virtual s32 getState() = 0;
+    virtual void transition(s32 delta, void* data = 0) = 0;
+    virtual s32 getState() = 0;
 EndInterface
 
 DeclareInterface(IAutomata)
-	enum E_STATE {
-		ES_NONE = -1
-	};
+    enum E_STATE {
+        ES_NONE = -1
+    };
 
-	enum E_TRANSITION {
-		ET_NONE = -1,
-		ET_ERROR = -2
-	};
+    enum E_TRANSITION {
+        ET_NONE = -1,
+        ET_ERROR = -2
+    };
 
-	virtual void enterState(SAutomataRecord* s, void* data) = 0;
-	virtual void exitState(SAutomataRecord* s, void* data) = 0;
+    virtual void enterState(SAutomataRecord* s, void* data) = 0;
+    virtual void exitState(SAutomataRecord* s, void* data) = 0;
 EndInterface
 
 }

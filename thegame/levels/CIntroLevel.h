@@ -20,15 +20,15 @@ using namespace irr::video;
 class CIntroLevel : public CLevel, implements IEventHandler
 {
 private:
-	ITexture *_menu;
-	ITexture *_back;
+    ITexture *_menu;
+    ITexture *_back;
 
 public:
-	CIntroLevel();
-	virtual ~CIntroLevel();
+    CIntroLevel();
+    virtual ~CIntroLevel();
 
-	virtual bool handleEvent(const SEvent &event);
-	virtual void draw();
+    virtual bool handleEvent(const SEvent &event);
+    virtual void draw();
 };
 
 #endif /* CINTROLEVEL_H_ */
