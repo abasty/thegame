@@ -41,11 +41,9 @@ class CEngine : public ILoop
         gui::IGUIFont* font;
         ITimer* timer;
         io::IFileSystem* fileSystem;
-        scene::IAnimationEndCallBack* animationEndCallBack;
         u32 nextFrameTime;
         u32 dt_ms;
         dReal dt_s;
-        scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE
         int width;
         int height;
         CLevel* level;
@@ -53,11 +51,6 @@ class CEngine : public ILoop
 
         CEngine(int argc, char* argv[]);
         virtual ~CEngine();
-
-        void* loadMediaFile(const c8* fn);
-
-        int ArgC;
-        char** ArgV;
 
         // ILoop
         virtual s32 runLoop();

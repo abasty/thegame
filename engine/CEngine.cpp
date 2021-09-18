@@ -97,7 +97,6 @@ public:
 CEngine::CEngine(int argc, char *argv[])
 {
     video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;
-    f32 Scale = 1.0;
     bool fullscreen = false;
     core::stringc baseDirectory;
 
@@ -116,10 +115,6 @@ CEngine::CEngine(int argc, char *argv[])
     device = 0;
     scene = 0;
     gui = 0;
-    LastLoadedModel = 0;
-    ArgC = argc;
-    ArgV = argv;
-    animationEndCallBack = NULL; //new CLuaAnimationEndCallBack();
     u32 fps = 60;
     dt_ms = 1000 / fps;					 // Time between two frames in ms (i.e. 1000ms / 25fps = 400ms)
     dt_s = (dReal)dt_ms / (dReal)1000.0; // Time between two frames in seconds (i.e. dt_ms / 1000)
@@ -128,13 +123,10 @@ CEngine::CEngine(int argc, char *argv[])
     width = 1600;
     height = 900;
 
-    while ((c = getopt_long(ArgC, ArgV, "g:s:f", long_options, &option_index)) != -1)
+    while ((c = getopt_long(argc, argv, "g:b:f", long_options, &option_index)) != -1)
     {
         switch (c)
         {
-        case 's':
-            Scale = atof(optarg);
-            break;
         case 'g':
         {
             int W, H;
@@ -196,36 +188,12 @@ CEngine::CEngine(int argc, char *argv[])
     driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
     font = gui->getBuiltInFont();
 
-    if (optind < ArgC)
-    {
-        while (optind < ArgC)
-        {
-            core::stringc filename(ArgV[optind++]);
-            core::stringc extension;
-            core::getFileNameExtension(extension, filename);
-            extension.make_lower();
-
-            printf("Loading %s\n", filename.c_str());
-            loadMediaFile(filename.c_str());
-            if (LastLoadedModel && Scale != 1.0)
-            {
-                LastLoadedModel->setScale(core::vector3df(Scale, Scale, Scale));
-            }
-            if (LastLoadedModel)
-            {
-                ICameraSceneNode *camera = scene->addCameraSceneNodeMaya();
-                camera->setTarget(core::vector3df(0.0, 0.0, 0.0));
-                camera->drop();
-            }
-        }
-    }
-
     // Add local folders for dev phase
     fileSystem->addFileArchive(".", true, true, irr::io::EFAT_FOLDER);
     fileSystem->addFileArchive("media", true, true, irr::io::EFAT_FOLDER);
 
     // Add media zip files for prod phase
-    baseDirectory = fileSystem->getAbsolutePath(fileSystem->getFileDir(ArgV[0]));
+    baseDirectory = fileSystem->getAbsolutePath(fileSystem->getFileDir(argv[0]));
     bool mediaLoaded = fileSystem->addFileArchive("main.d3", true, true, irr::io::EFAT_ZIP);
     if (!mediaLoaded)
         mediaLoaded = fileSystem->addFileArchive((baseDirectory + "/main.d3").c_str(), true, true, irr::io::EFAT_ZIP);
@@ -275,65 +243,6 @@ void CEngine::updateGeoms(void)
         (*iter)->update();
 
     }*/
-}
-
-void *CEngine::loadMediaFile(const c8 *fn)
-{
-    // modify the name if it a .pk3 file
-
-    core::stringc filename(fn);
-
-    core::stringc extension;
-    core::getFileNameExtension(extension, filename);
-    extension.make_lower();
-
-    // if a texture is loaded apply it to the current model..
-    if (extension == ".jpg" ||
-        extension == ".pcx" ||
-        extension == ".png" ||
-        extension == ".ppm" ||
-        extension == ".pgm" ||
-        extension == ".pbm" ||
-        extension == ".psd" ||
-        extension == ".tga" ||
-        extension == ".bmp")
-    {
-        video::ITexture *texture = device->getVideoDriver()->getTexture(filename.c_str());
-        if (texture && LastLoadedModel)
-        {
-            // always reload texture TODO test si on ne peut pas le remettre
-            //  			device->getVideoDriver()->removeTexture ( texture );
-            //  			texture = device->getVideoDriver()->getTexture( filename.c_str() );
-
-            LastLoadedModel->setMaterialTexture(0, texture);
-        }
-        return texture;
-    }
-
-    // if a archive is loaded add it to the FileSystems..
-    if (extension == ".d3")
-    {
-        device->getFileSystem()->addFileArchive(filename.c_str(), true, true, irr::io::EFAT_ZIP);
-        return 0;
-    }
-
-    // load a model into the engine
-    LastLoadedModel = 0;
-
-    scene::IAnimatedMesh *m = scene->getMesh(filename.c_str());
-    if (!m)
-        return 0;
-
-    // set default material properties
-    LastLoadedModel = scene->addAnimatedMeshSceneNode(m);
-    LastLoadedModel->setMaterialFlag(video::EMF_LIGHTING, false);
-    LastLoadedModel->setAnimationEndCallback(animationEndCallBack);
-    // TODO Add shadows if needed
-    /*	LastLoadedModel->addShadowVolumeSceneNode();
-    scene->setShadowColor(video::SColor(150,0,0,0));*/
-    // Add model to Animated models list
-    level->AnimatedModels.push_back(LastLoadedModel);
-    return LastLoadedModel;
 }
 
 void CEngine::registerForEvents(IEventHandler *eventHandler)
