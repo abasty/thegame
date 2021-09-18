@@ -1,3 +1,8 @@
+Liens
+=====
+
+* Excellent tuto IrrLicht: <http://sdz.tdct.org/sdz/3d-temps-reel-avec-irrlicht.html>
+
 Build
 =====
 
@@ -5,12 +10,6 @@ Les dépendances suivantes sont à installer :
 
 ```
 $ sudo apt install libirrlicht-dev libode-dev libirrlicht-dev espeak liblua5.2-dev libxxf86vm-dev lua5.2
-```
-
-Et pour le son SDL :
-
-```
-sudo apt install libsdl1.2-dev libsdl-mixer1.2-dev
 ```
 
 Puis dans le sous-répertoire `thegame` :
