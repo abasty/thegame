@@ -20,7 +20,7 @@
 #include "ILoop.h"
 #include "CAutomata.h"
 
-class CGame : implements IEventHandler, public ILoop, implements IAutomata, implements IAutomataEngine
+class CGame : public CEngine, implements IEventHandler, public ILoop, implements IAutomata, implements IAutomataEngine
 {
 private:
     IAutomataEngine *_automata;
@@ -60,7 +60,7 @@ public:
     CGame(int argc, char *argv[]);
     virtual ~CGame();
 
-    // IEventSensible
+    // IEventHandler
     virtual bool handleEvent(const SEvent &event);
 
     // CAutomata
@@ -104,7 +104,7 @@ public:
         return automataRecords;
     }
 
-    // IAutomataEngine wrapper
+    // IAutomataEngine
     virtual void transition(s32 delta, void *data = 0) { _automata->transition(delta, data); };
     virtual s32 getState() { return _automata->getState(); };
 
@@ -115,18 +115,9 @@ public:
     // CGame
     void addScore(u32 points);
 
-    // IRunnable
+    // ILoop
     virtual s32 runLoop();
     virtual void exitLoop(s32 status = -1);
-
-    // SDL sound
-    /* void startSound();
-    void playSound(Mix_Chunk *, Uint8 distance);
-    void pollSound();
-    Mix_Music *stream;
-    Mix_Chunk *laserSound;
-    Mix_Chunk *impactSound;
-    Mix_Chunk *bidonSound; */
 };
 
 extern CGame *Game;

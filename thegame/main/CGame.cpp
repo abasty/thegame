@@ -22,11 +22,11 @@
 
 CGame *Game = NULL;
 
-CGame::CGame(int argc, char *argv[]) : Score(0), Record(5000)
+CGame::CGame(int argc, char *argv[]) : CEngine::CEngine(argc, argv), Score(0), Record(5000)
 {
     _automata = new CAutomata(getAutomataRecords(), this);
 
-    Engine = new CEngine(argc, argv);
+    Engine = Game = this;
     Engine->driver->setTextureCreationFlag(ETCF_ALWAYS_16_BIT, true);
     //	Engine->driver->setTextureCreationFlag(ETCF_CREATE_MIP_MAPS, false);
     Engine->device->setWindowCaption(L"The Game");
@@ -37,7 +37,7 @@ CGame::CGame(int argc, char *argv[]) : Score(0), Record(5000)
 CGame::~CGame()
 {
     Engine->unRegisterForEvents(this);
-    delete Engine;
+    // delete Engine;
 }
 
 s32 CGame::runLoop()
