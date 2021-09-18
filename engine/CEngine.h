@@ -40,7 +40,7 @@ class CEngine : public ILoop
         gui::IGUIEnvironment* gui;
         gui::IGUIFont* font;
         ITimer* timer;
-        io::IFileSystem* FileSystem;
+        io::IFileSystem* fileSystem;
         scene::IAnimationEndCallBack* AnimationEndCallBack;
         u32 nextFrameTime;
         u32 dt_ms;

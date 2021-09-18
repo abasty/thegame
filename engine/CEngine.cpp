@@ -190,7 +190,7 @@ CEngine::CEngine(int argc, char *argv[])
     scene = device->getSceneManager();
     collider = scene->getSceneCollisionManager();
     gui = device->getGUIEnvironment();
-    FileSystem = device->getFileSystem();
+    fileSystem = device->getFileSystem();
     timer = device->getTimer();
     scene->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
     driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
@@ -221,18 +221,18 @@ CEngine::CEngine(int argc, char *argv[])
     }
 
     // Add local folders for dev phase
-    FileSystem->addFileArchive(".", true, true, irr::io::EFAT_FOLDER);
-    FileSystem->addFileArchive("media", true, true, irr::io::EFAT_FOLDER);
+    fileSystem->addFileArchive(".", true, true, irr::io::EFAT_FOLDER);
+    fileSystem->addFileArchive("media", true, true, irr::io::EFAT_FOLDER);
 
     // Add media zip files for prod phase
-    baseDirectory = FileSystem->getAbsolutePath(FileSystem->getFileDir(ArgV[0]));
-    bool mediaLoaded = FileSystem->addFileArchive("main.d3", true, true, irr::io::EFAT_ZIP);
+    baseDirectory = fileSystem->getAbsolutePath(fileSystem->getFileDir(ArgV[0]));
+    bool mediaLoaded = fileSystem->addFileArchive("main.d3", true, true, irr::io::EFAT_ZIP);
     if (!mediaLoaded)
-        mediaLoaded = FileSystem->addFileArchive((baseDirectory + "/main.d3").c_str(), true, true, irr::io::EFAT_ZIP);
+        mediaLoaded = fileSystem->addFileArchive((baseDirectory + "/main.d3").c_str(), true, true, irr::io::EFAT_ZIP);
     if (!mediaLoaded)
         device->getLogger()->log("No media file archive found.", ELL_WARNING);
 
-    //	FileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
+    //	fileSystem->changeWorkingDirectoryTo(baseDirectory.c_str());
 
     // NOTE: we can change "time speed" for replay action
     //timer->setSpeed(0.5);
@@ -422,7 +422,7 @@ void CEngine::say2D(const c8 *voice, const c8 *textID)
 {
     c8 fileName[1024];
     snprintf(fileName, 1024, "media/voices/%s-%s.wav", voice, textID);
-    if (Engine->FileSystem->existFile(fileName))
+    if (Engine->fileSystem->existFile(fileName))
         Engine->sound->play2D(fileName);
     else
         Engine->device->getLogger()->log("Sound missing", fileName, ELL_ERROR);
