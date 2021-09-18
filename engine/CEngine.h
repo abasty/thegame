@@ -42,7 +42,7 @@ class CEngine : public ILoop
         ITimer* timer;
         io::IFileSystem* FileSystem;
         scene::IAnimationEndCallBack* AnimationEndCallBack;
-        u32 FrameNextTime;
+        u32 nextFrameTime;
         u32 dt_ms;
         dReal dt_s;
         scene::IAnimatedMeshSceneNode* LastLoadedModel; // TO REMOVE

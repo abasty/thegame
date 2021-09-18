@@ -237,7 +237,7 @@ CEngine::CEngine(int argc, char *argv[])
     // NOTE: we can change "time speed" for replay action
     //timer->setSpeed(0.5);
 
-    FrameNextTime = timer->getRealTime();
+    nextFrameTime = timer->getRealTime();
 
     //	init(timer->getTime());
 }
@@ -447,12 +447,12 @@ s32 CEngine::runLoop()
         }
 
         // Adjust frame rate
-        if (timer->getRealTime() < FrameNextTime)
+        if (timer->getRealTime() < nextFrameTime)
         {
             device->sleep(2, false);
             continue;
         }
-        FrameNextTime = timer->getRealTime() + dt_ms;
+        nextFrameTime = timer->getRealTime() + dt_ms;
 
         // Step current level
         if (!timer->isStopped())
