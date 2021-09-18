@@ -28,10 +28,12 @@ CSimpleLevel::CSimpleLevel() : CLevel()
     Engine->registerForEvents(this);
     Engine->Device->getCursorControl()->setVisible(false);
 
+    font = Engine->Env->getFont("media/fonts/lcd28.xml");
+
     // markForAddEntity(new CSpaceship(vector3df(-80.0, 0.0, 60.0f)));
     // markForAddEntity(new CSpaceship(vector3df(80.0, 0.0f, 60.0f)));
 
-    // Magic rotate the star chip mesh, once and only once when the level is
+    // Magic rotate the starchip mesh, once and only once when the level is
     // loaded/created.
     CSpaceship::initStatic();
 
@@ -80,10 +82,10 @@ void CSimpleLevel::step(u32 t)
 void CSimpleLevel::draw()
 {
     CLevel::draw();
-    if (Engine->Font)
+    if (font)
     {
         vector3df ship = spaceship->node->getPosition();
         stringc tmp = stringc("ship pos: ") + stringc(int(ship.X)) + ", " + stringc(int(ship.Y)) + ", " + stringc(int(ship.Z));
-        Engine->Font->draw(tmp.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255, 0, 0, 0));
+        font->draw(tmp.c_str(), core::rect<s32>(0, 0, 300, 50), video::SColor(255, 0, 0, 0));
     }
 }

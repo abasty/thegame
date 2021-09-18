@@ -34,6 +34,8 @@ private:
     CSpaceship *spaceship;
     ISceneNode *cube;
 
+    gui::IGUIFont *font;
+
 public:
     CSimpleLevel();
     virtual ~CSimpleLevel();
