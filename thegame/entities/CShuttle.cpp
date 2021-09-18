@@ -5,8 +5,6 @@
 
 CShuttle::CShuttle() : _lastT(-12000)
 {
-    _automata = new CAutomata(getAutomataRecords(), this);
-
     IMesh *mesh = Engine->scene->getMesh("media/shuttle/shuttle01.3ds");
     Engine->scene->getMeshManipulator()->recalculateNormals(mesh);
     node = Engine->scene->addMeshSceneNode(mesh, 0, getNodeID());
