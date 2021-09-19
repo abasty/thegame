@@ -9,11 +9,11 @@
 
 #include "COrientedBillboardSceneNode.h"
 
-
 //! constructor
-COrientedBillboardSceneNode::COrientedBillboardSceneNode(ISceneNode* parent, ISceneManager* mgr, s32 id,
-            const core::vector3df& position, const core::dimension2d<f32>& size,
-            video::SColor colorTop, video::SColor colorBottom)
+COrientedBillboardSceneNode::COrientedBillboardSceneNode(
+    ISceneNode *parent, ISceneManager *mgr, s32 id,
+    const core::vector3df &position, const core::dimension2d<f32> &size,
+    video::SColor colorTop, video::SColor colorBottom)
     : ISceneNode(parent, mgr, id, position)
 {
     setSize(size);
@@ -38,13 +38,12 @@ COrientedBillboardSceneNode::COrientedBillboardSceneNode(ISceneNode* parent, ISc
     vertices[3].Color = colorBottom;
 
     Material.Lighting = false;
-//	Material.BackfaceCulling = false;
+    //	Material.BackfaceCulling = false;
 }
 
 COrientedBillboardSceneNode::~COrientedBillboardSceneNode()
 {
 }
-
 
 //! pre render event
 void COrientedBillboardSceneNode::OnRegisterSceneNode()
@@ -55,28 +54,29 @@ void COrientedBillboardSceneNode::OnRegisterSceneNode()
     ISceneNode::OnRegisterSceneNode();
 }
 
-
 //! render
 void COrientedBillboardSceneNode::render()
 {
-    video::IVideoDriver* driver = SceneManager->getVideoDriver();
-    ICameraSceneNode* camera = SceneManager->getActiveCamera();
+    video::IVideoDriver *driver = SceneManager->getVideoDriver();
+    ICameraSceneNode *camera = SceneManager->getActiveCamera();
 
     if (!camera || !driver)
         return;
 
     core::vector3df O = getAbsolutePosition();
-    core::vector3df OC = camera->getAbsolutePosition() - O;	// vector to camera
+    core::vector3df OC = camera->getAbsolutePosition() - O; // vector to camera
 
     core::matrix4 m;
-    m.setRotationDegrees(getRotation());		// get the rotation matrix of the node
-    core::vector3df OZ(0, 0, 1);			// look forward node relative
-    m.transformVect(OZ);						// look forward after applying the node rotation matrix
+    m.setRotationDegrees(getRotation()); // get the rotation matrix of the node
+    core::vector3df OZ(0, 0, 1);         // look forward node relative
+    m.transformVect(OZ);                 // look forward after applying the node rotation matrix
     OZ = OZ.normalize();
 
-    // cross product between the camera vector and the laser direction provides a vector // to the width of the laser
+    // cross product between the camera vector and the laser direction provides
+    // a vector // to the width of the laser
     core::vector3df OW = -OC.crossProduct(OZ).normalize() * 0.5 * Size.Width;
-    // FIXME: if OC and OZ are //, OW is null and we cannot view the laser (we are on the same axe)
+    // FIXME: if OC and OZ are //, OW is null and we cannot view the laser (we
+    // are on the same axe)
 
     core::vector3df OH = OZ * 0.5 * Size.Height;
 
@@ -92,7 +92,7 @@ void COrientedBillboardSceneNode::render()
         video::SMaterial m;
         m.Lighting = false;
         driver->setMaterial(m);
-        driver->draw3DBox(BBox, video::SColor(0,208,195,152));
+        driver->draw3DBox(BBox, video::SColor(0, 208, 195, 152));
     }
 
     driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
@@ -100,36 +100,32 @@ void COrientedBillboardSceneNode::render()
     driver->drawIndexedTriangleList(vertices, 4, indices, 2);
 }
 
-
 //! returns the axis aligned bounding box of this node
-const core::aabbox3d<f32>& COrientedBillboardSceneNode::getBoundingBox() const
+const core::aabbox3d<f32> &COrientedBillboardSceneNode::getBoundingBox() const
 {
     return BBox;
 }
 
-
 //! sets the size of the billboard
-void COrientedBillboardSceneNode::setSize(const core::dimension2d<f32>& size)
+void COrientedBillboardSceneNode::setSize(const core::dimension2d<f32> &size)
 {
     Size = size;
 
     if (Size.Width == 0.0f)
         Size.Width = 1.0f;
 
-    if (Size.Height == 0.0f )
+    if (Size.Height == 0.0f)
         Size.Height = 1.0f;
 
-    f32 avg = (size.Width + size.Height)/6;
-    BBox.MinEdge.set(-avg,-avg,-avg);
-    BBox.MaxEdge.set(avg,avg,avg);
+    f32 avg = (size.Width + size.Height) / 6;
+    BBox.MinEdge.set(-avg, -avg, -avg);
+    BBox.MaxEdge.set(avg, avg, avg);
 }
 
-
-video::SMaterial& COrientedBillboardSceneNode::getMaterial(u32 i)
+video::SMaterial &COrientedBillboardSceneNode::getMaterial(u32 i)
 {
     return Material;
 }
-
 
 //! returns amount of materials used by this scene node.
 u32 COrientedBillboardSceneNode::getMaterialCount() const
@@ -137,26 +133,24 @@ u32 COrientedBillboardSceneNode::getMaterialCount() const
     return 1;
 }
 
-
 //! gets the size of the billboard
-const core::dimension2d<f32>& COrientedBillboardSceneNode::getSize() const
+const core::dimension2d<f32> &COrientedBillboardSceneNode::getSize() const
 {
     return Size;
 }
 
 //! Set the color of all vertices of the billboard
 //! \param overallColor: the color to set
-void COrientedBillboardSceneNode::setColor(const video::SColor & overallColor)
+void COrientedBillboardSceneNode::setColor(const video::SColor &overallColor)
 {
-    for(u32 vertex = 0; vertex < 4; ++vertex)
+    for (u32 vertex = 0; vertex < 4; ++vertex)
         vertices[vertex].Color = overallColor;
 }
-
 
 //! Set the color of the top and bottom vertices of the billboard
 //! \param topColor: the color to set the top vertices
 //! \param bottomColor: the color to set the bottom vertices
-void COrientedBillboardSceneNode::setColor(const video::SColor & topColor, const video::SColor & bottomColor)
+void COrientedBillboardSceneNode::setColor(const video::SColor &topColor, const video::SColor &bottomColor)
 {
     vertices[0].Color = bottomColor;
     vertices[1].Color = topColor;
@@ -164,27 +158,25 @@ void COrientedBillboardSceneNode::setColor(const video::SColor & topColor, const
     vertices[3].Color = bottomColor;
 }
 
-
 //! Gets the color of the top and bottom vertices of the billboard
 //! \param[out] topColor: stores the color of the top vertices
 //! \param[out] bottomColor: stores the color of the bottom vertices
-void COrientedBillboardSceneNode::getColor(video::SColor & topColor, video::SColor & bottomColor) const
+void COrientedBillboardSceneNode::getColor(video::SColor &topColor, video::SColor &bottomColor) const
 {
     bottomColor = vertices[0].Color;
     topColor = vertices[1].Color;
 }
 
-
 //! Creates a clone of this scene node and its children.
-ISceneNode* COrientedBillboardSceneNode::clone(ISceneNode* newParent, ISceneManager* newManager)
+ISceneNode *COrientedBillboardSceneNode::clone(ISceneNode *newParent, ISceneManager *newManager)
 {
     if (!newParent)
         newParent = Parent;
     if (!newManager)
         newManager = SceneManager;
 
-    COrientedBillboardSceneNode* nb = new COrientedBillboardSceneNode(newParent,
-        newManager, ID, RelativeTranslation, Size);
+    COrientedBillboardSceneNode *nb = new COrientedBillboardSceneNode(
+        newParent, newManager, ID, RelativeTranslation, Size);
 
     nb->cloneMembers(this, newManager);
     nb->Material = Material;
