@@ -12,8 +12,6 @@
 #ifndef METEOR_H
 #define METEOR_H
 
-#include "CppInterface.h"
-
 #include "irrlicht.h"
 #include "ode/ode.h"
 

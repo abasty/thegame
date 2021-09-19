@@ -25,7 +25,7 @@ using namespace irr::core;
 using namespace irr::scene;
 using namespace irr::video;
 
-class CSimpleLevel : public CLevel, implements IEventHandler
+class CSimpleLevel : public CLevel, public IEventHandler
 {
 private:
     ICameraSceneNode *camera;

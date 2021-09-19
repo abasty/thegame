@@ -16,7 +16,7 @@
 using namespace irr;
 using namespace irr::video;
 
-class CIntroLevel : public CLevel, implements IEventHandler
+class CIntroLevel : public CLevel, public IEventHandler
 {
 private:
     ITexture *_menu;

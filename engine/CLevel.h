@@ -21,7 +21,7 @@
 using namespace irr;
 using namespace irr::core;
 
-class CLevel : implements IStepable
+class CLevel : public IStepable
 {
 private:
     list<CEntity *> Entities;

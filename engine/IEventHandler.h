@@ -13,10 +13,13 @@
 #ifndef IEVENTHANDLER_H_
 #define IEVENTHANDLER_H_
 
-#include "CppInterface.h"
 #include "IEventReceiver.h"
 
-DeclareInterface(IEventHandler) virtual bool handleEvent(const irr::SEvent &event) = 0;
-EndInterface
+class IEventHandler
+{
+public:
+    virtual ~IEventHandler() {}
+    virtual bool handleEvent(const irr::SEvent &event) = 0;
+};
 
 #endif /*IEVENTHANDLER_H_*/

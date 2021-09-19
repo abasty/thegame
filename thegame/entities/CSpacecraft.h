@@ -50,7 +50,7 @@ public:
     SAutoPilot() : activated(false), voice((Engine->timer->getRealTime() & 1) == 0 ? "lucas-fr" : "dolores-en"), target(0), radius(0) {}
 };
 
-class CSpacecraft : public CEntity, implements IEventHandler
+class CSpacecraft : public CEntity, public IEventHandler
 {
 private:
     // Physics data

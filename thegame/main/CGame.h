@@ -13,12 +13,10 @@
 #ifndef GAME_H_
 #define GAME_H_
 
-#include "CppInterface.h"
-
 #include "CEngine.h"
 #include "IEventHandler.h"
 
-class CGame : public CEngine, implements IEventHandler
+class CGame : public CEngine, public IEventHandler
 {
 private:
 

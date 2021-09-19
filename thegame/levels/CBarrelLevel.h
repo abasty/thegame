@@ -29,7 +29,7 @@ using namespace irr::core;
 using namespace irr::scene;
 using namespace irr::video;
 
-class CBarrelLevel : public CLevel, implements IEventHandler
+class CBarrelLevel : public CLevel, public IEventHandler
 {
 private:
     CSpacecraft *_spacecraft;

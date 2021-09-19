@@ -23,7 +23,7 @@ using namespace irr;
 using namespace irr::core;
 using namespace irr::scene;
 
-class CEntity : implements IStepable, public CAnchor
+class CEntity : public IStepable, public CAnchor
 {
 private:
     bool _markedForRemoval;
