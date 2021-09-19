@@ -10,7 +10,6 @@
 
 #include "irrlicht.h"
 
-#include "IEventHandler.h"
 #include "CEngine.h"
 #include "CEntity.h"
 
