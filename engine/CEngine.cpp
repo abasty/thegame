@@ -192,6 +192,7 @@ CEngine::CEngine(int argc, char *argv[])
     {
         _keyBindingIndex[k][0] = KEY_BINDING_NOT_FOUND;
         _keyBindingIndex[k][1] = KEY_BINDING_NOT_FOUND;
+        _keyPressedState[k] = false;
     }
     driver = 0;
     device = 0;
@@ -328,7 +329,16 @@ bool CEngine::dispatchEvent(const SEvent &event)
         s32 key = (s32)event.KeyInput.Key;
         if (key >= 0 && key < (s32)KEY_KEY_CODES_COUNT)
         {
-            s32 idx = _keyBindingIndex[key][event.KeyInput.PressedDown ? 1 : 0];
+            bool pressed = event.KeyInput.PressedDown;
+
+            // Ignore repeated key events while the physical key state does not change.
+            // This avoids flooding the event pipeline when a key is kept pressed.
+            if (_keyPressedState[key] == pressed)
+                return true;
+
+            _keyPressedState[key] = pressed;
+
+            s32 idx = _keyBindingIndex[key][pressed ? 1 : 0];
             if (idx != KEY_BINDING_NOT_FOUND)
             {
                 SEvent mapped;

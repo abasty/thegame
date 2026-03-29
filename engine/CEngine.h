@@ -37,6 +37,7 @@ private:
     };
     array<SKeyBinding> _keyBindings;
     s32 _keyBindingIndex[KEY_KEY_CODES_COUNT][2];
+    bool _keyPressedState[KEY_KEY_CODES_COUNT];
     void _loadKeyBindings(const c8 *filename);
 
 protected:
