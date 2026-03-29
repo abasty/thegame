@@ -85,6 +85,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _userRollLeftRequest(false)
     _targetNode->setMaterialTexture(0, texture);
     _targetNode->setMaterialFlag(video::EMF_LIGHTING, false);
     _targetNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+    _targetNode->getMaterial(0).TextureLayer[0].TextureWrapU = video::ETC_CLAMP;
+    _targetNode->getMaterial(0).TextureLayer[0].TextureWrapV = video::ETC_CLAMP;
     _targetNode->setVisible(false);
 
     // Locked node
@@ -93,6 +95,8 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _userRollLeftRequest(false)
     _lockedNode->setMaterialTexture(0, texture);
     _lockedNode->setMaterialFlag(video::EMF_LIGHTING, false);
     _lockedNode->setMaterialType(video::EMT_TRANSPARENT_ALPHA_CHANNEL);
+    _lockedNode->getMaterial(0).TextureLayer[0].TextureWrapU = video::ETC_CLAMP;
+    _lockedNode->getMaterial(0).TextureLayer[0].TextureWrapV = video::ETC_CLAMP;
     _lockedNode->setVisible(false);
 
     _perturbationTTL = 0;
@@ -302,6 +306,13 @@ void CSpacecraft::updateTargets(u32 t)
 {
     matrix4 M;
     vector3df target;
+
+    // Rotate only the magenta target marker (faster), keep locked red marker static.
+    const f32 spinDeg = (f32)t * 0.90f;
+    core::matrix4 targetTexRot;
+    targetTexRot.setTextureRotationCenter(spinDeg * DEGTORAD);
+    _targetNode->getMaterial(0).getTextureMatrix(0) = targetTexRot;
+    _lockedNode->getMaterial(0).getTextureMatrix(0).makeIdentity();
 
     // Get ship target vector for aiming
     M.setRotationDegrees(_shipNodeXY->getRotation());
