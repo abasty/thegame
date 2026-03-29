@@ -53,27 +53,68 @@ pilotage et retirent des points de vie.
 
 ## Contrôles joueur
 
-Les contrôles visibles dans le code sont les suivants.
+Les entrées sont définies dans `thegame/scripts/controls.lua` via des actions
+sémantiques (et non plus directement avec des keycodes dans chaque classe).
 
-### Depuis l'intro
+### Table des actions (source : controls.lua)
 
-| Action | Touche |
-| --- | --- |
-| Lancer le niveau principal « barrel » | `P` |
-| Lancer le niveau simple de test | `S` |
-| Quitter | `Échap` |
+| Action sémantique | Touche / bouton | Quand la touche est |
+| --- | --- | --- |
+| `game-quit` | `Échap` | appuyée |
+| `game-pause` | `P` | appuyée |
+| `speed-up` | `Z` | appuyée |
+| `speed-stop` | `Z` | relâchée |
+| `speed-down` | `S` | appuyée |
+| `speed-stop` | `S` | relâchée |
+| `weapon-fire` | `Espace` | appuyée |
+| `weapon-stop` | `Espace` | relâchée |
+| `weapon-fire` | Bouton gauche souris | appuyé |
+| `weapon-stop` | Bouton gauche souris | relâché |
+| `target-lock` | Bouton droit souris | appuyé |
+| `cockpit-toggle` | `C` | relâchée |
 
-### Dans le niveau principal
+### Interprétation par contexte
 
-| Action | Touche / bouton |
-| --- | --- |
-| Orienter le vaisseau | Mouvement de la souris |
-| Accélérer vers l'avant | `Flèche haut` |
-| Freiner / réacteur inverse | `Flèche bas` |
-| Tir continu | `Ctrl gauche` ou clic gauche maintenu |
-| Verrouiller la cible visée | Clic droit |
-| Basculer vue cockpit ↔ vue 3ème personne | `C` |
-| Pause | `P` |
+Une même action peut être interprétée différemment selon le niveau actif.
+
+| Contexte | Action | Effet |
+| --- | --- | --- |
+| Intro | `game-pause` (`P`) | Lance le niveau principal (`Barrel`) |
+| Intro | `speed-down` (`S`) | Lance le niveau simple |
+| Niveau Barrel/Simple | `game-pause` (`P`) | Pause / reprise |
+| Vaisseau joueur | `speed-up`, `speed-down`, `speed-stop` | Commande du réacteur |
+| Vaisseau joueur | `weapon-fire`, `weapon-stop` | Tir maintenu / arrêt |
+| Vaisseau joueur | `target-lock` | Verrouillage de cible |
+| Vaisseau joueur | `cockpit-toggle` | Bascule cockpit ↔ troisième personne |
+| Global | `game-quit` | Quitte le jeu |
+
+### Personnaliser les touches
+
+Les contrôles se personnalisent dans `thegame/scripts/controls.lua`.
+
+Format d'une règle :
+
+```lua
+{ key = "KEY_ESCAPE", pressed = true, action = "game-quit" }
+```
+
+Signification des champs :
+
+- `key` : nom de touche/bouton reconnu par le moteur (ex: `KEY_Z`,
+  `KEY_SPACE`, `KEY_LBUTTON`, `KEY_RBUTTON`, `KEY_KEY_C`).
+- `pressed` : `true` quand la touche est enfoncée, `false` au relâchement.
+- `action` : nom sémantique consommé par les handlers C++.
+
+Règles pratiques :
+
+- Éviter les doublons pour un même couple `(key, pressed)` : la dernière règle
+  l'emporte au chargement.
+- La même action peut être utilisée dans plusieurs contextes (intro, niveau,
+  vaisseau), chaque handler décide de son interprétation.
+- Pour le tir maintenu, définir généralement une action d'appui et une action
+  de relâchement (ex: `weapon-fire` / `weapon-stop`).
+
+Après modification, relancer le jeu pour recharger `controls.lua`.
 
 ## Visée, cible et verrouillage
 
@@ -90,8 +131,8 @@ on tire des rafales.
 
 ## Caméra et pilotage
 
-Le vaisseau gère une orientation unique : la souris pilote directement le nez du
-vaisseau. La caméra peut basculer entre deux modes :
+Le vaisseau gère une orientation unique : le mouvement de souris pilote
+directement le nez du vaisseau. La caméra peut basculer entre deux modes :
 
 - **Vue cockpit** : caméra en première personne au centre du vaisseau,
 - **Vue troisième personne** : caméra positionnée derrière et au-dessus du vaisseau.

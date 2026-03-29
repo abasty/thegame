@@ -66,30 +66,50 @@ Le moteur garde aussi une liste d'objets `IEventHandler` enregistrés. Tous les
 événements clavier et souris passent d'abord par ce registre, ce qui permet au
 jeu, au niveau courant et à certaines entités de réagir directement aux entrées.
 
-## Gestion des touches (clavier)
+## Gestion sémantique des entrées (clavier + souris)
 
-Le traitement clavier suit un chemin explicite, toujours dans le même ordre.
+Le moteur ne lit plus les contrôles gameplay directement via des keycodes dans
+chaque classe. Une couche sémantique a été ajoutée entre Irrlicht et les
+handlers du jeu.
 
-1. Irrlicht envoie l'événement à `CCoreEventReceiver::OnEvent()`
+Chemin de traitement :
+
+1. Irrlicht envoie un événement brut à `CCoreEventReceiver::OnEvent()`
    (`engine/CEngine.cpp`).
 2. `OnEvent()` appelle `CEngine::dispatchEvent(event)`.
-3. `dispatchEvent()` parcourt les objets enregistrés via `registerForEvents()`.
-4. Le premier `handleEvent()` qui retourne `true` consomme l'événement.
+3. `dispatchEvent()` transforme l'événement clavier/souris en `EET_USER_EVENT`
+   si une règle correspond dans `scripts/controls.lua`.
+4. `EET_USER_EVENT` transporte l'index de règle (`UserData1`).
+5. Les handlers appellent `Engine->getActionName(event)` pour récupérer
+   l'action sémantique (type `stringc`).
+6. Le premier `handleEvent()` qui retourne `true` consomme l'événement.
 
-Concrètement, les touches sont gérées dans ces classes :
+Détails d'implémentation importants :
 
-- `CGame::handleEvent()` : `Echap` quitte le jeu.
-- `CIntroLevel::handleEvent()` : `P` lance le niveau principal,
-  `S` lance le niveau simple.
-- `CBarrelLevel::handleEvent()` : `P` met en pause / reprend.
-- `CSimpleLevel::handleEvent()` : `P` met en pause / reprend.
+- `CEngine::_loadKeyBindings()` charge les règles Lua au démarrage.
+- Les recherches sont en O(1) via `_keyBindingIndex[KEY_KEY_CODES_COUNT][2]`
+  (code touche + état appuyé/relâché).
+- Les répétitions automatiques clavier sont filtrées via `_keyPressedState[]`.
+- Les boutons souris gauche/droit/milieu sont normalisés comme touches
+  (`KEY_LBUTTON`, `KEY_RBUTTON`, `KEY_MBUTTON`) pour partager la même pipeline.
+- `getActionName()` retourne une `stringc` vide si l'événement n'est pas un
+  `EET_USER_EVENT` valide ou si l'index est hors table.
+
+Répartition actuelle des actions :
+
+- `CGame::handleEvent()` : `game-quit`.
+- `CIntroLevel::handleEvent()` :
+  `game-pause` (démarrer Barrel) et `speed-down` (démarrer Simple).
+- `CBarrelLevel::handleEvent()` : `game-pause`.
+- `CSimpleLevel::handleEvent()` : `game-pause`.
 - `CSpacecraft::handleEvent()` :
-  `Ctrl gauche` tir, `Flèche haut/bas` poussée,
-  `C` bascule cockpit <-> troisième personne.
+  `speed-up`, `speed-down`, `speed-stop`,
+  `weapon-fire`, `weapon-stop`,
+  `target-lock`, `cockpit-toggle`.
 
-`engine/CLevel.cpp` ne contient pas de mapping clavier direct : le niveau
-abstrait gère la simulation, tandis que les classes concrètes de niveau et les
-entités branchées sur les événements gèrent les entrées utilisateur.
+`engine/CLevel.cpp` ne contient toujours pas de mapping direct : le niveau
+abstrait gère la simulation, tandis que les niveaux concrets et entités
+interprètent les actions sémantiques selon leur contexte.
 
 ## Rôle de CGame
 
@@ -198,6 +218,7 @@ Responsabilités principales :
 Cycle de fonctionnement :
 
 1. `handleEvent()` transforme clavier/souris en intentions.
+  (via actions sémantiques issues de `controls.lua`)
 2. `getInstructions()` convertit ces intentions en commandes de pilotage.
 3. `beforeStep()` applique rotation et poussée avant la physique.
 4. `step()` met à jour caméra, visée, cibles et tir après la physique.
