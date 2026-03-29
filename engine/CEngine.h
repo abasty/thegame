@@ -15,6 +15,7 @@
 #include "irrlicht.h"
 #include "irrKlang.h"
 #include "ode/ode.h"
+#include <lua.h>
 
 #include "CLevel.h"
 #include "IEventHandler.h"
@@ -38,7 +39,9 @@ private:
     array<SKeyBinding> _keyBindings;
     s32 _keyBindingIndex[KEY_KEY_CODES_COUNT][2];
     bool _keyPressedState[KEY_KEY_CODES_COUNT];
+    lua_State *_luaControls;
     void _loadKeyBindings(const c8 *filename);
+    void _loadControlsSection(const c8 *sectionName);
 
 protected:
     bool isRunning;
@@ -73,6 +76,8 @@ public:
     void unRegisterForEvents(IEventHandler *eventHandler);
     bool dispatchEvent(const SEvent &event);
     core::stringc getActionName(const SEvent &event) const;
+    void clearControlsConfig();
+    void loadControlsSection(const c8 *sectionName);
 
     void say2D(const c8 *voice, const c8 *textID);
 };

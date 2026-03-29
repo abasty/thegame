@@ -23,6 +23,7 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _userRollLeftRequest(false)
     CLuaContext config("scripts/CSpacecraft");
 
     Engine->registerForEvents(this);
+    Engine->loadControlsSection("spacecraft");
     _cursorControl = Engine->device->getCursorControl();
     _cursorControl->setPosition(0.5f, 0.5f);
     mousePosition = _cursorControl->getRelativePosition();

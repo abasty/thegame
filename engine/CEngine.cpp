@@ -197,6 +197,7 @@ CEngine::CEngine(int argc, char *argv[])
         _keyBindingIndex[k][1] = KEY_BINDING_NOT_FOUND;
         _keyPressedState[k] = false;
     }
+    _luaControls = nullptr;
     driver = 0;
     device = 0;
     scene = 0;
@@ -300,6 +301,8 @@ CEngine::CEngine(int argc, char *argv[])
 
 CEngine::~CEngine()
 {
+    if (_luaControls)
+        lua_close(_luaControls);
     device->closeDevice();
     device->drop();
     sound->drop();
@@ -417,12 +420,9 @@ stringc CEngine::getActionName(const SEvent &event) const
 
 void CEngine::_loadKeyBindings(const c8 *filename)
 {
-    _keyBindings.clear();
-    for (u32 k = 0; k < KEY_KEY_CODES_COUNT; k++)
-    {
-        _keyBindingIndex[k][0] = KEY_BINDING_NOT_FOUND;
-        _keyBindingIndex[k][1] = KEY_BINDING_NOT_FOUND;
-    }
+    // Load and compile controls.lua once, keep state in _luaControls
+    if (_luaControls)
+        lua_close(_luaControls);
 
     io::IReadFile *file = fileSystem->createAndOpenFile(filename);
     if (!file)
@@ -437,39 +437,55 @@ void CEngine::_loadKeyBindings(const c8 *filename)
     buf[size] = '\0';
     file->drop();
 
-    lua_State *L = luaL_newstate();
-    luaL_openlibs(L);
+    _luaControls = luaL_newstate();
+    luaL_openlibs(_luaControls);
 
-    if (luaL_dostring(L, buf) != 0)
+    if (luaL_dostring(_luaControls, buf) != 0)
     {
-        device->getLogger()->log("Error in controls config", lua_tostring(L, -1), ELL_ERROR);
+        device->getLogger()->log("Error in controls config", lua_tostring(_luaControls, -1), ELL_ERROR);
         delete[] buf;
-        lua_close(L);
+        lua_close(_luaControls);
+        _luaControls = nullptr;
         return;
     }
     delete[] buf;
+}
 
-    lua_getglobal(L, "controls");
-    if (!lua_istable(L, -1))
+void CEngine::_loadControlsSection(const c8 *sectionName)
+{
+    if (!_luaControls)
+        return;
+
+    lua_getglobal(_luaControls, "controls_sections");
+    if (!lua_istable(_luaControls, -1))
     {
-        device->getLogger()->log("controls.lua: \"controls\" table not found", filename, ELL_WARNING);
-        lua_close(L);
+        device->getLogger()->log("controls.lua: \"controls_sections\" table not found", "", ELL_WARNING);
+        lua_pop(_luaControls, 1);
         return;
     }
 
-    int len = (int)luaL_len(L, -1);
+    const c8 *requestedSection = (sectionName && sectionName[0] != '\0') ? sectionName : "global";
+    lua_getfield(_luaControls, -1, requestedSection);
+    if (!lua_istable(_luaControls, -1))
+    {
+        device->getLogger()->log("controls.lua: section not found", requestedSection, ELL_WARNING);
+        lua_pop(_luaControls, 2);
+        return;
+    }
+
+    int len = (int)luaL_len(_luaControls, -1);
     for (int i = 1; i <= len; i++)
     {
-        lua_rawgeti(L, -1, i);
-        if (!lua_istable(L, -1)) { lua_pop(L, 1); continue; }
+        lua_rawgeti(_luaControls, -1, i);
+        if (!lua_istable(_luaControls, -1)) { lua_pop(_luaControls, 1); continue; }
 
-        lua_getfield(L, -1, "key");
-        lua_getfield(L, -2, "pressed");
-        lua_getfield(L, -3, "action");
+        lua_getfield(_luaControls, -1, "key");
+        lua_getfield(_luaControls, -2, "pressed");
+        lua_getfield(_luaControls, -3, "action");
 
-        const char *keyName = lua_tostring(L, -3);
-        bool pressed        = lua_toboolean(L, -2) != 0;
-        const char *action  = lua_tostring(L, -1);
+        const char *keyName = lua_tostring(_luaControls, -3);
+        bool pressed        = lua_toboolean(_luaControls, -2) != 0;
+        const char *action  = lua_tostring(_luaControls, -1);
 
         if (keyName && action)
         {
@@ -482,7 +498,6 @@ void CEngine::_loadKeyBindings(const c8 *filename)
                 b.action      = action;
                 _keyBindings.push_back(b);
 
-                // O(1) dispatch lookup: keyCode + pressed state -> rule index.
                 s32 slot = pressed ? 1 : 0;
                 s32 idx = (s32)_keyBindings.size() - 1;
                 _keyBindingIndex[(u32)code][slot] = idx;
@@ -493,10 +508,26 @@ void CEngine::_loadKeyBindings(const c8 *filename)
             }
         }
 
-        lua_pop(L, 4); // action, pressed, key, controls[i]
+        lua_pop(_luaControls, 4);
     }
 
-    lua_close(L);
+    lua_pop(_luaControls, 2);
+}
+
+void CEngine::clearControlsConfig()
+{
+    _keyBindings.clear();
+    for (u32 k = 0; k < KEY_KEY_CODES_COUNT; k++)
+    {
+        _keyBindingIndex[k][0] = KEY_BINDING_NOT_FOUND;
+        _keyBindingIndex[k][1] = KEY_BINDING_NOT_FOUND;
+        _keyPressedState[k] = false;
+    }
+}
+
+void CEngine::loadControlsSection(const c8 *sectionName)
+{
+    _loadControlsSection(sectionName);
 }
 
 void CEngine::enterLevel(CLevel *level)

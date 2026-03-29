@@ -28,6 +28,7 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     CLuaContext config("scripts/CBarrelLevel");
 
     Engine->registerForEvents(this);
+    Engine->loadControlsSection("level");
 
     Engine->device->getCursorControl()->setVisible(false);
 
@@ -106,7 +107,7 @@ bool CBarrelLevel::handleEvent(const SEvent &event)
     if (event.EventType == EET_USER_EVENT)
     {
         stringc action = Engine->getActionName(event);
-        if (action == "game-pause")
+        if (action == "pause-toggle")
         {
             if (Engine->timer->isStopped())
                 Engine->timer->start();
