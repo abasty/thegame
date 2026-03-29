@@ -1,0 +1,29 @@
+-- Key bindings configuration for The Game.
+-- Each entry maps a key event (key name + pressed state) to a semantic action string.
+--
+--   key     : name of the key (from Irrlicht's EKEY_CODE enum, e.g. "KEY_UP")
+--   pressed : true = key pressed down, false = key released
+--   action  : semantic action string dispatched as a user event to handlers
+--
+-- Supported key names follow the EKEY_CODE enum convention:
+--   letters     : KEY_KEY_A .. KEY_KEY_Z
+--   digits      : KEY_KEY_0 .. KEY_KEY_9
+--   arrows      : KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT
+--   modifiers   : KEY_LCONTROL, KEY_RCONTROL, KEY_LSHIFT, KEY_RSHIFT, KEY_LMENU, KEY_RMENU
+--   special     : KEY_SPACE, KEY_ESCAPE, KEY_RETURN, KEY_TAB, KEY_BACK
+--   navigations : KEY_HOME, KEY_END, KEY_PRIOR, KEY_NEXT, KEY_INSERT, KEY_DELETE
+--   function    : KEY_F1 .. KEY_F24
+--   numpad      : KEY_NUMPAD0 .. KEY_NUMPAD9
+
+controls = {
+    -- Reactor throttle
+    { key = "KEY_Z",       pressed = true,  action = "speed-up"       },
+    { key = "KEY_Z",       pressed = false, action = "speed-stop"     },
+    { key = "KEY_S",     pressed = true,  action = "speed-down"     },
+    { key = "KEY_S",     pressed = false, action = "speed-stop"     },
+    -- Weapon
+    { key = "KEY_SPACE", pressed = true,  action = "weapon-fire"    },
+    { key = "KEY_SPACE", pressed = false, action = "weapon-stop"    },
+    -- Camera
+    { key = "KEY_KEY_C",    pressed = false, action = "cockpit-toggle" },
+}

@@ -141,26 +141,40 @@ bool CSpacecraft::handleEvent(const SEvent &event)
 
     switch (event.EventType)
     {
-    case EET_KEY_INPUT_EVENT:
+    case EET_USER_EVENT:
     {
-        if (event.KeyInput.Key == KEY_LCONTROL)
+        const c8 *raw = Engine->getActionName(event);
+        if (!raw) return false;
+        stringc action(raw);
+
+        if (action == "speed-up")
         {
-            _userWeaponRequest = event.KeyInput.PressedDown;
+            _userReactorRequest = 1.0f;
             return true;
         }
-        else if (event.KeyInput.Key == KEY_UP)
+        else if (action == "speed-down")
         {
-            event.KeyInput.PressedDown ? _userReactorRequest = 1.0f : _userReactorRequest = 0.0f;
+            _userReactorRequest = -1.0f;
             return true;
         }
-        else if (event.KeyInput.Key == KEY_DOWN)
+        else if (action == "speed-stop")
         {
-            event.KeyInput.PressedDown ? _userReactorRequest = -1.0f : _userReactorRequest = 0.0f;
+            _userReactorRequest = 0.0f;
             return true;
         }
-        else if (event.KeyInput.Key == KEY_KEY_C && event.KeyInput.PressedDown)
+        else if (action == "cockpit-toggle")
         {
             _cameraInCockpit = !_cameraInCockpit;
+            return true;
+        }
+        else if (action == "weapon-fire")
+        {
+            _userWeaponRequest = true;
+            return true;
+        }
+        else if (action == "weapon-stop")
+        {
+            _userWeaponRequest = false;
             return true;
         }
         return false;

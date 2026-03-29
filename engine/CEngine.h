@@ -27,6 +27,17 @@ class CEngine
 {
 private:
     list<IEventHandler *> eventHandlerList;
+    static const s32 KEY_BINDING_NOT_FOUND = -1;
+
+    struct SKeyBinding
+    {
+        EKEY_CODE    keyCode;
+        bool         pressedDown;
+        core::stringc action;
+    };
+    array<SKeyBinding> _keyBindings;
+    s32 _keyBindingIndex[KEY_KEY_CODES_COUNT][2];
+    void _loadKeyBindings(const c8 *filename);
 
 protected:
     bool isRunning;
@@ -60,6 +71,7 @@ public:
     void registerForEvents(IEventHandler *eventHandler);
     void unRegisterForEvents(IEventHandler *eventHandler);
     bool dispatchEvent(const SEvent &event);
+    const c8 *getActionName(const SEvent &event) const;
 
     void say2D(const c8 *voice, const c8 *textID);
 };
