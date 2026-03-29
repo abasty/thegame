@@ -25,6 +25,11 @@ controls = {
     { key = "KEY_Z",       pressed = false, action = "speed-stop"     },
     { key = "KEY_S",       pressed = true,  action = "speed-down"     },
     { key = "KEY_S",       pressed = false, action = "speed-stop"     },
+    -- Roulis (axe avant du vaisseau)
+    { key = "KEY_A",       pressed = true,  action = "roll-left-start"  },
+    { key = "KEY_A",       pressed = false, action = "roll-left-stop"   },
+    { key = "KEY_E",       pressed = true,  action = "roll-right-start" },
+    { key = "KEY_E",       pressed = false, action = "roll-right-stop"  },
     -- Armement
     { key = "KEY_SPACE",   pressed = true,  action = "weapon-fire"    },
     { key = "KEY_SPACE",   pressed = false, action = "weapon-stop"    },

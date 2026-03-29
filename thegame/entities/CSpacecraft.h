@@ -31,8 +31,9 @@ struct SSpacecraftInstructions
 {
     vector2df xyShip;
     f32 reactor;
+    f32 roll;
 
-    SSpacecraftInstructions() : xyShip(0), reactor(0){};
+    SSpacecraftInstructions() : xyShip(0), reactor(0), roll(0){};
 };
 
 class CSpacecraft : public CEntity, public IEventHandler
@@ -53,6 +54,8 @@ private:
     // user input
     bool _userWeaponRequest;
     f32 _userReactorRequest;
+    bool _userRollLeftRequest;
+    bool _userRollRightRequest;
 
     // Some local variables to handle time
     u32 _perturbationTTL;

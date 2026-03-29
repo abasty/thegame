@@ -18,7 +18,7 @@
 using namespace irr;
 using namespace irr::core;
 
-CSpacecraft::CSpacecraft() : _userReactorRequest(0), _cameraInCockpit(false), _sayBuffer(0), _sayTime(0), velocity(52), healthPoints(100)
+CSpacecraft::CSpacecraft() : _userReactorRequest(0), _userRollLeftRequest(false), _userRollRightRequest(false), _cameraInCockpit(false), _sayBuffer(0), _sayTime(0), velocity(52), healthPoints(100)
 {
     CLuaContext config("scripts/CSpacecraft");
 
@@ -159,6 +159,26 @@ bool CSpacecraft::handleEvent(const SEvent &event)
         else if (action == "speed-stop")
         {
             _userReactorRequest = 0.0f;
+            return true;
+        }
+        else if (action == "roll-left-start")
+        {
+            _userRollLeftRequest = true;
+            return true;
+        }
+        else if (action == "roll-left-stop")
+        {
+            _userRollLeftRequest = false;
+            return true;
+        }
+        else if (action == "roll-right-start")
+        {
+            _userRollRightRequest = true;
+            return true;
+        }
+        else if (action == "roll-right-stop")
+        {
+            _userRollRightRequest = false;
             return true;
         }
         else if (action == "cockpit-toggle")
@@ -320,7 +340,7 @@ void CSpacecraft::useWeapon()
     updateShipNodes();
 
     // Absolute position and rotation of the ship
-    matrix4 M = _shipNodeXY->getAbsoluteTransformation();
+    matrix4 M = _shipNodeZ->getAbsoluteTransformation();
 
     // relative laser gun positions
     vector3df p1(20, 0, 0);
@@ -368,10 +388,10 @@ void CSpacecraft::useWeapon()
 
 void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions &instructions)
 {
-    vector3df r;
-
     // Rotation to apply to the ship node
-    r = vector3df(instructions.xyShip.X * _rotateSpeedInDegreesByFrame, instructions.xyShip.Y * _rotateSpeedInDegreesByFrame, 0);
+    vector3df r(instructions.xyShip.X * _rotateSpeedInDegreesByFrame,
+                instructions.xyShip.Y * _rotateSpeedInDegreesByFrame,
+                0);
 
     // Apply perturbation if needed (e.g., from collision)
     if (t >= _perturbationTTL)
@@ -385,6 +405,8 @@ void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions
 
     // Apply XY rotation to ship node
     rotateNode(_shipNodeXY, r);
+    // Apply roll around forward direction (local Z axis)
+    rotateNode(_shipNodeZ, vector3df(0, 0, instructions.roll * _rotateSpeedInDegreesByFrame));
 
     updateShipNodes(); // Needed because manageTorquesAndAngularVelocity() has changed rotations
 }
@@ -572,8 +594,19 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions &instructions)
 {
     // Get control from mouse / keyboard
     // Always pilot the ship directly (no separate aim/pivot mode)
-    instructions.xyShip = vector2df((mousePosition.Y - 0.5f) * 2, (mousePosition.X - 0.5f) * 2);
+    const f32 mousePitch = (mousePosition.Y - 0.5f) * 2.0f;
+    const f32 mouseYaw   = (mousePosition.X - 0.5f) * 2.0f;
+
+    // Cancel visual roll in controls: keep mouse directions stable on screen.
+    const f32 rollRad = _shipNodeZ->getRotation().Z * DEGTORAD;
+    const f32 c = cosf(rollRad);
+    const f32 s = sinf(rollRad);
+
+    instructions.xyShip = vector2df(mousePitch * c - mouseYaw * s,
+                                    mousePitch * s + mouseYaw * c);
     instructions.reactor = _userReactorRequest;
+    // A = anti-horaire, E = horaire
+    instructions.roll = (_userRollLeftRequest ? 1.0f : 0.0f) - (_userRollRightRequest ? 1.0f : 0.0f);
 }
 
 void CSpacecraft::beforeStep(u32 t)

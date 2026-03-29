@@ -71,6 +71,10 @@ sémantiques (et non plus directement avec des keycodes dans chaque classe).
 | `weapon-fire` | Bouton gauche souris | appuyé |
 | `weapon-stop` | Bouton gauche souris | relâché |
 | `target-lock` | Bouton droit souris | appuyé |
+| `roll-left-start` | `A` | appuyée |
+| `roll-left-stop` | `A` | relâchée |
+| `roll-right-start` | `E` | appuyée |
+| `roll-right-stop` | `E` | relâchée |
 | `cockpit-toggle` | `C` | relâchée |
 
 ### Interprétation par contexte
@@ -85,6 +89,8 @@ Une même action peut être interprétée différemment selon le niveau actif.
 | Vaisseau joueur | `speed-up`, `speed-down`, `speed-stop` | Commande du réacteur |
 | Vaisseau joueur | `weapon-fire`, `weapon-stop` | Tir maintenu / arrêt |
 | Vaisseau joueur | `target-lock` | Verrouillage de cible |
+| Vaisseau joueur | `roll-left-start`, `roll-left-stop` | Roulis anti-horaire |
+| Vaisseau joueur | `roll-right-start`, `roll-right-stop` | Roulis horaire |
 | Vaisseau joueur | `cockpit-toggle` | Bascule cockpit ↔ troisième personne |
 | Global | `game-quit` | Quitte le jeu |
 
