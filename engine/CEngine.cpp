@@ -92,6 +92,9 @@ static EKEY_CODE _parseKeyCode(const c8 *name)
         { "KEY_DELETE",    KEY_DELETE    },
         { "KEY_CAPITAL",   KEY_CAPITAL   },
         { "KEY_PAUSE",     KEY_PAUSE     },
+        { "KEY_LBUTTON",   KEY_LBUTTON   },
+        { "KEY_RBUTTON",   KEY_RBUTTON   },
+        { "KEY_MBUTTON",   KEY_MBUTTON   },
         { nullptr,         KEY_NONE      },
     };
     for (int i = 0; table[i].name; i++)
@@ -321,8 +324,48 @@ void CEngine::unRegisterForEvents(IEventHandler *eventHandler)
     }
 }
 
+// Helper: extract (keycode, pressed) from a mouse button event; returns KEY_NONE if not a button event.
+static EKEY_CODE _mouseButtonKey(const SEvent &event, bool &pressed)
+{
+    if (event.EventType != EET_MOUSE_INPUT_EVENT) return KEY_NONE;
+    switch (event.MouseInput.Event)
+    {
+    case EMIE_LMOUSE_PRESSED_DOWN: pressed = true;  return KEY_LBUTTON;
+    case EMIE_LMOUSE_LEFT_UP:      pressed = false; return KEY_LBUTTON;
+    case EMIE_RMOUSE_PRESSED_DOWN: pressed = true;  return KEY_RBUTTON;
+    case EMIE_RMOUSE_LEFT_UP:      pressed = false; return KEY_RBUTTON;
+    case EMIE_MMOUSE_PRESSED_DOWN: pressed = true;  return KEY_MBUTTON;
+    case EMIE_MMOUSE_LEFT_UP:      pressed = false; return KEY_MBUTTON;
+    default: return KEY_NONE;
+    }
+}
+
 bool CEngine::dispatchEvent(const SEvent &event)
 {
+    // Mouse buttons are treated like key bindings via KEY_LBUTTON / KEY_RBUTTON / KEY_MBUTTON.
+    if (event.EventType == EET_MOUSE_INPUT_EVENT && !_keyBindings.empty())
+    {
+        bool pressed = false;
+        EKEY_CODE mouseKey = _mouseButtonKey(event, pressed);
+        if (mouseKey != KEY_NONE)
+        {
+            s32 idx = _keyBindingIndex[(s32)mouseKey][pressed ? 1 : 0];
+            if (idx != KEY_BINDING_NOT_FOUND)
+            {
+                SEvent mapped;
+                mapped.EventType          = EET_USER_EVENT;
+                mapped.UserEvent.UserData1 = idx;
+                mapped.UserEvent.UserData2 = 0;
+
+                bool handled = false;
+                for (list<IEventHandler *>::Iterator j = eventHandlerList.begin(); j != eventHandlerList.end(); j++)
+                    if ((handled = (*j)->handleEvent(mapped)))
+                        break;
+                return handled;
+            }
+        }
+    }
+
     // If the key event matches a semantic binding, dispatch a user event instead.
     if (event.EventType == EET_KEY_INPUT_EVENT && !_keyBindings.empty())
     {

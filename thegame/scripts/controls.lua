@@ -22,8 +22,12 @@ controls = {
     { key = "KEY_S",     pressed = true,  action = "speed-down"     },
     { key = "KEY_S",     pressed = false, action = "speed-stop"     },
     -- Weapon
-    { key = "KEY_SPACE", pressed = true,  action = "weapon-fire"    },
-    { key = "KEY_SPACE", pressed = false, action = "weapon-stop"    },
+    { key = "KEY_SPACE",   pressed = true,  action = "weapon-fire"    },
+    { key = "KEY_SPACE",   pressed = false, action = "weapon-stop"    },
+    { key = "KEY_LBUTTON", pressed = true,  action = "weapon-fire"    },
+    { key = "KEY_LBUTTON", pressed = false, action = "weapon-stop"    },
+    -- Target lock
+    { key = "KEY_RBUTTON", pressed = true,  action = "target-lock"    },
     -- Camera
-    { key = "KEY_KEY_C",    pressed = false, action = "cockpit-toggle" },
+    { key = "KEY_KEY_C",   pressed = false, action = "cockpit-toggle" },
 }

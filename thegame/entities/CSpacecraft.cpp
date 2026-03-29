@@ -177,6 +177,16 @@ bool CSpacecraft::handleEvent(const SEvent &event)
             _userWeaponRequest = false;
             return true;
         }
+        else if (action == "target-lock")
+        {
+            if (_targetEntity.getLink() != 0)
+            {
+                _lockedEntity.setLink(_targetEntity.getLink());
+                if (_lockedEntity.getLink())
+                    say("targetlocked");
+            }
+            return true;
+        }
         return false;
     }
 
@@ -185,18 +195,6 @@ bool CSpacecraft::handleEvent(const SEvent &event)
         if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
         {
             mousePosition = _cursorControl->getRelativePosition();
-            return true;
-        }
-        else if (event.MouseInput.Event == EMIE_RMOUSE_PRESSED_DOWN && _targetEntity.getLink() != 0)
-        {
-            _lockedEntity.setLink(_targetEntity.getLink());
-            if (_lockedEntity.getLink())
-                say("targetlocked");
-            return true;
-        }
-        else if (event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN || event.MouseInput.Event == EMIE_LMOUSE_LEFT_UP)
-        {
-            _userWeaponRequest = event.MouseInput.Event == EMIE_LMOUSE_PRESSED_DOWN;
             return true;
         }
         return false;
