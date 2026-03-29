@@ -35,9 +35,10 @@ CGame::~CGame()
 
 bool CGame::handleEvent(const SEvent &event)
 {
-    if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.PressedDown)
+    if (event.EventType == EET_USER_EVENT)
     {
-        if (event.KeyInput.Key == 27)
+        stringc action = Engine->getActionName(event);
+        if (action == "quit")
         {
             exitLoop(ES_STOP);
             return true;

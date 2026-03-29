@@ -30,24 +30,10 @@ using namespace irr::video;
 struct SSpacecraftInstructions
 {
     vector2df xyShip;
-    vector2df xyAim;
     f32 reactor;
+    f32 roll;
 
-    SSpacecraftInstructions() : xyShip(0), xyAim(0), reactor(0){};
-};
-
-struct SAutoPilot
-{
-private:
-public:
-    bool activated;
-    const char *voice;
-    CLink goalEntity;
-    vector3df target;
-    f32 radius;
-
-    //	SAutoPilot() : activated(false), voice("dolores-en"), target(0), radius(0) {}
-    SAutoPilot() : activated(false), voice((Engine->timer->getRealTime() & 1) == 0 ? "lucas-fr" : "dolores-en"), target(0), radius(0) {}
+    SSpacecraftInstructions() : xyShip(0), reactor(0), roll(0){};
 };
 
 class CSpacecraft : public CEntity, public IEventHandler
@@ -62,29 +48,26 @@ private:
     CLink _targetEntity;
     CLink _lockedEntity;
 
-    // auto pilot data
-    SAutoPilot _autoPilot;
-
     // engine access to mouse
     gui::ICursorControl *_cursorControl;
 
     // user input
     bool _userWeaponRequest;
     f32 _userReactorRequest;
+    bool _userRollLeftRequest;
+    bool _userRollRightRequest;
 
     // Some local variables to handle time
     u32 _perturbationTTL;
     u32 _weaponLastTime;
 
-    // Camera modes
-    bool _cameraForShip;
+    // Camera mode (cockpit or third person)
     bool _cameraInCockpit;
 
     // a pseudo-random generator
     CRandomGenerator _random;
 
     // irrlicht nodes. The entity node defines only the position of the spacecraft (empty node)
-    ISceneNode *_aimNode;    // The aim node that defines the rotation of the aim (empty node)
     ISceneNode *_shipNodeXY; // The ship node that defines XY rotation (empty node), i.e the direction
     ISceneNode *_shipNodeZ;  // The ship node that defines defines the BBOX and visual of the ship, also defines the Z rotation
     ICameraSceneNode *_cameraNode;

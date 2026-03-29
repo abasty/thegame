@@ -13,6 +13,7 @@
 CIntroLevel::CIntroLevel()
 {
     Engine->registerForEvents(this);
+    Engine->loadControlsSection("intro");
 
     _menu = Engine->driver->getTexture("media/menu/menu.png");
     _back = Engine->driver->getTexture("media/images/M42.jpeg");
@@ -25,14 +26,18 @@ CIntroLevel::~CIntroLevel()
 
 bool CIntroLevel::handleEvent(const SEvent &event)
 {
-    if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.PressedDown)
+    if (event.EventType == EET_USER_EVENT)
     {
-        if (event.KeyInput.Key == 'P')
+        stringc action = Engine->getActionName(event);
+        if (action == "") return false;
+        // P: lancer le mode Barrel
+        if (action == "menu-start-barrel")
         {
             Engine->exitLoop(CGame::ES_BARREL);
             return true;
         }
-        if (event.KeyInput.Key == 'S')
+        // S: lancer le mode Simple
+        if (action == "menu-start-simple")
         {
             Engine->exitLoop(CGame::ES_SIMPLE);
             return true;

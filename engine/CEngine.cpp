@@ -18,11 +18,92 @@
 
 #include "CEngine.h"
 #include "CEntity.h"
+#include "CLuaContext.h"
 
 using namespace irr;
 using namespace irr::scene;
 
 CEngine *Engine = NULL;
+
+// ---------------------------------------------------------------------------
+// Helper: resolve a key-name string (e.g. "KEY_UP") to its EKEY_CODE value.
+// Handles letters (KEY_KEY_A..Z), digits (KEY_KEY_0..9), function keys
+// (KEY_F1..F24), numpad (KEY_NUMPAD0..9), and a table of special keys.
+// ---------------------------------------------------------------------------
+static EKEY_CODE _parseKeyCode(const c8 *name)
+{
+    if (!name) return KEY_NONE;
+
+    // Short aliases: KEY_C / KEY_0
+    if (strncmp(name, "KEY_", 4) == 0 && name[4] != '\0' && name[5] == '\0')
+    {
+        char c = name[4];
+        if (c >= 'A' && c <= 'Z') return (EKEY_CODE)c;
+        if (c >= '0' && c <= '9') return (EKEY_CODE)c;
+    }
+
+    // Letters and digits: KEY_KEY_X codes match the ASCII value of X
+    if (strncmp(name, "KEY_KEY_", 8) == 0 && name[8] != '\0' && name[9] == '\0')
+    {
+        char c = name[8];
+        if (c >= 'A' && c <= 'Z') return (EKEY_CODE)c;
+        if (c >= '0' && c <= '9') return (EKEY_CODE)c;
+    }
+
+    // Function keys KEY_F1 .. KEY_F24
+    if (strncmp(name, "KEY_F", 5) == 0 && name[5] != '\0')
+    {
+        int n = atoi(name + 5);
+        if (n >= 1 && n <= 24) return (EKEY_CODE)(KEY_F1 + (n - 1));
+    }
+
+    // Numpad KEY_NUMPAD0 .. KEY_NUMPAD9
+    if (strncmp(name, "KEY_NUMPAD", 10) == 0 && name[10] != '\0' && name[11] == '\0')
+    {
+        char c = name[10];
+        if (c >= '0' && c <= '9') return (EKEY_CODE)(KEY_NUMPAD0 + (c - '0'));
+    }
+
+    // Lookup table for special keys
+    static const struct { const c8 *name; EKEY_CODE code; } table[] = {
+        { "KEY_UP",        KEY_UP        },
+        { "KEY_DOWN",      KEY_DOWN      },
+        { "KEY_LEFT",      KEY_LEFT      },
+        { "KEY_RIGHT",     KEY_RIGHT     },
+        { "KEY_SPACE",     KEY_SPACE     },
+        { "KEY_ESCAPE",    KEY_ESCAPE    },
+        { "KEY_RETURN",    KEY_RETURN    },
+        { "KEY_TAB",       KEY_TAB       },
+        { "KEY_BACK",      KEY_BACK      },
+        { "KEY_SHIFT",     KEY_SHIFT     },
+        { "KEY_LSHIFT",    KEY_LSHIFT    },
+        { "KEY_RSHIFT",    KEY_RSHIFT    },
+        { "KEY_CONTROL",   KEY_CONTROL   },
+        { "KEY_LCONTROL",  KEY_LCONTROL  },
+        { "KEY_RCONTROL",  KEY_RCONTROL  },
+        { "KEY_MENU",      KEY_MENU      },
+        { "KEY_LMENU",     KEY_LMENU     },
+        { "KEY_RMENU",     KEY_RMENU     },
+        { "KEY_PRIOR",     KEY_PRIOR     },
+        { "KEY_NEXT",      KEY_NEXT      },
+        { "KEY_END",       KEY_END       },
+        { "KEY_HOME",      KEY_HOME      },
+        { "KEY_INSERT",    KEY_INSERT    },
+        { "KEY_DELETE",    KEY_DELETE    },
+        { "KEY_CAPITAL",   KEY_CAPITAL   },
+        { "KEY_PAUSE",     KEY_PAUSE     },
+        { "KEY_LBUTTON",   KEY_LBUTTON   },
+        { "KEY_RBUTTON",   KEY_RBUTTON   },
+        { "KEY_MBUTTON",   KEY_MBUTTON   },
+        { nullptr,         KEY_NONE      },
+    };
+    for (int i = 0; table[i].name; i++)
+        if (strcmp(name, table[i].name) == 0)
+            return table[i].code;
+
+    return KEY_NONE;
+}
+// ---------------------------------------------------------------------------
 
 class CCoreEventReceiver : public IEventReceiver
 {
@@ -110,6 +191,13 @@ CEngine::CEngine(int argc, char *argv[])
     int option_index;
 
     Engine = this;
+    for (u32 k = 0; k < KEY_KEY_CODES_COUNT; k++)
+    {
+        _keyBindingIndex[k][0] = KEY_BINDING_NOT_FOUND;
+        _keyBindingIndex[k][1] = KEY_BINDING_NOT_FOUND;
+        _keyPressedState[k] = false;
+    }
+    _luaControls = nullptr;
     driver = 0;
     device = 0;
     scene = 0;
@@ -206,11 +294,15 @@ CEngine::CEngine(int argc, char *argv[])
 
     nextFrameTime = timer->getRealTime();
 
+    _loadKeyBindings("scripts/controls.lua");
+
     //	init(timer->getTime());
 }
 
 CEngine::~CEngine()
 {
+    if (_luaControls)
+        lua_close(_luaControls);
     device->closeDevice();
     device->drop();
     sound->drop();
@@ -235,13 +327,207 @@ void CEngine::unRegisterForEvents(IEventHandler *eventHandler)
     }
 }
 
+// Helper: extract (keycode, pressed) from a mouse button event; returns KEY_NONE if not a button event.
+static EKEY_CODE _mouseButtonKey(const SEvent &event, bool &pressed)
+{
+    if (event.EventType != EET_MOUSE_INPUT_EVENT) return KEY_NONE;
+    switch (event.MouseInput.Event)
+    {
+    case EMIE_LMOUSE_PRESSED_DOWN: pressed = true;  return KEY_LBUTTON;
+    case EMIE_LMOUSE_LEFT_UP:      pressed = false; return KEY_LBUTTON;
+    case EMIE_RMOUSE_PRESSED_DOWN: pressed = true;  return KEY_RBUTTON;
+    case EMIE_RMOUSE_LEFT_UP:      pressed = false; return KEY_RBUTTON;
+    case EMIE_MMOUSE_PRESSED_DOWN: pressed = true;  return KEY_MBUTTON;
+    case EMIE_MMOUSE_LEFT_UP:      pressed = false; return KEY_MBUTTON;
+    default: return KEY_NONE;
+    }
+}
+
 bool CEngine::dispatchEvent(const SEvent &event)
 {
+    // Mouse buttons are treated like key bindings via KEY_LBUTTON / KEY_RBUTTON / KEY_MBUTTON.
+    if (event.EventType == EET_MOUSE_INPUT_EVENT && !_keyBindings.empty())
+    {
+        bool pressed = false;
+        EKEY_CODE mouseKey = _mouseButtonKey(event, pressed);
+        if (mouseKey != KEY_NONE)
+        {
+            s32 idx = _keyBindingIndex[(s32)mouseKey][pressed ? 1 : 0];
+            if (idx != KEY_BINDING_NOT_FOUND)
+            {
+                SEvent mapped;
+                mapped.EventType          = EET_USER_EVENT;
+                mapped.UserEvent.UserData1 = idx;
+                mapped.UserEvent.UserData2 = 0;
+
+                bool handled = false;
+                for (list<IEventHandler *>::Iterator j = eventHandlerList.begin(); j != eventHandlerList.end(); j++)
+                    if ((handled = (*j)->handleEvent(mapped)))
+                        break;
+                return handled;
+            }
+        }
+    }
+
+    // If the key event matches a semantic binding, dispatch a user event instead.
+    if (event.EventType == EET_KEY_INPUT_EVENT && !_keyBindings.empty())
+    {
+        s32 key = (s32)event.KeyInput.Key;
+        if (key >= 0 && key < (s32)KEY_KEY_CODES_COUNT)
+        {
+            bool pressed = event.KeyInput.PressedDown;
+
+            // Ignore repeated key events while the physical key state does not change.
+            // This avoids flooding the event pipeline when a key is kept pressed.
+            if (_keyPressedState[key] == pressed)
+                return true;
+
+            _keyPressedState[key] = pressed;
+
+            s32 idx = _keyBindingIndex[key][pressed ? 1 : 0];
+            if (idx != KEY_BINDING_NOT_FOUND)
+            {
+                SEvent mapped;
+                mapped.EventType          = EET_USER_EVENT;
+                mapped.UserEvent.UserData1 = idx;
+                mapped.UserEvent.UserData2 = 0;
+
+                bool handled = false;
+                for (list<IEventHandler *>::Iterator j = eventHandlerList.begin(); j != eventHandlerList.end(); j++)
+                    if ((handled = (*j)->handleEvent(mapped)))
+                        break;
+                return handled;
+            }
+        }
+    }
+
     bool handled = false;
     for (list<IEventHandler *>::Iterator i = Engine->eventHandlerList.begin(); i != Engine->eventHandlerList.end(); i++)
         if ((handled = (*i)->handleEvent(event)))
             break;
     return handled;
+}
+
+stringc CEngine::getActionName(const SEvent &event) const
+{
+    if (event.EventType != EET_USER_EVENT)
+        return stringc();
+    s32 idx = event.UserEvent.UserData1;
+    if (idx < 0 || (u32)idx >= _keyBindings.size())
+        return stringc();
+    return _keyBindings[idx].action;
+}
+
+void CEngine::_loadKeyBindings(const c8 *filename)
+{
+    // Load and compile controls.lua once, keep state in _luaControls
+    if (_luaControls)
+        lua_close(_luaControls);
+
+    io::IReadFile *file = fileSystem->createAndOpenFile(filename);
+    if (!file)
+    {
+        device->getLogger()->log("Controls config not found", filename, ELL_WARNING);
+        return;
+    }
+
+    long size = file->getSize();
+    c8 *buf = new c8[size + 1];
+    file->read(buf, size);
+    buf[size] = '\0';
+    file->drop();
+
+    _luaControls = luaL_newstate();
+    luaL_openlibs(_luaControls);
+
+    if (luaL_dostring(_luaControls, buf) != 0)
+    {
+        device->getLogger()->log("Error in controls config", lua_tostring(_luaControls, -1), ELL_ERROR);
+        delete[] buf;
+        lua_close(_luaControls);
+        _luaControls = nullptr;
+        return;
+    }
+    delete[] buf;
+}
+
+void CEngine::_loadControlsSection(const c8 *sectionName)
+{
+    if (!_luaControls)
+        return;
+
+    lua_getglobal(_luaControls, "controls_sections");
+    if (!lua_istable(_luaControls, -1))
+    {
+        device->getLogger()->log("controls.lua: \"controls_sections\" table not found", "", ELL_WARNING);
+        lua_pop(_luaControls, 1);
+        return;
+    }
+
+    const c8 *requestedSection = (sectionName && sectionName[0] != '\0') ? sectionName : "global";
+    lua_getfield(_luaControls, -1, requestedSection);
+    if (!lua_istable(_luaControls, -1))
+    {
+        device->getLogger()->log("controls.lua: section not found", requestedSection, ELL_WARNING);
+        lua_pop(_luaControls, 2);
+        return;
+    }
+
+    int len = (int)luaL_len(_luaControls, -1);
+    for (int i = 1; i <= len; i++)
+    {
+        lua_rawgeti(_luaControls, -1, i);
+        if (!lua_istable(_luaControls, -1)) { lua_pop(_luaControls, 1); continue; }
+
+        lua_getfield(_luaControls, -1, "key");
+        lua_getfield(_luaControls, -2, "pressed");
+        lua_getfield(_luaControls, -3, "action");
+
+        const char *keyName = lua_tostring(_luaControls, -3);
+        bool pressed        = lua_toboolean(_luaControls, -2) != 0;
+        const char *action  = lua_tostring(_luaControls, -1);
+
+        if (keyName && action)
+        {
+            EKEY_CODE code = _parseKeyCode(keyName);
+            if (code != KEY_NONE)
+            {
+                SKeyBinding b;
+                b.keyCode     = code;
+                b.pressedDown = pressed;
+                b.action      = action;
+                _keyBindings.push_back(b);
+
+                s32 slot = pressed ? 1 : 0;
+                s32 idx = (s32)_keyBindings.size() - 1;
+                _keyBindingIndex[(u32)code][slot] = idx;
+            }
+            else
+            {
+                device->getLogger()->log("controls.lua: unknown key", keyName, ELL_WARNING);
+            }
+        }
+
+        lua_pop(_luaControls, 4);
+    }
+
+    lua_pop(_luaControls, 2);
+}
+
+void CEngine::clearControlsConfig()
+{
+    _keyBindings.clear();
+    for (u32 k = 0; k < KEY_KEY_CODES_COUNT; k++)
+    {
+        _keyBindingIndex[k][0] = KEY_BINDING_NOT_FOUND;
+        _keyBindingIndex[k][1] = KEY_BINDING_NOT_FOUND;
+        _keyPressedState[k] = false;
+    }
+}
+
+void CEngine::loadControlsSection(const c8 *sectionName)
+{
+    _loadControlsSection(sectionName);
 }
 
 void CEngine::enterLevel(CLevel *level)

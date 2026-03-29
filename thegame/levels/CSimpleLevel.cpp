@@ -24,6 +24,7 @@ using namespace irr::scene;
 CSimpleLevel::CSimpleLevel() : CLevel()
 {
     Engine->registerForEvents(this);
+    Engine->loadControlsSection("level");
     Engine->device->getCursorControl()->setVisible(false);
 
     font = Engine->gui->getFont("media/fonts/lcd28.xml");
@@ -54,14 +55,17 @@ CSimpleLevel::~CSimpleLevel()
 
 bool CSimpleLevel::handleEvent(const SEvent &event)
 {
-    // Pause key
-    if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
+    if (event.EventType == EET_USER_EVENT)
     {
-        if (Engine->timer->isStopped())
-            Engine->timer->start();
-        else
-            Engine->timer->stop();
-        return true;
+        stringc action = Engine->getActionName(event);
+        if (action == "pause-toggle")
+        {
+            if (Engine->timer->isStopped())
+                Engine->timer->start();
+            else
+                Engine->timer->stop();
+            return true;
+        }
     }
 
     return false;

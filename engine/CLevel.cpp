@@ -25,6 +25,10 @@ CLevel::CLevel()
         delete Engine->level;
     Engine->level = this;
 
+    // Reset controls then load global actions for every level context.
+    Engine->clearControlsConfig();
+    Engine->loadControlsSection("global");
+
     SkyBox = 0;
     Background = video::SColor(255, 180, 180, 180);
     odeWorldID = 0;

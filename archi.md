@@ -4,12 +4,16 @@
 
 Le projet est structuré en deux couches principales.
 
-- `engine/` contient le moteur générique : boucle principale, niveaux, entités, physique, distribution des événements, infrastructure Lua et abstractions utilitaires.
-- `thegame/` contient le jeu lui-même : logique de haut niveau, niveaux concrets, entités de gameplay, médias et scripts Lua.
+- `engine/` contient le moteur générique : boucle principale, niveaux, entités,
+  physique, distribution des événements, infrastructure Lua et abstractions
+  utilitaires.
+- `thegame/` contient le jeu lui-même : logique de haut niveau, niveaux
+  concrets, entités de gameplay, médias et scripts Lua.
 
 Le programme s'appuie sur plusieurs bibliothèques externes.
 
-- Irrlicht pour le rendu 3D, la scène, les caméras, le GUI et une partie des collisions par rayon.
+- Irrlicht pour le rendu 3D, la scène, les caméras, le GUI et une partie des
+  collisions par rayon.
 - ODE pour la physique rigide et les collisions physiques.
 - irrKlang pour le son.
 - Lua pour charger de la configuration et, à terme, des comportements scriptés.
@@ -20,7 +24,8 @@ Architecture générale :
 2. `CGame` hérite de `CEngine` et pilote l'automate de haut niveau.
 3. `CGame` choisit un `CLevel` concret à exécuter.
 4. Chaque `CLevel` contient une liste d'entités `CEntity`.
-5. À chaque frame, le niveau fait tourner la simulation, les collisions, puis le rendu.
+5. À chaque frame, le niveau fait tourner la simulation, les collisions, puis le
+   rendu.
 
 ## Exécution du programme
 
@@ -28,9 +33,11 @@ Le point d'entrée se trouve dans `thegame/main/CGame.cpp`.
 
 - `main()` construit `CGame`.
 - `CGame::run()` joue le rôle d'automate principal.
-- Cet automate passe d'un état à l'autre : intro, niveau principal, niveau simple, arrêt.
+- Cet automate passe d'un état à l'autre : intro, niveau principal, niveau
+  simple, arrêt.
 
-Le programme ne s'appuie pas sur un système de scènes implicite : il change explicitement de niveau via cet automate.
+Le programme ne s'appuie pas sur un système de scènes implicite : il change
+explicitement de niveau via cet automate.
 
 ## Boucle moteur
 
@@ -55,7 +62,54 @@ Elle fait, dans l'ordre :
 3. appel à `level->step(...)`,
 4. rendu avec `beginScene()`, `level->draw()`, `endScene()`.
 
-Le moteur garde aussi une liste d'objets `IEventHandler` enregistrés. Tous les événements clavier et souris passent d'abord par ce registre, ce qui permet au jeu, au niveau courant et à certaines entités de réagir directement aux entrées.
+Le moteur garde aussi une liste d'objets `IEventHandler` enregistrés. Tous les
+événements clavier et souris passent d'abord par ce registre, ce qui permet au
+jeu, au niveau courant et à certaines entités de réagir directement aux entrées.
+
+## Gestion sémantique des entrées (clavier + souris)
+
+Le moteur ne lit plus les contrôles gameplay directement via des keycodes dans
+chaque classe. Une couche sémantique a été ajoutée entre Irrlicht et les
+handlers du jeu.
+
+Chemin de traitement :
+
+1. Irrlicht envoie un événement brut à `CCoreEventReceiver::OnEvent()`
+   (`engine/CEngine.cpp`).
+2. `OnEvent()` appelle `CEngine::dispatchEvent(event)`.
+3. `dispatchEvent()` transforme l'événement clavier/souris en `EET_USER_EVENT`
+   si une règle correspond dans `scripts/controls.lua`.
+4. `EET_USER_EVENT` transporte l'index de règle (`UserData1`).
+5. Les handlers appellent `Engine->getActionName(event)` pour récupérer
+   l'action sémantique (type `stringc`).
+6. Le premier `handleEvent()` qui retourne `true` consomme l'événement.
+
+Détails d'implémentation importants :
+
+- `CEngine::_loadKeyBindings()` charge les règles Lua au démarrage.
+- Les recherches sont en O(1) via `_keyBindingIndex[KEY_KEY_CODES_COUNT][2]`
+  (code touche + état appuyé/relâché).
+- Les répétitions automatiques clavier sont filtrées via `_keyPressedState[]`.
+- Les boutons souris gauche/droit/milieu sont normalisés comme touches
+  (`KEY_LBUTTON`, `KEY_RBUTTON`, `KEY_MBUTTON`) pour partager la même pipeline.
+- `getActionName()` retourne une `stringc` vide si l'événement n'est pas un
+  `EET_USER_EVENT` valide ou si l'index est hors table.
+
+Répartition actuelle des actions :
+
+- `CGame::handleEvent()` : `game-quit`.
+- `CIntroLevel::handleEvent()` :
+  `game-pause` (démarrer Barrel) et `speed-down` (démarrer Simple).
+- `CBarrelLevel::handleEvent()` : `game-pause`.
+- `CSimpleLevel::handleEvent()` : `game-pause`.
+- `CSpacecraft::handleEvent()` :
+  `speed-up`, `speed-down`, `speed-stop`,
+  `weapon-fire`, `weapon-stop`,
+  `target-lock`, `cockpit-toggle`.
+
+`engine/CLevel.cpp` ne contient toujours pas de mapping direct : le niveau
+abstrait gère la simulation, tandis que les niveaux concrets et entités
+interprètent les actions sémantiques selon leur contexte.
 
 ## Rôle de CGame
 
@@ -68,7 +122,8 @@ Ses responsabilités sont volontaires limitées :
 - capter `Échap` pour quitter,
 - choisir quel niveau exécuter.
 
-Autrement dit, `CGame` n'est pas le gameplay détaillé : c'est surtout l'orchestrateur global du jeu.
+Autrement dit, `CGame` n'est pas le gameplay détaillé : c'est surtout
+l'orchestrateur global du jeu.
 
 ## Rôle de CLevel
 
@@ -83,7 +138,8 @@ Un niveau sait :
 - dessiner la scène et le HUD de base,
 - ajouter ou supprimer des entités dynamiquement.
 
-La méthode `CLevel::step()` est le cœur de la simulation. Elle suit une séquence importante :
+La méthode `CLevel::step()` est le cœur de la simulation. Elle suit une séquence
+importante :
 
 1. `beforeStep()` sur toutes les entités,
 2. collisions ODE,
@@ -146,15 +202,15 @@ Il initialise :
 
 ### CSpacecraft
 
-`thegame/entities/CSpacecraft.*` est l'entité la plus importante du jeu actuel. C'est le vaisseau du joueur.
+`thegame/entities/CSpacecraft.*` est l'entité la plus importante du jeu actuel.
+C'est le vaisseau du joueur.
 
 Responsabilités principales :
 
 - lecture des commandes joueur,
-- gestion de deux modes de caméra,
+- basculage de caméra entre vue cockpit et troisième personne,
 - visée et acquisition de cible,
 - verrouillage de cible,
-- autopilote,
 - tir au laser,
 - mise à jour de la caméra et du cockpit,
 - dégâts et perturbations après collision.
@@ -162,6 +218,7 @@ Responsabilités principales :
 Cycle de fonctionnement :
 
 1. `handleEvent()` transforme clavier/souris en intentions.
+  (via actions sémantiques issues de `controls.lua`)
 2. `getInstructions()` convertit ces intentions en commandes de pilotage.
 3. `beforeStep()` applique rotation et poussée avant la physique.
 4. `step()` met à jour caméra, visée, cibles et tir après la physique.
@@ -194,7 +251,8 @@ L'entité combine :
 
 - Il crée un gros vaisseau décoratif animé par la physique.
 - Il avance dans la scène.
-- Toutes les quelques centaines de millisecondes, il engendre un nouveau `CMeteor`.
+- Toutes les quelques centaines de millisecondes, il engendre un nouveau
+  `CMeteor`.
 
 ### CExplosion
 
@@ -207,7 +265,8 @@ L'entité combine :
 
 ### CSpaceship
 
-`thegame/entities/CSpaceship.*` est une entité plus simple, utilisée surtout comme cible ou vaisseau de test.
+`thegame/entities/CSpaceship.*` est une entité plus simple, utilisée surtout
+comme cible ou vaisseau de test.
 
 - Elle se déplace progressivement vers une cible.
 - Elle tourne légèrement.
@@ -217,7 +276,9 @@ L'entité combine :
 
 `engine/CLuaContext.*` encapsule un contexte Lua minimal.
 
-Ce composant est utilisé pour charger des paramètres de configuration depuis des scripts (par exemple pour le ciel dans `CBarrelLevel` et des ressources dans `CSpacecraft`).
+Ce composant est utilisé pour charger des paramètres de configuration depuis des
+scripts (par exemple pour le ciel dans `CBarrelLevel` et des ressources dans
+`CSpacecraft`).
 
 ## Walkthrough conseillé
 
@@ -237,7 +298,8 @@ Pour comprendre rapidement le projet, lire dans cet ordre :
 
 ## Lecture globale
 
-Le code raconte un projet de jeu en cours de construction, avec un moteur volontairement simple et explicite :
+Le code raconte un projet de jeu en cours de construction, avec un moteur
+volontairement simple et explicite :
 
 - `CEngine` fait tourner le monde,
 - `CGame` choisit où l'on est,
@@ -245,4 +307,6 @@ Le code raconte un projet de jeu en cours de construction, avec un moteur volont
 - `CEntity` décrit les objets vivants de la scène,
 - les classes de `thegame/` implémentent le gameplay concret.
 
-Le résultat est une architecture artisanale, directe et lisible, qui permet de suivre facilement le chemin complet entre une entrée clavier, une mise à jour physique, un tir laser, une collision et un changement de score.
+Le résultat est une architecture artisanale, directe et lisible, qui permet de
+suivre facilement le chemin complet entre une entrée clavier, une mise à jour
+physique, un tir laser, une collision et un changement de score.
