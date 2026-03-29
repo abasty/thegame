@@ -1,10 +1,8 @@
-Liens
-=====
+# Liens
 
 * Excellent tuto IrrLicht: <http://sdz.tdct.org/sdz/3d-temps-reel-avec-irrlicht.html>
 
-Build
-=====
+# Build
 
 Les dépendances suivantes sont à installer :
 
@@ -19,17 +17,14 @@ Puis dans le sous-répertoire `thegame` :
 $ make
 ```
 
-TODO (Now)
-==========
+# TODO (Now)
 
-Current bugs to work on
------------------------
+## Current bugs to work on
 
 * On ne voit plus les effets spéciaux fire et explosion.
 * Réactiver le son (passer de irrklang à sdl)
 
-Current features to work on
----------------------------
+## Current features to work on
 
 - Créer une nouvelle classe CSpacecraft2 plutôt que de modifier CSPacecraft.
   Ajouter un objet dans le CBarrelLevel
@@ -46,10 +41,9 @@ Current features to work on
      suppléer le pilote qu'il soit humain ou pas. Le PJ ou PNJ peut activer ou
      non certains bots.
 
-### Engine - Level
+## Engine - Level
 
-Done
-====
+## Done
 
 - ~~Ajouter scripting lua : on peut charger un fichier qui contient des
   paramètres et le code C[]{.underline} peut lire ces paramètres avec des
@@ -91,11 +85,9 @@ Done
   pas clair. addBody, addGeom, linkBodyToGeom, addBBOXPhysics(space, mass,
   link?)~~
 
-TODO (After)
-============
+# TODO (After)
 
-Gameplay
---------
+## Gameplay
 
 - Tir ennemi
 - Vaisseaux ennemis / vaisseaux amis
@@ -129,13 +121,11 @@ Gameplay
   + nbr de vies ?
 - Se mettre en orbite autour d'un corps (selon les lois de Kepler)
 
-Graphics
---------
+## Graphics
 
 - Faire billboard tournant pour la selection de la cible
 
-contrôle
---------
+## Contrôle
 
 - objets = contrôlé par le device (clavier, souris, etc), par l'IA, par le
   réseau : Icontroler. Chaque type de contrôler propose une callback appelée par
@@ -145,8 +135,7 @@ contrôle
   CPlayercontrôler
 - CEntity est IControlable (control() = 0)
 
-Engine - Level
---------------
+## Engine - Level
 
 - EnitityFactory : static methods createLaser(), createSpacecraft(), etc.
   register() permet de publier des fonctions Lua sur les fonctions create. Un
@@ -155,8 +144,7 @@ Engine - Level
   simples debug objects (spheres, cubes, etc). Faire un générateur de "quêtes"
   (but du tableau)
 
-Engine
-------
+## Engine
 
 - Faire qu'on ne puisse pas appeler transition dans transition. Ou alors une
   fonction comme "addEmptyTransition()" ou même addTransition(). L'engine peut
@@ -169,15 +157,13 @@ Engine
   on peut. C'est possible si on considère que le temps de rendering est >> au
   temps de la physique.
 
-Refactoring
------------
+## Refactoring
 
 - Essayer de mettre le plus de champs/méthodes private.
 - Implémenter les TODO (refactoring pour reprendre pied avec le projet)
 - Changer les entêtes des fichiers (voir doxygen?)
 
-Réseau
-------
+## Réseau
 
 - messages de synchro pour évaluer le délai entre chaque machine, + infos sur
   les éléments créés sur une autre machine
@@ -197,8 +183,7 @@ Réseau
   paramètres de l'entité contrôlée ? ou alors une sorte d'ioctl(`<nom de
   l'entité>`, `<structure récursive qui définit les nouveaux paramètres>`
 
-Scénario
-========
+# Scénario
 
 RPG spacial : on recrute une équipe (à la M&M) avec des spécificités et on doit
 s'y attacher. Ce serait bien d'avoir une vision d'ensemble des batailles, genre
@@ -232,11 +217,9 @@ autre qui s'y colle, un 3eme doit venir libérer le tout...
 
 C'est une sorte de tetris de l espace en 3D....
 
-Design diagrams
-===============
+# Design diagrams
 
-Main game sequence diagram
---------------------------
+## Main game sequence diagram
 
 ```plantuml
 title : Main game sequence diagram\n<i>Game automata and level system</i>
@@ -307,8 +290,7 @@ Game -> Engine : delete
 destroy Engine
 ```
 
-Engine Loop sequence diagram
-----------------------------
+## Engine Loop sequence diagram
 
 ```plantuml
 title Engine Loop sequence diagram 1/2\n<i>Events, frame control, non-ODE physics</i>
@@ -414,8 +396,7 @@ end note
 end loop
 ```
 
-Automata class diagram
-----------------------
+## Automata class diagram
 
 ```plantuml
 title Automata class diagram\n<i>IAutomata, IAutomataEngine, CAutomata</i>
@@ -459,8 +440,7 @@ parent.
 end note
 ```
 
-CMeteor state automata
-----------------------
+## CMeteor state automata
 
 ```plantuml
 title CMeteor state automata
