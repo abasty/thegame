@@ -66,6 +66,31 @@ Le moteur garde aussi une liste d'objets `IEventHandler` enregistrés. Tous les
 événements clavier et souris passent d'abord par ce registre, ce qui permet au
 jeu, au niveau courant et à certaines entités de réagir directement aux entrées.
 
+## Gestion des touches (clavier)
+
+Le traitement clavier suit un chemin explicite, toujours dans le même ordre.
+
+1. Irrlicht envoie l'événement à `CCoreEventReceiver::OnEvent()`
+   (`engine/CEngine.cpp`).
+2. `OnEvent()` appelle `CEngine::dispatchEvent(event)`.
+3. `dispatchEvent()` parcourt les objets enregistrés via `registerForEvents()`.
+4. Le premier `handleEvent()` qui retourne `true` consomme l'événement.
+
+Concrètement, les touches sont gérées dans ces classes :
+
+- `CGame::handleEvent()` : `Echap` quitte le jeu.
+- `CIntroLevel::handleEvent()` : `P` lance le niveau principal,
+  `S` lance le niveau simple.
+- `CBarrelLevel::handleEvent()` : `P` met en pause / reprend.
+- `CSimpleLevel::handleEvent()` : `P` met en pause / reprend.
+- `CSpacecraft::handleEvent()` :
+  `Ctrl gauche` tir, `Flèche haut/bas` poussée,
+  `C` bascule cockpit <-> troisième personne.
+
+`engine/CLevel.cpp` ne contient pas de mapping clavier direct : le niveau
+abstrait gère la simulation, tandis que les classes concrètes de niveau et les
+entités branchées sur les événements gèrent les entrées utilisateur.
+
 ## Rôle de CGame
 
 `CGame` est une spécialisation du moteur pour ce projet.
