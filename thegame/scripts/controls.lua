@@ -16,18 +16,22 @@
 --   numpad      : KEY_NUMPAD0 .. KEY_NUMPAD9
 
 controls = {
-    -- Reactor throttle
+    -- Game flow  (ESC quitte quel que soit l'état)
+    { key = "KEY_ESCAPE",  pressed = true,  action = "game-quit"      },
+    -- Pause / reprise  (aussi : démarrer une partie depuis l'intro avec P)
+    { key = "KEY_P",       pressed = true,  action = "game-pause"     },
+    -- Réacteur  (pendant l'intro, KEY_S sert à lancer le mode Simple)
     { key = "KEY_Z",       pressed = true,  action = "speed-up"       },
     { key = "KEY_Z",       pressed = false, action = "speed-stop"     },
-    { key = "KEY_S",     pressed = true,  action = "speed-down"     },
-    { key = "KEY_S",     pressed = false, action = "speed-stop"     },
-    -- Weapon
+    { key = "KEY_S",       pressed = true,  action = "speed-down"     },
+    { key = "KEY_S",       pressed = false, action = "speed-stop"     },
+    -- Armement
     { key = "KEY_SPACE",   pressed = true,  action = "weapon-fire"    },
     { key = "KEY_SPACE",   pressed = false, action = "weapon-stop"    },
     { key = "KEY_LBUTTON", pressed = true,  action = "weapon-fire"    },
     { key = "KEY_LBUTTON", pressed = false, action = "weapon-stop"    },
-    -- Target lock
+    -- Verrouillage cible
     { key = "KEY_RBUTTON", pressed = true,  action = "target-lock"    },
-    -- Camera
+    -- Caméra
     { key = "KEY_KEY_C",   pressed = false, action = "cockpit-toggle" },
 }

@@ -54,14 +54,17 @@ CSimpleLevel::~CSimpleLevel()
 
 bool CSimpleLevel::handleEvent(const SEvent &event)
 {
-    // Pause key
-    if (event.EventType == EET_KEY_INPUT_EVENT && event.KeyInput.Key == 'P' && event.KeyInput.PressedDown)
+    if (event.EventType == EET_USER_EVENT)
     {
-        if (Engine->timer->isStopped())
-            Engine->timer->start();
-        else
-            Engine->timer->stop();
-        return true;
+        const c8 *action = Engine->getActionName(event);
+        if (action && strcmp(action, "game-pause") == 0)
+        {
+            if (Engine->timer->isStopped())
+                Engine->timer->start();
+            else
+                Engine->timer->stop();
+            return true;
+        }
     }
 
     return false;
