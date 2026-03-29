@@ -221,17 +221,19 @@ Ce composant est utilisé pour charger des paramètres de configuration depuis d
 
 ## Walkthrough conseillé
 
-Pour comprendre rapidement le projet :
+Pour comprendre rapidement le projet, lire dans cet ordre :
 
-1. `thegame/main/CGame.cpp` et `thegame/main/CGame.h`
-2. `engine/CEngine.cpp` et `engine/CEngine.h`
-3. `engine/CLevel.cpp` et `engine/CLevel.h`
-4. `engine/CEntity.h` puis `engine/CEntity.cpp`
-5. `thegame/levels/CBarrelLevel.cpp`
-6. `thegame/entities/CSpacecraft.cpp`
-7. `thegame/entities/CLaser.cpp`, `CMeteor.cpp`, `CShuttle.cpp`, `CExplosion.cpp`
-8. `thegame/levels/CIntroLevel.cpp` et `CSimpleLevel.cpp`
-9. `scripts/*.lua`
+| # | Fichiers | Objectif |
+| --- | --- | --- |
+| 1 | `CGame.cpp`, `CGame.h` | Point d'entrée et automate principal du jeu |
+| 2 | `CEngine.cpp`, `CEngine.h` | Boucle temps réel, device, distribution des événements |
+| 3 | `CLevel.cpp`, `CLevel.h` | Gestion d'une scène jouable et de ses entités |
+| 4 | `CEntity.h`, `CEntity.cpp` | Contrat de base : physique, collision, cycle de vie |
+| 5 | `CBarrelLevel.cpp` | Composition du niveau principal et HUD |
+| 6 | `CSpacecraft.cpp` | Vaisseau du joueur et logique de pilotage |
+| 7 | `CLaser.cpp`, `CMeteor.cpp`, `CShuttle.cpp`, `CExplosion.cpp` | Boucle tir → impact → explosion → score |
+| 8 | `CIntroLevel.cpp`, `CSimpleLevel.cpp` | Niveaux auxiliaires |
+| 9 | `scripts/*.lua` | Paramétrage et configuration |
 
 ## Lecture globale
 
