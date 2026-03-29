@@ -37,8 +37,8 @@ bool CGame::handleEvent(const SEvent &event)
 {
     if (event.EventType == EET_USER_EVENT)
     {
-        const c8 *action = Engine->getActionName(event);
-        if (action && strcmp(action, "game-quit") == 0)
+        stringc action = Engine->getActionName(event);
+        if (action == "game-quit")
         {
             exitLoop(ES_STOP);
             return true;

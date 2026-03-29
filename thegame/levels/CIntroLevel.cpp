@@ -27,16 +27,16 @@ bool CIntroLevel::handleEvent(const SEvent &event)
 {
     if (event.EventType == EET_USER_EVENT)
     {
-        const c8 *action = Engine->getActionName(event);
-        if (!action) return false;
+        stringc action = Engine->getActionName(event);
+        if (action == "") return false;
         // P (game-pause) → lancer le mode Barrel
-        if (strcmp(action, "game-pause") == 0)
+        if (action == "game-pause")
         {
             Engine->exitLoop(CGame::ES_BARREL);
             return true;
         }
         // S (speed-down) → lancer le mode Simple
-        if (strcmp(action, "speed-down") == 0)
+        if (action == "speed-down")
         {
             Engine->exitLoop(CGame::ES_SIMPLE);
             return true;

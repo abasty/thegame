@@ -72,7 +72,7 @@ public:
     void registerForEvents(IEventHandler *eventHandler);
     void unRegisterForEvents(IEventHandler *eventHandler);
     bool dispatchEvent(const SEvent &event);
-    const c8 *getActionName(const SEvent &event) const;
+    core::stringc getActionName(const SEvent &event) const;
 
     void say2D(const c8 *voice, const c8 *textID);
 };

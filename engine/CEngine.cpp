@@ -405,14 +405,14 @@ bool CEngine::dispatchEvent(const SEvent &event)
     return handled;
 }
 
-const c8 *CEngine::getActionName(const SEvent &event) const
+stringc CEngine::getActionName(const SEvent &event) const
 {
     if (event.EventType != EET_USER_EVENT)
-        return nullptr;
+        return stringc();
     s32 idx = event.UserEvent.UserData1;
     if (idx < 0 || (u32)idx >= _keyBindings.size())
-        return nullptr;
-    return _keyBindings[idx].action.c_str();
+        return stringc();
+    return _keyBindings[idx].action;
 }
 
 void CEngine::_loadKeyBindings(const c8 *filename)

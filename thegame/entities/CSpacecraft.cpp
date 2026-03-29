@@ -143,9 +143,8 @@ bool CSpacecraft::handleEvent(const SEvent &event)
     {
     case EET_USER_EVENT:
     {
-        const c8 *raw = Engine->getActionName(event);
-        if (!raw) return false;
-        stringc action(raw);
+        stringc action = Engine->getActionName(event);
+        if (action == "") return false;
 
         if (action == "speed-up")
         {

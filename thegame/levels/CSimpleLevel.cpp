@@ -56,8 +56,8 @@ bool CSimpleLevel::handleEvent(const SEvent &event)
 {
     if (event.EventType == EET_USER_EVENT)
     {
-        const c8 *action = Engine->getActionName(event);
-        if (action && strcmp(action, "game-pause") == 0)
+        stringc action = Engine->getActionName(event);
+        if (action == "game-pause")
         {
             if (Engine->timer->isStopped())
                 Engine->timer->start();
