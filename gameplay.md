@@ -67,18 +67,13 @@ Les contrôles visibles dans le code sont les suivants.
 
 | Action | Touche / bouton |
 | --- | --- |
-| Orienter le vaisseau ou la visée (selon le mode caméra) | Mouvement de la souris |
+| Orienter le vaisseau | Mouvement de la souris |
 | Accélérer vers l'avant | `Flèche haut` |
 | Freiner / réacteur inverse | `Flèche bas` |
 | Tir continu | `Ctrl gauche` ou clic gauche maintenu |
 | Verrouiller la cible visée | Clic droit |
-| Basculer entre pilotage direct et mode visée/caméra | `Maj gauche` |
-| Basculer vue cockpit / vue externe (sur caméra du vaisseau) | `C` |
-| Passer en vue troisième personne | `Maj gauche` (si nécessaire), puis `C` |
-| Activer l'autopilote | `Espace` |
-| Désactiver l'autopilote | Double appui rapide sur `Espace` |
+| Basculer vue cockpit ↔ vue 3ème personne | `C` |
 | Pause | `P` |
-| Message vocal de test | `B` |
 
 ## Visée, cible et verrouillage
 
@@ -95,27 +90,13 @@ on tire des rafales.
 
 ## Caméra et pilotage
 
-Le vaisseau gère deux logiques proches mais distinctes :
+Le vaisseau gère une orientation unique : la souris pilote directement le nez du
+vaisseau. La caméra peut basculer entre deux modes :
 
-- une orientation du vaisseau lui-même,
-- une orientation de la visée.
+- **Vue cockpit** : caméra en première personne au centre du vaisseau,
+- **Vue troisième personne** : caméra positionnée derrière et au-dessus du vaisseau.
 
-Selon le mode actif, la souris pilote soit le nez du vaisseau, soit la direction
-de visée. La caméra peut être en vue externe, avec le vaisseau visible, ou en
-cockpit, ce qui renforce l'impression de simulation légère.
-
-## Autopilote
-
-L'autopilote est une fonction notable du prototype.
-
-- Quand il est activé, le vaisseau choisit comme objectif la cible courante ou
-  une cible déjà définie.
-- Il calcule l'angle nécessaire pour se tourner vers cette cible.
-- Il applique ensuite des instructions de rotation automatiquement.
-
-Ce n'est pas encore une IA complète de navigation, mais c'est déjà assez pour
-orienter automatiquement l'appareil vers une cible ou un point dans l'espace.
-
+La touche **`C`** alterne entre ces deux modes de visualisation.
 ## Score, dégâts et feedback
 
 Le HUD affiche en permanence :
@@ -130,7 +111,7 @@ Le jeu fournit aussi plusieurs feedbacks :
 - sons de tir,
 - sons d'explosion,
 - sons de collision,
-- messages vocaux liés au vaisseau et à l'autopilote,
+- messages vocaux liés au vaisseau,
 - effets visuels de particules pour le feu et les explosions,
 - overlay de pause.
 
@@ -145,8 +126,8 @@ proposer un gameplay complet.
 
 Le README montre une ambition plus large que le prototype actuel. La direction
 visée ressemble à un jeu de combat spatial avec éléments de physique, sélection
-de cibles, autopilotage, scripts Lua, gestion de plusieurs appareils et
-possiblement une composante RPG tactique.
+de cibles, scripts Lua, gestion de plusieurs appareils et possiblement une
+composante RPG tactique.
 
 On peut donc résumer l'intention ainsi :
 

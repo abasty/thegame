@@ -163,10 +163,9 @@ C'est le vaisseau du joueur.
 Responsabilités principales :
 
 - lecture des commandes joueur,
-- gestion de deux modes de caméra,
+- basculage de caméra entre vue cockpit et troisième personne,
 - visée et acquisition de cible,
 - verrouillage de cible,
-- autopilote,
 - tir au laser,
 - mise à jour de la caméra et du cockpit,
 - dégâts et perturbations après collision.
