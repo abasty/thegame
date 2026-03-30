@@ -34,8 +34,10 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
     // FIXME First texture sometimes fails to load correctly
     _aim = Engine->driver->getTexture("media/particles/aim.bmp");
-    _menu = Engine->driver->getTexture("media/menu/pause.png");
     Engine->driver->makeColorKeyTexture(_aim, core::position2d<s32>(0, 0));
+
+    _pauseFont = nullptr;
+    _lastPauseSize = core::dimension2d<u32>(0, 0);
 
     odeWorldID = dWorldCreate();
     odeSpaceID = dHashSpaceCreate(0);
@@ -90,6 +92,62 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     _scoreFont = Engine->gui->getFont("media/fonts/lcd28.xml");
 }
 
+void CBarrelLevel::_buildPauseMenu()
+{
+    gui::IGUIEnvironment *guiEnv = Engine->gui;
+    guiEnv->clear();
+
+    core::dimension2d<u32> sz = Engine->driver->getScreenSize();
+    _lastPauseSize = sz;
+
+    if (!_pauseFont)
+    {
+        _pauseFont = guiEnv->getFont("media/fonts/lcd48.xml");
+        if (!_pauseFont)
+            _pauseFont = guiEnv->getBuiltInFont();
+    }
+
+    const s32 cx = (s32)sz.Width  / 2;
+    const s32 bw = 480, bh = 72, gap = 24;
+    const s32 totalH = 2 * bh + gap;
+    const s32 by = (s32)sz.Height / 2 - totalH / 2;
+
+    // Title
+    gui::IGUIStaticText *title = guiEnv->addStaticText(
+        L"PAUSE",
+        core::rect<s32>(cx - 300, by - 100, cx + 300, by - 20),
+        false, false, 0, -1, false);
+    title->setTextAlignment(gui::EGUIA_CENTER, gui::EGUIA_CENTER);
+    title->setOverrideColor(video::SColor(255, 255, 220, 50));
+    title->setOverrideFont(_pauseFont);
+
+    // Shared rects (relative to button)
+    const core::rect<s32> labelRect(12,      0, bw - 159, bh);
+    const core::rect<s32> scRect   (bw - 155, 0, bw -   8, bh);
+    const video::SColor labelColor(255, 255, 255, 255);
+    const video::SColor scColor   (255, 255, 220,  50);
+    const s32 x0 = cx - bw/2, x1 = cx + bw/2;
+
+    auto addBtn = [&](s32 y, int id, const wchar_t *label, const wchar_t *shortcut)
+    {
+        gui::IGUIButton *btn = guiEnv->addButton(
+            core::rect<s32>(x0, y, x1, y + bh), 0, id, L"", L"");
+
+        gui::IGUIStaticText *lbl = guiEnv->addStaticText(label, labelRect, false, false, btn, -1, false);
+        lbl->setTextAlignment(gui::EGUIA_UPPERLEFT, gui::EGUIA_CENTER);
+        lbl->setOverrideColor(labelColor);
+        lbl->setOverrideFont(_pauseFont);
+
+        gui::IGUIStaticText *sc = guiEnv->addStaticText(shortcut, scRect, false, false, btn, -1, false);
+        sc->setTextAlignment(gui::EGUIA_LOWERRIGHT, gui::EGUIA_CENTER);
+        sc->setOverrideColor(scColor);
+        sc->setOverrideFont(_pauseFont);
+    };
+
+    addBtn(by,            EBI_RESUME,    L"Resume",    L"[P]");
+    addBtn(by + bh + gap, EBI_MAIN_MENU, L"Main Menu", L"[Esc]");
+}
+
 CBarrelLevel::~CBarrelLevel()
 {
     Engine->unRegisterForEvents(this);
@@ -110,9 +168,36 @@ bool CBarrelLevel::handleEvent(const SEvent &event)
         if (action == "pause-toggle")
         {
             if (Engine->timer->isStopped())
+            {
+                // Resume
                 Engine->timer->start();
+                Engine->gui->clear();
+                Engine->device->getCursorControl()->setVisible(false);
+            }
             else
+            {
+                // Pause
                 Engine->timer->stop();
+                Engine->device->getCursorControl()->setVisible(true);
+                _buildPauseMenu();
+            }
+            return true;
+        }
+    }
+
+    // GUI button clicks (pause menu)
+    if (event.EventType == EET_GUI_EVENT &&
+        event.GUIEvent.EventType == gui::EGET_BUTTON_CLICKED)
+    {
+        switch (event.GUIEvent.Caller->getID())
+        {
+        case EBI_RESUME:
+            Engine->timer->start();
+            Engine->gui->clear();
+            Engine->device->getCursorControl()->setVisible(false);
+            return true;
+        case EBI_MAIN_MENU:
+            Engine->exitLoop(CGame::ES_STOP);
             return true;
         }
     }
@@ -134,16 +219,9 @@ void CBarrelLevel::draw()
 
     if (Engine->timer->isStopped())
     {
-        // Sometimes displays a white texture. Does not rely on sizes nor use of alpha, nor color
-        // Like the texture itself is corrupted. Memory problem on the device ?
-        Engine->driver->draw2DImage(
-            _menu,
-            rect<s32>(0, 0, screenSize.Width, screenSize.Height),
-            rect<s32>(0, 0, _menu->getOriginalSize().Width, _menu->getOriginalSize().Height),
-            0, 0, true);
-
-        /*		stringc tmp = stringc(menu->getOriginalSize().Width) + "x" + stringc(menu->getOriginalSize().Height);
-        Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
+        if (screenSize != _lastPauseSize)
+            _buildPauseMenu();
+        Engine->gui->drawAll();
     }
 
     Engine->driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16, screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);

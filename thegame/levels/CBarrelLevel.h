@@ -32,12 +32,21 @@ using namespace irr::video;
 class CBarrelLevel : public CLevel, public IEventHandler
 {
 private:
+    enum EButtonID
+    {
+        EBI_RESUME    = 201,
+        EBI_MAIN_MENU = 202,
+    };
+
     CSpacecraft *_spacecraft;
     CShuttle *_shuttle;
     CSpaceship *_spaceship;
     video::ITexture *_aim;
     gui::IGUIFont *_scoreFont;
-    ITexture *_menu;
+    gui::IGUIFont *_pauseFont;
+    core::dimension2d<u32> _lastPauseSize;
+
+    void _buildPauseMenu();
 
 public:
     CBarrelLevel();
