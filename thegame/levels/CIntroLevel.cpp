@@ -16,18 +16,33 @@ CIntroLevel::CIntroLevel()
     Engine->loadControlsSection("intro");
 
     _back = Engine->driver->getTexture("media/images/M42.jpeg");
+    _menuFont = nullptr;
+    _lastScreenSize = core::dimension2d<u32>(0, 0);
 
+    _buildMenu();
+}
+
+
+void CIntroLevel::_buildMenu()
+{
     gui::IGUIEnvironment *guiEnv = Engine->gui;
+    guiEnv->clear();
+
     core::dimension2d<u32> sz = Engine->driver->getScreenSize();
+    _lastScreenSize = sz;
+
     const s32 cx = (s32)sz.Width  / 2;
     const s32 bw = 480, bh = 72, gap = 24;
     const s32 totalH = 3 * bh + 2 * gap;
     const s32 by = (s32)sz.Height * 58 / 100 - totalH / 2;
 
-    // Font
-    _menuFont = guiEnv->getFont("media/fonts/lcd48.xml");
+    // Font (cached by Irrlicht, survives gui->clear())
     if (!_menuFont)
-        _menuFont = guiEnv->getBuiltInFont();
+    {
+        _menuFont = guiEnv->getFont("media/fonts/lcd48.xml");
+        if (!_menuFont)
+            _menuFont = guiEnv->getBuiltInFont();
+    }
 
     // Title
     gui::IGUIStaticText *title = guiEnv->addStaticText(
@@ -39,16 +54,14 @@ CIntroLevel::CIntroLevel()
     title->setOverrideFont(_menuFont);
 
     // Rects relative to each button's top-left corner (0,0)-(bw,bh)
-    // Label occupies left part, shortcut occupies right slot (last ~155px)
-    const core::rect<s32> labelRect(12,  0, bw - 159, bh);
-    const core::rect<s32> scRect   (bw - 155, 0, bw -  8, bh);
-    const video::SColor labelColor(255, 255, 255, 255);        // white
-    const video::SColor scColor   (255, 255, 220,  50);        // same yellow as title
+    const core::rect<s32> labelRect(12,      0, bw - 159, bh);
+    const core::rect<s32> scRect   (bw - 155, 0, bw -   8, bh);
+    const video::SColor labelColor(255, 255, 255, 255);
+    const video::SColor scColor   (255, 255, 220,  50);
     const s32 x0 = cx - bw/2, x1 = cx + bw/2;
 
     auto addMenuButton = [&](s32 y, int id, const wchar_t *label, const wchar_t *shortcut)
     {
-        // No text on the button itself – children handle text so they don't overlap
         gui::IGUIButton *btn = guiEnv->addButton(
             core::rect<s32>(x0, y, x1, y + bh), 0, id, L"", L"");
 
@@ -117,6 +130,10 @@ void CIntroLevel::draw()
 {
     CLevel::draw();
     core::dimension2d<u32> screenSize = Engine->driver->getScreenSize();
+
+    // Rebuild GUI if the window was resized
+    if (screenSize != _lastScreenSize)
+        _buildMenu();
 
     // Background image
     Engine->driver->draw2DImage(

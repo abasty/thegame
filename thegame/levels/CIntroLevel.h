@@ -26,8 +26,11 @@ private:
         EBI_QUIT        = 103,
     };
 
-    ITexture          *_back;
-    gui::IGUIFont     *_menuFont;
+    ITexture                *_back;
+    gui::IGUIFont           *_menuFont;
+    core::dimension2d<u32>   _lastScreenSize;
+
+    void _buildMenu();
 
 public:
     CIntroLevel();
