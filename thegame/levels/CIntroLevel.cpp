@@ -39,9 +39,9 @@ CIntroLevel::CIntroLevel()
     title->setOverrideFont(_menuFont);
 
     // Rects relative to each button's top-left corner (0,0)-(bw,bh)
-    // Label occupies left part, shortcut occupies right slot (last ~100px)
-    const core::rect<s32> labelRect(12,  0, bw - 104, bh);
-    const core::rect<s32> scRect   (bw - 100, 0, bw -  8, bh);
+    // Label occupies left part, shortcut occupies right slot (last ~155px)
+    const core::rect<s32> labelRect(12,  0, bw - 159, bh);
+    const core::rect<s32> scRect   (bw - 155, 0, bw -  8, bh);
     const video::SColor labelColor(255, 255, 255, 255);        // white
     const video::SColor scColor   (255, 255, 220,  50);        // same yellow as title
     const s32 x0 = cx - bw/2, x1 = cx + bw/2;
