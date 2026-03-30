@@ -26,7 +26,8 @@ private:
         EBI_QUIT        = 103,
     };
 
-    ITexture *_back;
+    ITexture          *_back;
+    gui::IGUIFont     *_menuFont;
 
 public:
     CIntroLevel();

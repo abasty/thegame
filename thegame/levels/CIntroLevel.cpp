@@ -20,28 +20,52 @@ CIntroLevel::CIntroLevel()
     gui::IGUIEnvironment *guiEnv = Engine->gui;
     core::dimension2d<u32> sz = Engine->driver->getScreenSize();
     const s32 cx = (s32)sz.Width  / 2;
-    const s32 bw = 340, bh = 56, gap = 18;
+    const s32 bw = 480, bh = 72, gap = 24;
     const s32 totalH = 3 * bh + 2 * gap;
-    const s32 by = (s32)sz.Height * 55 / 100 - totalH / 2;
+    const s32 by = (s32)sz.Height * 58 / 100 - totalH / 2;
 
-    // Title text
+    // Font
+    _menuFont = guiEnv->getFont("media/fonts/lcd48.xml");
+    if (!_menuFont)
+        _menuFont = guiEnv->getBuiltInFont();
+
+    // Title
     gui::IGUIStaticText *title = guiEnv->addStaticText(
         L"The Game",
-        core::rect<s32>(cx - 300, (s32)sz.Height / 4, cx + 300, (s32)sz.Height / 4 + 70),
+        core::rect<s32>(cx - 400, (s32)sz.Height / 5, cx + 400, (s32)sz.Height / 5 + 90),
         false, false, 0, -1, false);
     title->setTextAlignment(gui::EGUIA_CENTER, gui::EGUIA_CENTER);
     title->setOverrideColor(video::SColor(255, 255, 220, 50));
+    title->setOverrideFont(_menuFont);
 
-    // Menu buttons
-    guiEnv->addButton(
-        core::rect<s32>(cx - bw/2, by, cx + bw/2, by + bh),
-        0, EBI_PLAY_BARREL, L"Play - Barrel mode", L"Start a Barrel level");
-    guiEnv->addButton(
-        core::rect<s32>(cx - bw/2, by + bh + gap, cx + bw/2, by + 2*bh + gap),
-        0, EBI_PLAY_SIMPLE, L"Play - Simple mode", L"Start a Simple level");
-    guiEnv->addButton(
-        core::rect<s32>(cx - bw/2, by + 2*(bh + gap), cx + bw/2, by + 2*(bh + gap) + bh),
-        0, EBI_QUIT, L"Quit", L"Exit the game");
+    // Rects relative to each button's top-left corner (0,0)-(bw,bh)
+    // Label occupies left part, shortcut occupies right slot (last ~100px)
+    const core::rect<s32> labelRect(12,  0, bw - 104, bh);
+    const core::rect<s32> scRect   (bw - 100, 0, bw -  8, bh);
+    const video::SColor labelColor(255, 255, 255, 255);        // white
+    const video::SColor scColor   (255, 255, 220,  50);        // same yellow as title
+    const s32 x0 = cx - bw/2, x1 = cx + bw/2;
+
+    auto addMenuButton = [&](s32 y, int id, const wchar_t *label, const wchar_t *shortcut)
+    {
+        // No text on the button itself – children handle text so they don't overlap
+        gui::IGUIButton *btn = guiEnv->addButton(
+            core::rect<s32>(x0, y, x1, y + bh), 0, id, L"", L"");
+
+        gui::IGUIStaticText *lbl = guiEnv->addStaticText(label, labelRect, false, false, btn, -1, false);
+        lbl->setTextAlignment(gui::EGUIA_UPPERLEFT, gui::EGUIA_CENTER);
+        lbl->setOverrideColor(labelColor);
+        lbl->setOverrideFont(_menuFont);
+
+        gui::IGUIStaticText *sc = guiEnv->addStaticText(shortcut, scRect, false, false, btn, -1, false);
+        sc->setTextAlignment(gui::EGUIA_LOWERRIGHT, gui::EGUIA_CENTER);
+        sc->setOverrideColor(scColor);
+        sc->setOverrideFont(_menuFont);
+    };
+
+    addMenuButton(by,                  EBI_PLAY_BARREL, L"Play - Barrel mode", L"[P]");
+    addMenuButton(by + bh + gap,       EBI_PLAY_SIMPLE, L"Play - Simple mode", L"[S]");
+    addMenuButton(by + 2 * (bh + gap), EBI_QUIT,        L"Quit",               L"[Esc]");
 }
 
 CIntroLevel::~CIntroLevel()
