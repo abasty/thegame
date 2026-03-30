@@ -19,7 +19,13 @@ using namespace irr::video;
 class CIntroLevel : public CLevel, public IEventHandler
 {
 private:
-    ITexture *_menu;
+    enum EButtonID
+    {
+        EBI_PLAY_BARREL = 101,
+        EBI_PLAY_SIMPLE = 102,
+        EBI_QUIT        = 103,
+    };
+
     ITexture *_back;
 
 public:
