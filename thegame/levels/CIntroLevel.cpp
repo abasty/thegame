@@ -12,6 +12,7 @@
 
 CIntroLevel::CIntroLevel()
 {
+    Engine->device->getCursorControl()->setVisible(true);
     Engine->registerForEvents(this);
     Engine->loadControlsSection("intro");
 
