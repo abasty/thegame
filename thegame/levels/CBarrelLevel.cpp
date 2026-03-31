@@ -34,8 +34,10 @@ CBarrelLevel::CBarrelLevel() : CLevel()
 
     // FIXME First texture sometimes fails to load correctly
     _aim = Engine->driver->getTexture("media/particles/aim.bmp");
-    _menu = Engine->driver->getTexture("media/menu/pause.png");
     Engine->driver->makeColorKeyTexture(_aim, core::position2d<s32>(0, 0));
+
+    _pauseFont = nullptr;
+    _lastPauseSize = core::dimension2d<u32>(0, 0);
 
     odeWorldID = dWorldCreate();
     odeSpaceID = dHashSpaceCreate(0);
@@ -90,6 +92,64 @@ CBarrelLevel::CBarrelLevel() : CLevel()
     _scoreFont = Engine->gui->getFont("media/fonts/lcd28.xml");
 }
 
+void CBarrelLevel::_buildPauseMenu()
+{
+    gui::IGUIEnvironment *guiEnv = Engine->gui;
+    guiEnv->clear();
+
+    core::rect<s32> vp = Engine->getViewport();
+    _lastPauseSize = Engine->driver->getScreenSize();
+
+    if (!_pauseFont)
+    {
+        _pauseFont = guiEnv->getFont("media/fonts/lcd48.xml");
+        if (!_pauseFont)
+            _pauseFont = guiEnv->getBuiltInFont();
+    }
+
+    const s32 cx  = (vp.UpperLeftCorner.X + vp.LowerRightCorner.X) / 2;
+    const s32 vpY = vp.UpperLeftCorner.Y;
+    const s32 vpH = (s32)vp.getHeight();
+    const s32 bw = 480, bh = 72, gap = 24;
+    const s32 totalH = 2 * bh + gap;
+    const s32 by = vpY + vpH / 2 - totalH / 2;
+
+    // Title
+    gui::IGUIStaticText *title = guiEnv->addStaticText(
+        L"PAUSE",
+        core::rect<s32>(cx - 300, by - 100, cx + 300, by - 20),
+        false, false, 0, -1, false);
+    title->setTextAlignment(gui::EGUIA_CENTER, gui::EGUIA_CENTER);
+    title->setOverrideColor(video::SColor(255, 255, 220, 50));
+    title->setOverrideFont(_pauseFont);
+
+    // Shared rects (relative to button)
+    const core::rect<s32> labelRect(12,      0, bw - 159, bh);
+    const core::rect<s32> scRect   (bw - 155, 0, bw -   8, bh);
+    const video::SColor labelColor(255, 255, 255, 255);
+    const video::SColor scColor   (255, 255, 220,  50);
+    const s32 x0 = cx - bw/2, x1 = cx + bw/2;
+
+    auto addBtn = [&](s32 y, int id, const wchar_t *label, const wchar_t *shortcut)
+    {
+        gui::IGUIButton *btn = guiEnv->addButton(
+            core::rect<s32>(x0, y, x1, y + bh), 0, id, L"", L"");
+
+        gui::IGUIStaticText *lbl = guiEnv->addStaticText(label, labelRect, false, false, btn, -1, false);
+        lbl->setTextAlignment(gui::EGUIA_UPPERLEFT, gui::EGUIA_CENTER);
+        lbl->setOverrideColor(labelColor);
+        lbl->setOverrideFont(_pauseFont);
+
+        gui::IGUIStaticText *sc = guiEnv->addStaticText(shortcut, scRect, false, false, btn, -1, false);
+        sc->setTextAlignment(gui::EGUIA_LOWERRIGHT, gui::EGUIA_CENTER);
+        sc->setOverrideColor(scColor);
+        sc->setOverrideFont(_pauseFont);
+    };
+
+    addBtn(by,            EBI_RESUME,    L"Resume",    L"[P]");
+    addBtn(by + bh + gap, EBI_MAIN_MENU, L"Main Menu", L"[Esc]");
+}
+
 CBarrelLevel::~CBarrelLevel()
 {
     Engine->unRegisterForEvents(this);
@@ -110,9 +170,36 @@ bool CBarrelLevel::handleEvent(const SEvent &event)
         if (action == "pause-toggle")
         {
             if (Engine->timer->isStopped())
+            {
+                // Resume
                 Engine->timer->start();
+                Engine->gui->clear();
+                Engine->device->getCursorControl()->setVisible(false);
+            }
             else
+            {
+                // Pause
                 Engine->timer->stop();
+                Engine->device->getCursorControl()->setVisible(true);
+                _buildPauseMenu();
+            }
+            return true;
+        }
+    }
+
+    // GUI button clicks (pause menu)
+    if (event.EventType == EET_GUI_EVENT &&
+        event.GUIEvent.EventType == gui::EGET_BUTTON_CLICKED)
+    {
+        switch (event.GUIEvent.Caller->getID())
+        {
+        case EBI_RESUME:
+            Engine->timer->start();
+            Engine->gui->clear();
+            Engine->device->getCursorControl()->setVisible(false);
+            return true;
+        case EBI_MAIN_MENU:
+            Engine->exitLoop(CGame::ES_STOP);
             return true;
         }
     }
@@ -131,38 +218,39 @@ void CBarrelLevel::draw()
     core::dimension2d<u32> screenSize = Engine->driver->getScreenSize();
 
     CLevel::draw();
+    // After CLevel::draw(), viewport is restored to full-screen.
+    // Compute viewport-relative coordinates for HUD elements.
+    core::rect<s32> vp = Engine->getViewport();
+    const s32 vpCX = (vp.UpperLeftCorner.X + vp.LowerRightCorner.X) / 2;
+    const s32 vpCY = (vp.UpperLeftCorner.Y + vp.LowerRightCorner.Y) / 2;
+    const s32 vpW  = (s32)vp.getWidth();
+    const s32 vpH  = (s32)vp.getHeight();
+    const s32 vpX0 = vp.UpperLeftCorner.X;
+    const s32 vpY0 = vp.UpperLeftCorner.Y;
 
     if (Engine->timer->isStopped())
     {
-        // Sometimes displays a white texture. Does not rely on sizes nor use of alpha, nor color
-        // Like the texture itself is corrupted. Memory problem on the device ?
-        Engine->driver->draw2DImage(
-            _menu,
-            rect<s32>(0, 0, screenSize.Width, screenSize.Height),
-            rect<s32>(0, 0, _menu->getOriginalSize().Width, _menu->getOriginalSize().Height),
-            0, 0, true);
-
-        /*		stringc tmp = stringc(menu->getOriginalSize().Width) + "x" + stringc(menu->getOriginalSize().Height);
-        Engine->device->getLogger()->log(tmp.c_str(), ELL_WARNING);*/
+        if (screenSize != _lastPauseSize)
+            _buildPauseMenu();
+        Engine->gui->drawAll();
     }
 
-    Engine->driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16, screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
+    Engine->driver->draw2DImage(_aim, position2d<s32>(vpCX - 16, vpCY - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
 
     wchar_t scoreStr[64];
     swprintf(scoreStr, 64, L"SCORE: %07u", Game->Score);
     core::dimension2d<u32> scoreSize = _scoreFont->getDimension(scoreStr);
-    //	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
-    _scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, 0, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0 + vpW - (s32)scoreSize.Width, vpY0, 0, 0), video::SColor(200, 255, 255, 255));
 
     swprintf(scoreStr, 64, L"RECORD: %07u", Game->Record);
     scoreSize = _scoreFont->getDimension(scoreStr);
-    _scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0 + vpW - (s32)scoreSize.Width, vpY0 + (s32)scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
     swprintf(scoreStr, 64, L"SPEED: %04u", (u32)_spacecraft->velocity);
-    _scoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0, vpY0, 0, 0), video::SColor(200, 255, 255, 255));
 
     swprintf(scoreStr, 64, L"HP: %04u", (u32)_spacecraft->healthPoints);
-    _scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0, vpY0 + (s32)scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
 // Display debug spacecraft axis
 #if 0
@@ -193,7 +281,7 @@ void CBarrelLevel::draw()
     if (!Engine->timer->isStopped())
     {
         video::SColor moveHudColor(0xff7a69b8);
-        Engine->driver->draw2DPolygon(position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), 6, moveHudColor, 6);
-        Engine->driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), moveHudColor);
+        Engine->driver->draw2DPolygon(position2di(vpX0 + (s32)(_spacecraft->mousePosition.X * vpW), vpY0 + (s32)(_spacecraft->mousePosition.Y * vpH)), 6, moveHudColor, 6);
+        Engine->driver->draw2DLine(position2di(vpCX, vpCY), position2di(vpX0 + (s32)(_spacecraft->mousePosition.X * vpW), vpY0 + (s32)(_spacecraft->mousePosition.Y * vpH)), moveHudColor);
     }
 }

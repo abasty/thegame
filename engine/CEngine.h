@@ -43,6 +43,10 @@ private:
     void _loadKeyBindings(const c8 *filename);
     void _loadControlsSection(const c8 *sectionName);
 
+    int    _argc;
+    char **_argv;
+    bool   _isFullscreen;
+
 protected:
     bool isRunning;
     s32 exitState;
@@ -80,6 +84,13 @@ public:
     void loadControlsSection(const c8 *sectionName);
 
     void say2D(const c8 *voice, const c8 *textID);
+
+    // Returns the largest 16:9 rect centred in the current window.
+    core::rect<s32> getViewport() const;
+
+    bool isFullscreen() const { return _isFullscreen; }
+    // Restart the process toggling fullscreen (Linux/POSIX only).
+    void toggleFullscreen();
 };
 
 extern CEngine *Engine;

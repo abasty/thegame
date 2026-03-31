@@ -19,8 +19,18 @@ using namespace irr::video;
 class CIntroLevel : public CLevel, public IEventHandler
 {
 private:
-    ITexture *_menu;
-    ITexture *_back;
+    enum EButtonID
+    {
+        EBI_PLAY_BARREL = 101,
+        EBI_QUIT        = 103,
+        EBI_FULLSCREEN  = 104,
+    };
+
+    ITexture                *_back;
+    gui::IGUIFont           *_menuFont;
+    core::dimension2d<u32>   _lastScreenSize;
+
+    void _buildMenu();
 
 public:
     CIntroLevel();

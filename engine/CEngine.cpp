@@ -12,6 +12,7 @@
 
 #include <getopt.h>
 #include <pthread.h>
+#include <unistd.h>
 
 #include "irrlicht.h"
 #include "ode/ode.h"
@@ -180,6 +181,10 @@ CEngine::CEngine(int argc, char *argv[])
     bool fullscreen = false;
     core::stringc baseDirectory;
 
+    _argc = argc;
+    _argv = argv;
+    _isFullscreen = false;
+
     const struct option long_options[] =
         {
             {"geometry", 1, 0, 'g'},
@@ -233,6 +238,7 @@ CEngine::CEngine(int argc, char *argv[])
             break;
         case 'f':
             fullscreen = true;
+            _isFullscreen = true;
         default:
             break;
         }
@@ -558,6 +564,57 @@ void CEngine::exitLoop(s32 status)
     exitState = status;
 }
 
+void CEngine::toggleFullscreen()
+{
+    // Build a new argv: copy original args, remove any existing -f/--fullscreen,
+    // then append --fullscreen if we were windowed.
+    // We allocate a fixed-size array; no more than _argc+2 entries needed.
+    char **newArgv = new char *[_argc + 2];
+    int n = 0;
+    for (int i = 0; i < _argc; i++)
+    {
+        if (strcmp(_argv[i], "--fullscreen") == 0 ||
+            strcmp(_argv[i], "-f")           == 0)
+            continue;
+        newArgv[n++] = _argv[i];
+    }
+    if (!_isFullscreen)
+        newArgv[n++] = (char *)"--fullscreen";
+    newArgv[n] = nullptr;
+
+    device->closeDevice();
+    execv(_argv[0], newArgv);
+    // execv only returns on error
+    delete[] newArgv;
+    device->getLogger()->log("toggleFullscreen: execv failed", ELL_ERROR);
+}
+
+core::rect<s32> CEngine::getViewport() const
+{
+    core::dimension2d<u32> sz = driver->getScreenSize();
+    s32 W = (s32)sz.Width;
+    s32 H = (s32)sz.Height;
+    s32 vw, vh;
+    if (W * 9 > H * 16)        // wider than 16:9 → pillarbox (black left/right)
+    {
+        vw = H * 16 / 9;
+        vh = H;
+    }
+    else if (W * 9 < H * 16)   // taller than 16:9 → letterbox (black top/bottom)
+    {
+        vw = W;
+        vh = W * 9 / 16;
+    }
+    else                        // exactly 16:9
+    {
+        vw = W;
+        vh = H;
+    }
+    s32 x = (W - vw) / 2;
+    s32 y = (H - vh) / 2;
+    return core::rect<s32>(x, y, x + vw, y + vh);
+}
+
 s32 CEngine::enterLoop()
 {
     isRunning = true;
@@ -586,9 +643,36 @@ s32 CEngine::enterLoop()
         if (!isRunning)
             break;
 
-        // Draw current level
-        driver->beginScene(true, true, level->Background);
+        // Clear full screen to black so letterbox/pillarbox bars stay black
+        core::dimension2d<u32> sz = driver->getScreenSize();
+        core::rect<s32> vp = getViewport();
+        driver->beginScene(true, true, video::SColor(255, 0, 0, 0));
+
+        // Set 16:9 viewport and camera aspect for 3D rendering.
+        // Also set it on the camera so that ICameraSceneNode::render() doesn't
+        // reset the driver viewport back to full-screen when scene->drawAll() runs.
+        driver->setViewPort(vp);
+        scene::ICameraSceneNode *cam = scene->getActiveCamera();
+        if (cam)
+        {
+            cam->setAspectRatio(16.0f / 9.0f);
+        }
+
         level->draw();
+        // After level->draw() the viewport is already restored to full-screen
+        // by CLevel::draw(). Paint bars on top as the definitive safety net.
+        const video::SColor black(255, 0, 0, 0);
+        if (vp.UpperLeftCorner.Y > 0) // letterbox
+        {
+            driver->draw2DRectangle(black, core::rect<s32>(0, 0, (s32)sz.Width, vp.UpperLeftCorner.Y));
+            driver->draw2DRectangle(black, core::rect<s32>(0, vp.LowerRightCorner.Y, (s32)sz.Width, (s32)sz.Height));
+        }
+        if (vp.UpperLeftCorner.X > 0) // pillarbox
+        {
+            driver->draw2DRectangle(black, core::rect<s32>(0, vp.UpperLeftCorner.Y, vp.UpperLeftCorner.X, vp.LowerRightCorner.Y));
+            driver->draw2DRectangle(black, core::rect<s32>(vp.LowerRightCorner.X, vp.UpperLeftCorner.Y, (s32)sz.Width, vp.LowerRightCorner.Y));
+        }
+
         driver->endScene();
     }
     return exitState;

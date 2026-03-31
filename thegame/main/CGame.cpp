@@ -14,7 +14,6 @@
 #include "CEngine.h"
 
 #include "CGame.h"
-#include "CSimpleLevel.h"
 #include "CBarrelLevel.h"
 #include "CIntroLevel.h"
 
@@ -69,9 +68,6 @@ void CGame::run(const E_STATE s)
             break;
         case ES_BARREL:
             enterLevel(new CBarrelLevel());
-            break;
-        case ES_SIMPLE:
-            enterLevel(new CSimpleLevel());
             break;
         }
 
