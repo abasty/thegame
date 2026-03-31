@@ -15,7 +15,6 @@ controls_sections = {
     -- Intro level menu
     intro = {
         { key = "KEY_P",       pressed = true,  action = "menu-start-barrel"  },
-        { key = "KEY_S",       pressed = true,  action = "menu-start-simple"  },
     },
 
     -- Level controls (Barrel and Simple levels)

@@ -22,7 +22,6 @@ private:
     enum EButtonID
     {
         EBI_PLAY_BARREL = 101,
-        EBI_PLAY_SIMPLE = 102,
         EBI_QUIT        = 103,
         EBI_FULLSCREEN  = 104,
     };

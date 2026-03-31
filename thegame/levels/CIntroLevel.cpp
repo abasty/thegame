@@ -35,7 +35,7 @@ void CIntroLevel::_buildMenu()
     const s32 vpH = (s32)vp.getHeight();
 
     const s32 bw = 480, bh = 72, gap = 24;
-    const s32 totalH = 4 * bh + 3 * gap;
+    const s32 totalH = 3 * bh + 2 * gap;
     const s32 by = vpY + vpH * 58 / 100 - totalH / 2;
 
     // Font (cached by Irrlicht, survives gui->clear())
@@ -79,10 +79,9 @@ void CIntroLevel::_buildMenu()
     };
 
     addMenuButton(by,                  EBI_PLAY_BARREL, L"Play",                                        L"[P]");
-    addMenuButton(by + bh + gap,       EBI_PLAY_SIMPLE, L"Test",                                        L"[S]");
-    addMenuButton(by + 2 * (bh + gap), EBI_FULLSCREEN,
+    addMenuButton(by + bh + gap,       EBI_FULLSCREEN,
         Engine->isFullscreen() ? L"Windowed" : L"Fullscreen",                                           L"[F]");
-    addMenuButton(by + 3 * (bh + gap), EBI_QUIT,        L"Quit",                                        L"[Esc]");
+    addMenuButton(by + 2 * (bh + gap), EBI_QUIT,        L"Quit",                                        L"[Esc]");
 }
 
 CIntroLevel::~CIntroLevel()
@@ -102,11 +101,6 @@ bool CIntroLevel::handleEvent(const SEvent &event)
             Engine->exitLoop(CGame::ES_BARREL);
             return true;
         }
-        if (action == "menu-start-simple")
-        {
-            Engine->exitLoop(CGame::ES_SIMPLE);
-            return true;
-        }
     }
 
     // GUI button clicks
@@ -117,9 +111,6 @@ bool CIntroLevel::handleEvent(const SEvent &event)
         {
         case EBI_PLAY_BARREL:
             Engine->exitLoop(CGame::ES_BARREL);
-            return true;
-        case EBI_PLAY_SIMPLE:
-            Engine->exitLoop(CGame::ES_SIMPLE);
             return true;
         case EBI_FULLSCREEN:
             Engine->toggleFullscreen(); // restarts the process

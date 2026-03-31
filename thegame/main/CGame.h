@@ -65,7 +65,6 @@ public:
     {
         ES_INTRO,
         ES_BARREL,
-        ES_SIMPLE,
         ES_STOP,
         ES_ERROR,
     };
