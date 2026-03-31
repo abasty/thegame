@@ -218,6 +218,15 @@ void CBarrelLevel::draw()
     core::dimension2d<u32> screenSize = Engine->driver->getScreenSize();
 
     CLevel::draw();
+    // After CLevel::draw(), viewport is restored to full-screen.
+    // Compute viewport-relative coordinates for HUD elements.
+    core::rect<s32> vp = Engine->getViewport();
+    const s32 vpCX = (vp.UpperLeftCorner.X + vp.LowerRightCorner.X) / 2;
+    const s32 vpCY = (vp.UpperLeftCorner.Y + vp.LowerRightCorner.Y) / 2;
+    const s32 vpW  = (s32)vp.getWidth();
+    const s32 vpH  = (s32)vp.getHeight();
+    const s32 vpX0 = vp.UpperLeftCorner.X;
+    const s32 vpY0 = vp.UpperLeftCorner.Y;
 
     if (Engine->timer->isStopped())
     {
@@ -226,23 +235,22 @@ void CBarrelLevel::draw()
         Engine->gui->drawAll();
     }
 
-    Engine->driver->draw2DImage(_aim, position2d<s32>(screenSize.Width / 2 - 16, screenSize.Height / 2 - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
+    Engine->driver->draw2DImage(_aim, position2d<s32>(vpCX - 16, vpCY - 16), rect<s32>(0, 0, 31, 31), 0, video::SColor(100, 255, 255, 255), true);
 
     wchar_t scoreStr[64];
     swprintf(scoreStr, 64, L"SCORE: %07u", Game->Score);
     core::dimension2d<u32> scoreSize = _scoreFont->getDimension(scoreStr);
-    //	ScoreFont->draw(scoreStr, core::rect<s32>(0, screenSize.Height - scoreSize.Height, 0, 0), video::SColor(200,255,255,255));
-    _scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, 0, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0 + vpW - (s32)scoreSize.Width, vpY0, 0, 0), video::SColor(200, 255, 255, 255));
 
     swprintf(scoreStr, 64, L"RECORD: %07u", Game->Record);
     scoreSize = _scoreFont->getDimension(scoreStr);
-    _scoreFont->draw(scoreStr, core::rect<s32>(screenSize.Width - scoreSize.Width, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0 + vpW - (s32)scoreSize.Width, vpY0 + (s32)scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
     swprintf(scoreStr, 64, L"SPEED: %04u", (u32)_spacecraft->velocity);
-    _scoreFont->draw(scoreStr, core::rect<s32>(0, 0, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0, vpY0, 0, 0), video::SColor(200, 255, 255, 255));
 
     swprintf(scoreStr, 64, L"HP: %04u", (u32)_spacecraft->healthPoints);
-    _scoreFont->draw(scoreStr, core::rect<s32>(0, scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
+    _scoreFont->draw(scoreStr, core::rect<s32>(vpX0, vpY0 + (s32)scoreSize.Height, 0, 0), video::SColor(200, 255, 255, 255));
 
 // Display debug spacecraft axis
 #if 0
@@ -273,7 +281,7 @@ void CBarrelLevel::draw()
     if (!Engine->timer->isStopped())
     {
         video::SColor moveHudColor(0xff7a69b8);
-        Engine->driver->draw2DPolygon(position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), 6, moveHudColor, 6);
-        Engine->driver->draw2DLine(position2di(screenSize.Width / 2, screenSize.Height / 2), position2di(_spacecraft->mousePosition.X * screenSize.Width, _spacecraft->mousePosition.Y * screenSize.Height), moveHudColor);
+        Engine->driver->draw2DPolygon(position2di(vpX0 + (s32)(_spacecraft->mousePosition.X * vpW), vpY0 + (s32)(_spacecraft->mousePosition.Y * vpH)), 6, moveHudColor, 6);
+        Engine->driver->draw2DLine(position2di(vpCX, vpCY), position2di(vpX0 + (s32)(_spacecraft->mousePosition.X * vpW), vpY0 + (s32)(_spacecraft->mousePosition.Y * vpH)), moveHudColor);
     }
 }

@@ -157,14 +157,22 @@ void CLevel::step(u32 t)
 
 void CLevel::draw()
 {
+    // Set 16:9 viewport for 3D scene (camera render() may have reset it internally)
+    core::rect<s32> vp = Engine->getViewport();
+    Engine->driver->setViewPort(vp);
     Engine->scene->drawAll();
+
+    // Restore full-screen viewport for subsequent 2D draws in subclass draw() calls
+    core::dimension2d<u32> sz = Engine->driver->getScreenSize();
+    Engine->driver->setViewPort(core::rect<s32>(0, 0, (s32)sz.Width, (s32)sz.Height));
+
     if (Engine->font)
     {
         core::stringw str(L"FPS: ");
         str.append(core::stringw(Engine->driver->getFPS()));
         str += L" Tris: ";
         str.append(core::stringw(Engine->driver->getPrimitiveCountDrawn()));
-        Engine->font->draw(str.c_str(), core::rect<s32>(0, 100, 300, 50), video::SColor(255, 0, 0, 255));
+        Engine->font->draw(str.c_str(), core::rect<s32>(vp.UpperLeftCorner.X, vp.UpperLeftCorner.Y + 100, vp.UpperLeftCorner.X + 300, vp.UpperLeftCorner.Y + 50), video::SColor(255, 0, 0, 255));
     }
 }
 

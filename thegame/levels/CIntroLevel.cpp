@@ -35,7 +35,7 @@ void CIntroLevel::_buildMenu()
     const s32 vpH = (s32)vp.getHeight();
 
     const s32 bw = 480, bh = 72, gap = 24;
-    const s32 totalH = 3 * bh + 2 * gap;
+    const s32 totalH = 4 * bh + 3 * gap;
     const s32 by = vpY + vpH * 58 / 100 - totalH / 2;
 
     // Font (cached by Irrlicht, survives gui->clear())
@@ -80,7 +80,9 @@ void CIntroLevel::_buildMenu()
 
     addMenuButton(by,                  EBI_PLAY_BARREL, L"Play - Barrel mode", L"[P]");
     addMenuButton(by + bh + gap,       EBI_PLAY_SIMPLE, L"Play - Simple mode", L"[S]");
-    addMenuButton(by + 2 * (bh + gap), EBI_QUIT,        L"Quit",               L"[Esc]");
+    addMenuButton(by + 2 * (bh + gap), EBI_FULLSCREEN,
+        Engine->isFullscreen() ? L"Windowed mode"    : L"Fullscreen mode", L"[F]");
+    addMenuButton(by + 3 * (bh + gap), EBI_QUIT,        L"Quit",               L"[Esc]");
 }
 
 CIntroLevel::~CIntroLevel()
@@ -119,6 +121,9 @@ bool CIntroLevel::handleEvent(const SEvent &event)
         case EBI_PLAY_SIMPLE:
             Engine->exitLoop(CGame::ES_SIMPLE);
             return true;
+        case EBI_FULLSCREEN:
+            Engine->toggleFullscreen(); // restarts the process
+            return true;
         case EBI_QUIT:
             Engine->exitLoop(CGame::ES_STOP);
             return true;
@@ -137,10 +142,11 @@ void CIntroLevel::draw()
     if (screenSize != _lastScreenSize)
         _buildMenu();
 
-    // Background image
+    // Background image: clipped to the 16:9 viewport rect (bars remain black)
+    core::rect<s32> vp = Engine->getViewport();
     Engine->driver->draw2DImage(
         _back,
-        rect<s32>(0, 0, screenSize.Width, screenSize.Height),
+        vp,
         rect<s32>(0, 0, _back->getOriginalSize().Width, _back->getOriginalSize().Height),
         0, 0, true);
 
