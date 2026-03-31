@@ -78,11 +78,11 @@ void CIntroLevel::_buildMenu()
         sc->setOverrideFont(_menuFont);
     };
 
-    addMenuButton(by,                  EBI_PLAY_BARREL, L"Play - Barrel mode", L"[P]");
-    addMenuButton(by + bh + gap,       EBI_PLAY_SIMPLE, L"Play - Simple mode", L"[S]");
+    addMenuButton(by,                  EBI_PLAY_BARREL, L"Play",                                        L"[P]");
+    addMenuButton(by + bh + gap,       EBI_PLAY_SIMPLE, L"Test",                                        L"[S]");
     addMenuButton(by + 2 * (bh + gap), EBI_FULLSCREEN,
-        Engine->isFullscreen() ? L"Windowed mode"    : L"Fullscreen mode", L"[F]");
-    addMenuButton(by + 3 * (bh + gap), EBI_QUIT,        L"Quit",               L"[Esc]");
+        Engine->isFullscreen() ? L"Windowed" : L"Fullscreen",                                           L"[F]");
+    addMenuButton(by + 3 * (bh + gap), EBI_QUIT,        L"Quit",                                        L"[Esc]");
 }
 
 CIntroLevel::~CIntroLevel()
