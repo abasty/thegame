@@ -28,13 +28,15 @@ void CIntroLevel::_buildMenu()
     gui::IGUIEnvironment *guiEnv = Engine->gui;
     guiEnv->clear();
 
-    core::dimension2d<u32> sz = Engine->driver->getScreenSize();
-    _lastScreenSize = sz;
+    core::rect<s32> vp = Engine->getViewport();
+    _lastScreenSize = Engine->driver->getScreenSize();
+    const s32 cx  = (vp.UpperLeftCorner.X + vp.LowerRightCorner.X) / 2;
+    const s32 vpY = vp.UpperLeftCorner.Y;
+    const s32 vpH = (s32)vp.getHeight();
 
-    const s32 cx = (s32)sz.Width  / 2;
     const s32 bw = 480, bh = 72, gap = 24;
     const s32 totalH = 3 * bh + 2 * gap;
-    const s32 by = (s32)sz.Height * 58 / 100 - totalH / 2;
+    const s32 by = vpY + vpH * 58 / 100 - totalH / 2;
 
     // Font (cached by Irrlicht, survives gui->clear())
     if (!_menuFont)
@@ -47,7 +49,7 @@ void CIntroLevel::_buildMenu()
     // Title
     gui::IGUIStaticText *title = guiEnv->addStaticText(
         L"The Game",
-        core::rect<s32>(cx - 400, (s32)sz.Height / 5, cx + 400, (s32)sz.Height / 5 + 90),
+        core::rect<s32>(cx - 400, vpY + vpH / 5, cx + 400, vpY + vpH / 5 + 90),
         false, false, 0, -1, false);
     title->setTextAlignment(gui::EGUIA_CENTER, gui::EGUIA_CENTER);
     title->setOverrideColor(video::SColor(255, 255, 220, 50));

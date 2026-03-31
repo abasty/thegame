@@ -97,8 +97,8 @@ void CBarrelLevel::_buildPauseMenu()
     gui::IGUIEnvironment *guiEnv = Engine->gui;
     guiEnv->clear();
 
-    core::dimension2d<u32> sz = Engine->driver->getScreenSize();
-    _lastPauseSize = sz;
+    core::rect<s32> vp = Engine->getViewport();
+    _lastPauseSize = Engine->driver->getScreenSize();
 
     if (!_pauseFont)
     {
@@ -107,10 +107,12 @@ void CBarrelLevel::_buildPauseMenu()
             _pauseFont = guiEnv->getBuiltInFont();
     }
 
-    const s32 cx = (s32)sz.Width  / 2;
+    const s32 cx  = (vp.UpperLeftCorner.X + vp.LowerRightCorner.X) / 2;
+    const s32 vpY = vp.UpperLeftCorner.Y;
+    const s32 vpH = (s32)vp.getHeight();
     const s32 bw = 480, bh = 72, gap = 24;
     const s32 totalH = 2 * bh + gap;
-    const s32 by = (s32)sz.Height / 2 - totalH / 2;
+    const s32 by = vpY + vpH / 2 - totalH / 2;
 
     // Title
     gui::IGUIStaticText *title = guiEnv->addStaticText(

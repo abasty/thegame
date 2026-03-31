@@ -80,6 +80,10 @@ public:
     void loadControlsSection(const c8 *sectionName);
 
     void say2D(const c8 *voice, const c8 *textID);
+
+    // Returns the largest 16:9 rect centred in the current window.
+    // Use for viewport and GUI positioning.
+    core::rect<s32> getViewport() const;
 };
 
 extern CEngine *Engine;

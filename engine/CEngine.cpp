@@ -558,6 +558,32 @@ void CEngine::exitLoop(s32 status)
     exitState = status;
 }
 
+core::rect<s32> CEngine::getViewport() const
+{
+    core::dimension2d<u32> sz = driver->getScreenSize();
+    s32 W = (s32)sz.Width;
+    s32 H = (s32)sz.Height;
+    s32 vw, vh;
+    if (W * 9 > H * 16)        // wider than 16:9 → pillarbox (black left/right)
+    {
+        vw = H * 16 / 9;
+        vh = H;
+    }
+    else if (W * 9 < H * 16)   // taller than 16:9 → letterbox (black top/bottom)
+    {
+        vw = W;
+        vh = W * 9 / 16;
+    }
+    else                        // exactly 16:9
+    {
+        vw = W;
+        vh = H;
+    }
+    s32 x = (W - vw) / 2;
+    s32 y = (H - vh) / 2;
+    return core::rect<s32>(x, y, x + vw, y + vh);
+}
+
 s32 CEngine::enterLoop()
 {
     isRunning = true;
@@ -586,9 +612,23 @@ s32 CEngine::enterLoop()
         if (!isRunning)
             break;
 
-        // Draw current level
-        driver->beginScene(true, true, level->Background);
+        // Clear full screen to black so letterbox/pillarbox bars stay black
+        core::dimension2d<u32> sz = driver->getScreenSize();
+        core::rect<s32> vp = getViewport();
+        driver->beginScene(true, true, video::SColor(255, 0, 0, 0));
+
+        // Constrain rendering to 16:9 viewport
+        driver->setViewPort(vp);
+
+        // Keep camera aspect locked to 16:9; FOV (vertical angle) is left unchanged
+        scene::ICameraSceneNode *cam = scene->getActiveCamera();
+        if (cam)
+            cam->setAspectRatio(16.0f / 9.0f);
+
         level->draw();
+
+        // Restore full-screen viewport before endScene
+        driver->setViewPort(core::rect<s32>(0, 0, sz.Width, sz.Height));
         driver->endScene();
     }
     return exitState;
