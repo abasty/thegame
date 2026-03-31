@@ -102,6 +102,11 @@ bool CIntroLevel::handleEvent(const SEvent &event)
             Engine->exitLoop(CGame::ES_BARREL);
             return true;
         }
+        if (action == "menu-fullscreen")
+        {
+            Engine->toggleFullscreen();
+            return true;
+        }
     }
 
     // GUI button clicks

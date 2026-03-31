@@ -15,6 +15,7 @@ controls_sections = {
     -- Intro level menu
     intro = {
         { key = "KEY_P",       pressed = true,  action = "menu-start-barrel"  },
+        { key = "KEY_F",       pressed = true,  action = "menu-fullscreen"     },
     },
 
     -- Level controls (Barrel and Simple levels)
