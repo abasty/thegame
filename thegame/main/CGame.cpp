@@ -86,12 +86,3 @@ void CGame::run(const E_STATE s)
         state = next;
     }
 }
-
-int main(int argc, char **argv)
-{
-    Engine = Game = new CGame(argc, argv);
-    Game->run(CGame::ES_INTRO);
-    delete Game;
-
-    return EXIT_SUCCESS;
-}

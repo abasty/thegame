@@ -179,6 +179,7 @@ CEngine::CEngine(int argc, char *argv[])
 {
     video::E_DRIVER_TYPE driverType = video::EDT_OPENGL;
     bool fullscreen = false;
+    bool headless = false;
     core::stringc baseDirectory;
 
     _argc = argc;
@@ -190,6 +191,7 @@ CEngine::CEngine(int argc, char *argv[])
             {"geometry", 1, 0, 'g'},
             {"fullscreen", 0, 0, 'f'},
             {"soft-rendering", 0, 0, 'b'},
+            {"headless", 0, 0, 'H'}, // pas de fenêtre ni de son (tests)
             {0, 0, 0, 0}};
 
     int c;
@@ -236,6 +238,9 @@ CEngine::CEngine(int argc, char *argv[])
         case 'b':
             driverType = video::EDT_BURNINGSVIDEO;
             break;
+        case 'H':
+            headless = true;
+            break;
         case 'f':
             fullscreen = true;
             _isFullscreen = true;
@@ -247,6 +252,10 @@ CEngine::CEngine(int argc, char *argv[])
     // TODO Enable Shadows
     /*	device = createDevice(driverType, core::dimension2d<u32>(width, height),
         16, fullscreen, false, false, new CCoreEventReceiver());*/
+
+    // Mode headless : driver vidéo nul (aucun serveur X11 requis).
+    if (headless)
+        driverType = video::EDT_NULL;
 
     SIrrlichtCreationParameters params;
     params.DriverType = driverType;
@@ -261,7 +270,7 @@ CEngine::CEngine(int argc, char *argv[])
         return; // could not create selected driver.
 
     // Open Sound and link to irrlicht file system
-    sound = createIrrKlangDevice();
+    sound = headless ? createIrrKlangDevice(ESOD_NULL) : createIrrKlangDevice();
     if (sound == 0)
         return;
     CIrrlichtFileFactory *fileFactory = new CIrrlichtFileFactory(device->getFileSystem());
