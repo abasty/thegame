@@ -42,7 +42,15 @@ private:
     // Physics data
     f32 _massInKg;
     f32 _reactorForceInN;
-    f32 _rotateSpeedInDegreesByFrame;
+    // Vitesse angulaire à pleine commande sur un axe (degrés/s). Ce n'est pas
+    // un plafond : souris dans un coin, la commande dépasse un peu 1 par axe.
+    f32 _rotationMaxSpeed;
+
+    // Vitesse angulaire (degrés/s) : X tangage, Y lacet, Z roulis. Toujours
+    // amortie : elle tend vers la commande et revient à 0 sans commande.
+    vector3df _angularVelocity;
+    f32 _dampingFactor; // exp(-dt / ROTATION_DAMPING_TIME), par pas
+    f32 _mouseDeadZone; // rayon de la zone morte de la souris (commande 0..1)
 
     // targets data
     CLink _targetEntity;
@@ -111,6 +119,8 @@ public:
     virtual CEntity *collide(u32 t) { return 0; };
     virtual void collision(CEntity *e);
     virtual void step(u32 t);
+
+    const vector3df &getAngularVelocity() const { return _angularVelocity; }
 
     virtual u32 getType() { return CGame::EET_SPACECRAFT; };
     virtual u32 getNodeID() { return CGame::ENID_SPACECRAFT; };

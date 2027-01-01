@@ -15,11 +15,19 @@ debug release win32:
 	@$(MAKE) -k -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
 
 # Tests sans fenêtre (mode --headless) : compile build/test/thegame puis le lance.
-test:
+# test : version complète ; test-short : mêmes tests, simulations plus courtes.
+TEST_SHORT_STEPS := 2000
+
+test-build:
 	@mkdir -p $(BUILD_DIR)/test
 	@mkdir -p $(GCH_DIR)
-	@$(MAKE) -k -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
+	@$(MAKE) -k -s test -f $(ENGINE_DIR)/common.mk TARGET=test
+
+test: test-build
 	@env -u DISPLAY $(BUILD_DIR)/test/$(GAME_NAME).sh
+
+test-short: test-build
+	@env -u DISPLAY $(BUILD_DIR)/test/$(GAME_NAME).sh $(TEST_SHORT_STEPS)
 
 distrib: release win32
 	@mkdir -p $(BUILD_DIR)/$@
@@ -40,4 +48,4 @@ clean-headers :
 
 clean-all : clean clean-headers
 
-.PHONY : all debug release test clean win32 clean-headers clean-all
+.PHONY : all debug release test test-build test-short clean win32 clean-headers clean-all

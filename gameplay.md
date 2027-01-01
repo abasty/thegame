@@ -25,6 +25,8 @@ Le joueur y contrôle un vaisseau spatial avec :
 
 - une vue externe ou une vue cockpit,
 - un viseur fixe au centre de l'écran,
+- une rotation amortie : sans commande (souris au centre, zone morte comprise,
+  et aucune touche de roulis), la rotation du vaisseau revient à zéro,
 - un système de cible courante,
 - un système de verrouillage de cible,
 - des lasers tirés par plusieurs canons,

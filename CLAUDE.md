@@ -14,9 +14,11 @@ Documentation de fond : `archi.md`, `gameplay.md`, `README.md` (en français).
   le binaire `thegame` directement : le script fixe `LD_LIBRARY_PATH` pour
   `libIrrKlang.so` (pas de rpath dans le Makefile).
 - Après modification d'un `.lua`, `make` régénère les `.luc` (ignorés par git).
-- Test de déterminisme : `cd thegame && make test` (build dans `build/test/`,
-  sources dans `thegame/tests/`, ~1 min 30). Il simule `CBarrelLevel` 10 000 pas
-  en `--headless` et compare les états finaux de deux exécutions. Pas de CI.
+- Tests : `cd thegame && make test-short` (~5 s, 2 000 pas par simulation) par
+  défaut ; `make test` (~1 min 20, 10 000 pas) sur demande. Build dans
+  `build/test/`, sources dans `thegame/tests/`. Les deux lancent les mêmes tests
+  en `--headless` : déterminisme de `CBarrelLevel` (états finaux comparés entre
+  exécutions) et amortissement de rotation. Pas de CI.
   `thegame/build/` n'est pas versionné.
 - `engine/common.mk` compile tous les `*.cpp` de `engine/` et de
   `thegame/{entities,levels,nodes,main}` : un nouveau dossier source doit être

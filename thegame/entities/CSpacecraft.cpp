@@ -18,7 +18,10 @@
 using namespace irr;
 using namespace irr::core;
 
-CSpacecraft::CSpacecraft() : _userReactorRequest(0), _userRollLeftRequest(false), _userRollRightRequest(false), _cameraInCockpit(false), _sayBuffer(0), _sayTime(0), velocity(52), healthPoints(100)
+// Constante de temps de l'amortissement de rotation (s)
+static const f32 ROTATION_DAMPING_TIME = 0.15f;
+
+CSpacecraft::CSpacecraft() : _angularVelocity(0), _userReactorRequest(0), _userRollLeftRequest(false), _userRollRightRequest(false), _cameraInCockpit(false), _sayBuffer(0), _sayTime(0), velocity(52), healthPoints(100)
 {
     CLuaContext config("scripts/CSpacecraft");
 
@@ -103,7 +106,9 @@ CSpacecraft::CSpacecraft() : _userReactorRequest(0), _userRollLeftRequest(false)
     _userWeaponRequest = false;
     _weaponLastTime = 0;
 
-    _rotateSpeedInDegreesByFrame = 120.0f * Engine->dt_s;
+    _rotationMaxSpeed = config.getAsFloat("spacecraft.rotationMaxSpeed", 120.0f);
+    _dampingFactor = expf(-(f32)Engine->dt_s / ROTATION_DAMPING_TIME);
+    _mouseDeadZone = core::clamp(config.getAsFloat("spacecraft.mouseDeadZone", 0.1f), 0.0f, 0.9f);
 
     _laser1Texture = Engine->driver->getTexture(config.getAsString("spacecraft.laser1", "media/laser/laser-red-round.png"));
     _laser2Texture = Engine->driver->getTexture(config.getAsString("spacecraft.laser2", "media/laser/laser-green-round.png"));
@@ -400,10 +405,17 @@ void CSpacecraft::useWeapon()
 
 void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions &instructions)
 {
-    // Rotation to apply to the ship node
-    vector3df r(instructions.xyShip.X * _rotateSpeedInDegreesByFrame,
-                instructions.xyShip.Y * _rotateSpeedInDegreesByFrame,
-                0);
+    const vector3df command(instructions.xyShip.X, instructions.xyShip.Y, instructions.roll);
+
+    // Amortissement (toujours actif) : décroissance exponentielle. Avec une
+    // commande constante, la vitesse tend vers command * _rotationMaxSpeed ;
+    // sans commande, elle revient à 0.
+    _angularVelocity *= _dampingFactor;
+    _angularVelocity += command * (_rotationMaxSpeed * (1.0f - _dampingFactor));
+
+    // Rotation du pas (degrés). La perturbation s'ajoute ici, pas à la vitesse.
+    const f32 dt = (f32)Engine->dt_s;
+    vector3df r(_angularVelocity.X * dt, _angularVelocity.Y * dt, 0);
 
     // Apply perturbation if needed (e.g., from collision)
     if (t >= _perturbationTTL)
@@ -418,7 +430,7 @@ void CSpacecraft::manageTorquesAndAngularVelocity(u32 t, SSpacecraftInstructions
     // Apply XY rotation to ship node
     rotateNode(_shipNodeXY, r);
     // Apply roll around forward direction (local Z axis)
-    rotateNode(_shipNodeZ, vector3df(0, 0, instructions.roll * _rotateSpeedInDegreesByFrame));
+    rotateNode(_shipNodeZ, vector3df(0, 0, _angularVelocity.Z * dt));
 
     updateShipNodes(); // Needed because manageTorquesAndAngularVelocity() has changed rotations
 }
@@ -597,9 +609,10 @@ void CSpacecraftPilotHuman::getInstructions(CSpacecraft* spacecraft, SSpacecraft
         if (isnan(angleX))
             angleX = 0.0f;
         const f32 speedCoeffecient = 1.0f / 2.0f;
-        const f32 angleMax = _rotateSpeedInDegreesByFrame * speedCoeffecient;
-        instructions.xyShip.Y = fabsf(angleY) > angleMax ? copysignf(speedCoeffecient, v.X) : angleY / _rotateSpeedInDegreesByFrame;
-        instructions.xyShip.X = fabsf(angleX) > angleMax ? -copysignf(speedCoeffecient, v.Y) : -angleX / _rotateSpeedInDegreesByFrame;
+        const f32 degreesByStep = _rotationMaxSpeed * (f32)Engine->dt_s;
+        const f32 angleMax = degreesByStep * speedCoeffecient;
+        instructions.xyShip.Y = fabsf(angleY) > angleMax ? copysignf(speedCoeffecient, v.X) : angleY / degreesByStep;
+        instructions.xyShip.X = fabsf(angleX) > angleMax ? -copysignf(speedCoeffecient, v.Y) : -angleX / degreesByStep;
     }
 }
 #endif
@@ -608,8 +621,15 @@ void CSpacecraft::getInstructions(SSpacecraftInstructions &instructions)
 {
     // Get control from mouse / keyboard
     // Always pilot the ship directly (no separate aim/pivot mode)
-    const f32 mousePitch = (mousePosition.Y - 0.5f) * 2.0f;
-    const f32 mouseYaw   = (mousePosition.X - 0.5f) * 2.0f;
+    f32 mousePitch = (mousePosition.Y - 0.5f) * 2.0f;
+    f32 mouseYaw   = (mousePosition.X - 0.5f) * 2.0f;
+
+    // Zone morte circulaire : la souris n'est jamais exactement au centre.
+    // Au-delà, la commande est remise à l'échelle pour rester continue.
+    const f32 offset = sqrtf(mousePitch * mousePitch + mouseYaw * mouseYaw);
+    const f32 scale = offset > _mouseDeadZone ? (offset - _mouseDeadZone) / ((1.0f - _mouseDeadZone) * offset) : 0.0f;
+    mousePitch *= scale;
+    mouseYaw *= scale;
 
     // Cancel visual roll in controls: keep mouse directions stable on screen.
     const f32 rollRad = _shipNodeZ->getRotation().Z * DEGTORAD;
