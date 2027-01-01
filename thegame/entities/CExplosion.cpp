@@ -10,8 +10,8 @@
 
 CExplosion::CExplosion(vector3df position, u32 duration, f32 radius, ITexture *texture)
 {
-    _endTime = Engine->timer->getTime() + duration;
-    _middleTime = Engine->timer->getTime() + duration / 2;
+    _endTime = Engine->level->getTime() + duration;
+    _middleTime = Engine->level->getTime() + duration / 2;
 
     node = _particleNode = Engine->scene->addParticleSystemSceneNode(false, 0, CGame::ENID_EXPLOSION);
     node->setPosition(position);
