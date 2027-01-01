@@ -20,6 +20,19 @@ builder. Lis le code autour de chaque hunk avant de conclure. Cherche :
   `Engine->sound`, `Engine->driver`, `rand()` au lieu de `CRandomGenerator` ou
   `dRandSetSeed`, état de rendu lu dans `step`. Tout ce qui casserait `make test`.
 
+Pour chaque fichier de simulation touché par le diff (`engine/CLevel*`,
+`engine/CEntity*`, `thegame/entities/`, `thegame/levels/`), cherche aussi dans
+le fichier entier, hors des hunks, les lectures de l'horloge réelle :
+`Engine->timer->` (`getRealTime`, `getTime`, `getSpeed`), `time(`, `clock(`,
+`gettimeofday`, `std::chrono`, `SDL_GetTicks`. Le temps de simulation est
+`Engine->level->getTime()`. Seuls `CEngine::enterLoop` (cadence) et
+`CEngine::stepSimulation` (pause) peuvent lire l'horloge. Pour chaque lecture,
+dis si elle modifie l'état de la simulation ou seulement l'affichage ou le son.
+Une lecture dans un bloc `#if 0` compte aussi, marquée « code mort ».
+
 Sortie, du plus grave au moins grave, une ligne par problème :
 `fichier:ligne` — scénario d'échec concret — correction proposée.
+Ensuite, dans une section à part intitulée « Problèmes préexistants », les
+lectures d'horloge trouvées hors du diff, au même format. Si tu n'en trouves
+aucune, dis-le en une phrase.
 Pas de remarques de style. Si rien de sérieux, dis-le en une phrase.
