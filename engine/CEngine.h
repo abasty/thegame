@@ -43,9 +43,8 @@ private:
     void _loadKeyBindings(const c8 *filename);
     void _loadControlsSection(const c8 *sectionName);
 
-    int    _argc;
-    char **_argv;
-    bool   _isFullscreen;
+    bool _isFullscreen;
+    void _setFullscreen(bool fullscreen);
 
 protected:
     bool isRunning;
@@ -91,7 +90,7 @@ public:
     core::rect<s32> getViewport() const;
 
     bool isFullscreen() const { return _isFullscreen; }
-    // Restart the process toggling fullscreen (Linux/POSIX only).
+    // Bascule le plein écran de la fenêtre (Linux/X11, rendu OpenGL).
     void toggleFullscreen();
 };
 

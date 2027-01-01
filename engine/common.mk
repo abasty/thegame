@@ -62,7 +62,7 @@ win32: INCLUDE_DIRECTORIES += -I$(ENGINE_DIR)/win32/pthreads/include/pthread
 
 # Libraries
 LINK_LIBRARIES := -lIrrlicht -llua5.2 -lode
-debug release test: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lIrrKlang
+debug release test: LINK_LIBRARIES += -lpthread -lGL -lX11 -lXxf86vm -lIrrKlang
 win32: LINK_LIBRARIES += -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lIrrKlang
 
 # Libraries directories

@@ -119,7 +119,7 @@ bool CIntroLevel::handleEvent(const SEvent &event)
             Engine->exitLoop(CGame::ES_BARREL);
             return true;
         case EBI_FULLSCREEN:
-            Engine->toggleFullscreen(); // restarts the process
+            Engine->toggleFullscreen();
             return true;
         case EBI_QUIT:
             Engine->exitLoop(CGame::ES_STOP);

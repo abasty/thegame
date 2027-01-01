@@ -12,7 +12,6 @@
 
 #include <getopt.h>
 #include <pthread.h>
-#include <unistd.h>
 
 #include "irrlicht.h"
 #include "ode/ode.h"
@@ -20,6 +19,7 @@
 #include "CEngine.h"
 #include "CEntity.h"
 #include "CLuaContext.h"
+#include "x11window.h"
 
 using namespace irr;
 using namespace irr::scene;
@@ -182,8 +182,6 @@ CEngine::CEngine(int argc, char *argv[])
     bool headless = false;
     core::stringc baseDirectory;
 
-    _argc = argc;
-    _argv = argv;
     _isFullscreen = false;
 
     const struct option long_options[] =
@@ -243,7 +241,7 @@ CEngine::CEngine(int argc, char *argv[])
             break;
         case 'f':
             fullscreen = true;
-            _isFullscreen = true;
+            break;
         default:
             break;
         }
@@ -261,7 +259,10 @@ CEngine::CEngine(int argc, char *argv[])
     params.DriverType = driverType;
     params.WindowSize = core::dimension2d<u32>(width, height);
     params.Bits = 16;
-    params.Fullscreen = fullscreen;
+    // Jamais le plein écran d'Irrlicht : sa fenêtre échappe au gestionnaire de
+    // fenêtres, qui peut ne pas lui donner le clavier (cas de GNOME/Wayland).
+    // Voir _setFullscreen().
+    params.Fullscreen = false;
     params.EventReceiver = new CCoreEventReceiver();
     params.AntiAlias = 8;
     device = createDeviceEx(params);
@@ -289,6 +290,9 @@ CEngine::CEngine(int argc, char *argv[])
     scene->getParameters()->setAttribute(COLLADA_CREATE_SCENE_INSTANCES, true);
     driver->setTextureCreationFlag(video::ETCF_ALWAYS_32_BIT, true);
     font = gui->getBuiltInFont();
+
+    if (fullscreen)
+        _setFullscreen(true);
 
     // Add local folders for dev phase
     fileSystem->addFileArchive(".", true, true, irr::io::EFAT_FOLDER);
@@ -573,29 +577,17 @@ void CEngine::exitLoop(s32 status)
     exitState = status;
 }
 
+void CEngine::_setFullscreen(bool fullscreen)
+{
+    if (x11SetFullscreen(driver, fullscreen))
+        _isFullscreen = fullscreen;
+    else
+        device->getLogger()->log("Plein écran impossible avec ce mode de rendu", ELL_WARNING);
+}
+
 void CEngine::toggleFullscreen()
 {
-    // Build a new argv: copy original args, remove any existing -f/--fullscreen,
-    // then append --fullscreen if we were windowed.
-    // We allocate a fixed-size array; no more than _argc+2 entries needed.
-    char **newArgv = new char *[_argc + 2];
-    int n = 0;
-    for (int i = 0; i < _argc; i++)
-    {
-        if (strcmp(_argv[i], "--fullscreen") == 0 ||
-            strcmp(_argv[i], "-f")           == 0)
-            continue;
-        newArgv[n++] = _argv[i];
-    }
-    if (!_isFullscreen)
-        newArgv[n++] = (char *)"--fullscreen";
-    newArgv[n] = nullptr;
-
-    device->closeDevice();
-    execv(_argv[0], newArgv);
-    // execv only returns on error
-    delete[] newArgv;
-    device->getLogger()->log("toggleFullscreen: execv failed", ELL_ERROR);
+    _setFullscreen(!_isFullscreen);
 }
 
 core::rect<s32> CEngine::getViewport() const

@@ -49,6 +49,9 @@ Documentation de fond : `archi.md`, `gameplay.md`, `README.md` (en français).
 - Le mode normal exige une fenêtre X11 + OpenGL (même avec `-b`). `--headless`
   utilise les drivers nuls d'Irrlicht et d'irrKlang : aucun X11 ni audio requis.
   `main()` est dans `main/main.cpp` pour que les tests lient tout le reste.
+- Plein écran : ne pas utiliser `params.Fullscreen` d'Irrlicht (fenêtre
+  `override_redirect`, sans clavier sous GNOME/Wayland). Passer par
+  `CEngine::toggleFullscreen` (`engine/x11window.cpp`, OpenGL seulement).
 - Le temps de simulation est `CLevel::getTime()` : il avance de `dt_ms` à
   chaque `CLevel::step()`, et l'horloge réelle n'est lue que dans
   `CEngine::enterLoop` (cadence) et `stepSimulation` (pause) :
