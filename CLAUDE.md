@@ -14,7 +14,10 @@ Documentation de fond : `archi.md`, `gameplay.md`, `README.md` (en français).
   le binaire `thegame` directement : le script fixe `LD_LIBRARY_PATH` pour
   `libIrrKlang.so` (pas de rpath dans le Makefile).
 - Après modification d'un `.lua`, `make` régénère les `.luc` (ignorés par git).
-- Il n'y a PAS de tests ni de CI. `thegame/build/` n'est pas versionné.
+- Test de déterminisme : `cd thegame && make test` (build dans `build/test/`,
+  sources dans `thegame/tests/`, ~1 min 30). Il simule `CBarrelLevel` 10 000 pas
+  en `--headless` et compare les états finaux de deux exécutions. Pas de CI.
+  `thegame/build/` n'est pas versionné.
 - `engine/common.mk` compile tous les `*.cpp` de `engine/` et de
   `thegame/{entities,levels,nodes,main}` : un nouveau dossier source doit être
   ajouté à `SOURCE_DIRS` dans `thegame/Makefile`. `engine/Makefile` est un stub.
@@ -41,8 +44,12 @@ Documentation de fond : `archi.md`, `gameplay.md`, `README.md` (en français).
 - Globale `Engine` (alias `Game`) utilisée partout : pas d'instanciation isolée
   d'un `CLevel` ou d'une `CEntity`. Le constructeur d'un niveau détruit le
   précédent (`Engine->level`).
-- Le moteur exige une fenêtre X11 + OpenGL (même avec `-b`) ; aucun mode
-  headless, donc la simulation n'est pas testable sans rendu pour l'instant.
+- Le mode normal exige une fenêtre X11 + OpenGL (même avec `-b`). `--headless`
+  utilise les drivers nuls d'Irrlicht et d'irrKlang : aucun X11 ni audio requis.
+  `main()` est dans `main/main.cpp` pour que les tests lient tout le reste.
+- Le temps de simulation est `CLevel::getTime()` (le `t` du dernier `step`) :
+  ne pas lire `Engine->timer` dans les entités, sinon la simulation dépend du
+  temps réel.
 - Le son (irrKlang) doit être remplacé par SDL : ne pas étendre son usage.
   Les `.wav` sont ignorés par git.
 - `irrklang/` est un SDK tiers vendoré : ne pas le modifier.

@@ -14,6 +14,13 @@ debug release win32:
 	@mkdir -p $(GCH_DIR)
 	@$(MAKE) -k -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
 
+# Tests sans fenêtre (mode --headless) : compile build/test/thegame puis le lance.
+test:
+	@mkdir -p $(BUILD_DIR)/test
+	@mkdir -p $(GCH_DIR)
+	@$(MAKE) -k -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
+	@env -u DISPLAY $(BUILD_DIR)/test/$(GAME_NAME).sh
+
 distrib: release win32
 	@mkdir -p $(BUILD_DIR)/$@
 	@$(MAKE) -s $@ -f $(ENGINE_DIR)/common.mk TARGET=$@
@@ -33,4 +40,4 @@ clean-headers :
 
 clean-all : clean clean-headers
 
-.PHONY : all debug release clean win32 clean-headers clean-all
+.PHONY : all debug release test clean win32 clean-headers clean-all

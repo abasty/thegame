@@ -659,7 +659,7 @@ void CSpacecraft::collision(CEntity *e)
 {
     if (e->getType() == CGame::EET_METEOR)
     {
-        u32 t = Engine->timer->getTime();
+        u32 t = Engine->level->getTime();
 
         _perturbationTTL = t + 2000; // 2seconds of perturbation !
 

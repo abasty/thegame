@@ -26,6 +26,7 @@ class CLevel : public IStepable
 private:
     list<CEntity *> Entities;
     list<CEntity *> _addedEntities;
+    u32 _now; // temps de simulation (ms), celui du dernier pas
 
     // default methods to handle collision from ODE
     static const int MaxContacts = 1;
@@ -57,8 +58,14 @@ public:
     virtual void step(u32 t);
     virtual void draw();
 
+    // Temps de simulation (ms) passé au dernier step(). Les entités doivent
+    // l'utiliser plutôt que l'horloge du device, pour que la simulation ne
+    // dépende pas du temps réel.
+    u32 getTime() const { return _now; }
+
     // Entity related methods
     CEntity *markForAddEntity(CEntity *anEntity);
+    const list<CEntity *> &getEntities() const { return Entities; }
     CEntity *getEntityFromNode(ISceneNode *node);
     CEntity *getEntityFromRay(const line3d<f32> &ray, const s32 id);
 };

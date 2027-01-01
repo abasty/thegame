@@ -19,7 +19,7 @@
 using namespace irr;
 using namespace irr::core;
 
-CLevel::CLevel()
+CLevel::CLevel() : _now(0)
 {
     if (Engine->level)
         delete Engine->level;
@@ -117,6 +117,7 @@ void CLevel::step(u32 t)
     if (Engine->timer->isStopped())
         return;
 
+    _now = t;
     beforeStepEntities(t);
 
     // collide ODE entities

@@ -35,6 +35,11 @@ vpath %.lua $(CURDIR)/scripts $(ENGINE_DIR)
 
 # Get all cpp and lua source files
 SOURCES := $(foreach dir, $(SOURCE_DIRS) $(ENGINE_DIR), $(wildcard $(dir)/*.cpp))
+# La cible test remplace main.cpp (point d'entrée du jeu) par les tests
+ifeq ($(TARGET), test)
+SOURCES := $(filter-out %/main.cpp, $(SOURCES)) $(wildcard $(CURDIR)/tests/*.cpp)
+vpath %.cpp $(CURDIR)/tests
+endif
 SOURCES_LUA := $(foreach dir, $(CURDIR)/scripts $(ENGINE_DIR), $(wildcard $(dir)/*.lua))
 SOURCES_VOICES := $(foreach dir, $(VOICES_DIR) $(ENGINE_DIR), $(wildcard $(dir)/*.voice))
 
@@ -57,16 +62,16 @@ win32: INCLUDE_DIRECTORIES += -I$(ENGINE_DIR)/win32/pthreads/include/pthread
 
 # Libraries
 LINK_LIBRARIES := -lIrrlicht -llua5.2 -lode
-debug release: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lIrrKlang
+debug release test: LINK_LIBRARIES += -lpthread -lGL -lXxf86vm -lIrrKlang
 win32: LINK_LIBRARIES += -lpthreadGCE2 -lopengl32 -lgdi32 -lwinmm -lIrrKlang
 
 # Libraries directories
 # debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/linux/lua/lib -L$(ENGINE_DIR)/linux/irrlicht/lib -L$(ENGINE_DIR)/linux/ode/lib -L$(ENGINE_DIR)/linux/irrklang/lib -L$(OBJECTS_DIR)
-debug release: LINK_DIRECTORIES := -L$(ENGINE_DIR)/../irrklang/bin/linux-gcc-64 -L$(OBJECTS_DIR)
+debug release test: LINK_DIRECTORIES := -L$(ENGINE_DIR)/../irrklang/bin/linux-gcc-64 -L$(OBJECTS_DIR)
 win32: LINK_DIRECTORIES := -L$(ENGINE_DIR)/win32/irrlicht/lib -L$(ENGINE_DIR)/win32/pthreads/lib -L$(ENGINE_DIR)/win32/lua/lib -L$(ENGINE_DIR)/win32/ode/lib -L$(ENGINE_DIR)/win32/irrklang/lib -L$(OBJECTS_DIR)
 
 # CXXFLAGS
-debug: CXXFLAGS := -g -Wall -DLUA_USE_LINUX -include $(ENGINE_DIR)/all.h -pipe
+debug test: CXXFLAGS := -g -Wall -DLUA_USE_LINUX -include $(ENGINE_DIR)/all.h -pipe
 release: CXXFLAGS := -Wall -fexpensive-optimizations -O3 -DLUA_USE_LINUX -include $(ENGINE_DIR)/all.h -pipe
 win32: CXXFLAGS := -Wall -mms-bitfields -D_IRR_STATIC_LIB_ -D__GNUWIN32__ -D_WIN32 -DWIN32 -D_WINDOWS -D_MBCS -D_USRDLL -fexpensive-optimizations -O3 -include $(ENGINE_DIR)/all.h -pipe
 
@@ -129,11 +134,11 @@ $(OBJECTS_VOICES) : $(SOURCES_VOICES)
 #### Targets
 
 # pre compiled headers
-win32 debug release : $(GCH_DIR)/all.$(TARGET).h.gch
+win32 debug release test : $(GCH_DIR)/all.$(TARGET).h.gch
 
 # Binary
-win32 debug release: $(GAME_BINARY) $(OBJECTS_LUA) $(OBJECTS_DIR)/libIrrKlang.so
-debug release: $(OBJECTS_DIR)/$(GAME_NAME).sh
+win32 debug release test: $(GAME_BINARY) $(OBJECTS_LUA) $(OBJECTS_DIR)/libIrrKlang.so
+debug release test: $(OBJECTS_DIR)/$(GAME_NAME).sh
 
 # Pre-built libraries
 win32: $(OBJECTS_DIR)/pthreadGCE2.dll $(OBJECTS_DIR)/irrKlang.dll
