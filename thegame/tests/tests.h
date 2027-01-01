@@ -19,4 +19,7 @@ CSpacecraft *findSpacecraft(CLevel *level);
 // Tests de l'amortissement de rotation. Renvoie le nombre d'échecs.
 int testRotationDamping();
 
+// Tests des commandes pendant la pause. Renvoie le nombre d'échecs.
+int testPause();
+
 #endif /* TESTS_H_ */

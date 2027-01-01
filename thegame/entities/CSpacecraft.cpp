@@ -143,11 +143,12 @@ void CSpacecraft::say(const c8 *textID, u32 waitTime)
 
 bool CSpacecraft::handleEvent(const SEvent &event)
 {
-    if (Engine->timer->isStopped())
-    {
+    // En pause, seules les touches maintenues (gaz, roulis) sont suivies :
+    // sinon un relâchement serait perdu et la commande resterait active à la
+    // reprise. Le reste est ignoré et laissé à l'interface (menu de pause).
+    const bool paused = Engine->timer->isStopped();
+    if (paused)
         _userWeaponRequest = false;
-        return false;
-    }
 
     switch (event.EventType)
     {
@@ -191,7 +192,10 @@ bool CSpacecraft::handleEvent(const SEvent &event)
             _userRollRightRequest = false;
             return true;
         }
-        else if (action == "cockpit-toggle")
+
+        if (paused) return false;
+
+        if (action == "cockpit-toggle")
         {
             _cameraInCockpit = !_cameraInCockpit;
             return true;
@@ -221,7 +225,7 @@ bool CSpacecraft::handleEvent(const SEvent &event)
 
     case EET_MOUSE_INPUT_EVENT:
     {
-        if (event.MouseInput.Event == EMIE_MOUSE_MOVED)
+        if (!paused && event.MouseInput.Event == EMIE_MOUSE_MOVED)
         {
             mousePosition = _cursorControl->getRelativePosition();
             return true;

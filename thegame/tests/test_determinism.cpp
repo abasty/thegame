@@ -234,6 +234,7 @@ int main(int argc, char **argv)
     CHECK(a.hash != b.hash, "des entrées différentes ont donné le même état (test non discriminant)");
 
     failures += testRotationDamping();
+    failures += testPause();
 
     delete Game;
     printf(failures ? "KO (%d echec(s))\n" : "OK\n", failures);
