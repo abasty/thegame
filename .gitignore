@@ -3,3 +3,4 @@ engine/all.h.gch/all.debug.h.gch
 *.luc
 *.wav
 engine/all.h.gch/all.release.h.gch
+engine/all.h.gch/all.test.h.gch
