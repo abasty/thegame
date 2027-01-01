@@ -33,8 +33,8 @@ Le point d'entrée se trouve dans `thegame/main/CGame.cpp`.
 
 - `main()` construit `CGame`.
 - `CGame::run()` joue le rôle d'automate principal.
-- Cet automate passe d'un état à l'autre : intro, niveau principal, niveau
-  simple, arrêt.
+- Cet automate passe d'un état à l'autre : intro, niveau principal (Barrel),
+  arrêt.
 
 Le programme ne s'appuie pas sur un système de scènes implicite : il change
 explicitement de niveau via cet automate.
@@ -97,13 +97,13 @@ Détails d'implémentation importants :
 
 Répartition actuelle des actions :
 
-- `CGame::handleEvent()` : `game-quit`.
+- `CGame::handleEvent()` : `quit`.
 - `CIntroLevel::handleEvent()` :
-  `game-pause` (démarrer Barrel) et `speed-down` (démarrer Simple).
-- `CBarrelLevel::handleEvent()` : `game-pause`.
-- `CSimpleLevel::handleEvent()` : `game-pause`.
+  `menu-start-barrel` (démarrer Barrel) et `menu-fullscreen`.
+- `CBarrelLevel::handleEvent()` : `pause-toggle`.
 - `CSpacecraft::handleEvent()` :
   `speed-up`, `speed-down`, `speed-stop`,
+  `roll-left-start`, `roll-left-stop`, `roll-right-start`, `roll-right-stop`,
   `weapon-fire`, `weapon-stop`,
   `target-lock`, `cockpit-toggle`.
 
@@ -189,14 +189,6 @@ Il initialise :
 - plusieurs `CSpaceship` supplémentaires,
 - une musique de fond,
 - un HUD avec viseur, score, record, vitesse, HP et pause.
-
-### CSimpleLevel
-
-`thegame/levels/CSimpleLevel.*` est un niveau de test.
-
-- Il crée un seul `CSpaceship`.
-- Il ajoute une caméra FPS.
-- Il affiche la position du vaisseau.
 
 ## Entités principales du gameplay
 
@@ -293,7 +285,7 @@ Pour comprendre rapidement le projet, lire dans cet ordre :
 | 5 | `CBarrelLevel.cpp` | Composition du niveau principal et HUD |
 | 6 | `CSpacecraft.cpp` | Vaisseau du joueur et logique de pilotage |
 | 7 | `CLaser.cpp`, `CMeteor.cpp`, `CShuttle.cpp`, `CExplosion.cpp` | Boucle tir → impact → explosion → score |
-| 8 | `CIntroLevel.cpp`, `CSimpleLevel.cpp` | Niveaux auxiliaires |
+| 8 | `CIntroLevel.cpp` | Niveau d'introduction (menu) |
 | 9 | `scripts/*.lua` | Paramétrage et configuration |
 
 ## Lecture globale

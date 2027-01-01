@@ -16,7 +16,7 @@ campagne, de victoire finale ni de progression scénario complète.
 Le jeu démarre sur un écran d'introduction avec une image de fond et un menu.
 
 - La touche `P` lance le niveau principal.
-- La touche `S` lance un niveau de test plus simple.
+- La touche `F` bascule le plein écran.
 - La touche `Échap` quitte le programme.
 
 Le niveau principal est celui qui porte vraiment le gameplay actuel.
@@ -60,8 +60,10 @@ sémantiques (et non plus directement avec des keycodes dans chaque classe).
 
 | Action sémantique | Touche / bouton | Quand la touche est |
 | --- | --- | --- |
-| `game-quit` | `Échap` | appuyée |
-| `game-pause` | `P` | appuyée |
+| `quit` | `Échap` | appuyée |
+| `menu-start-barrel` | `P` (intro) | appuyée |
+| `menu-fullscreen` | `F` (intro) | appuyée |
+| `pause-toggle` | `P` (niveau) | appuyée |
 | `speed-up` | `Z` | appuyée |
 | `speed-stop` | `Z` | relâchée |
 | `speed-down` | `S` | appuyée |
@@ -83,16 +85,16 @@ Une même action peut être interprétée différemment selon le niveau actif.
 
 | Contexte | Action | Effet |
 | --- | --- | --- |
-| Intro | `game-pause` (`P`) | Lance le niveau principal (`Barrel`) |
-| Intro | `speed-down` (`S`) | Lance le niveau simple |
-| Niveau Barrel/Simple | `game-pause` (`P`) | Pause / reprise |
+| Intro | `menu-start-barrel` (`P`) | Lance le niveau principal (`Barrel`) |
+| Intro | `menu-fullscreen` (`F`) | Bascule le plein écran |
+| Niveau Barrel | `pause-toggle` (`P`) | Pause / reprise |
 | Vaisseau joueur | `speed-up`, `speed-down`, `speed-stop` | Commande du réacteur |
 | Vaisseau joueur | `weapon-fire`, `weapon-stop` | Tir maintenu / arrêt |
 | Vaisseau joueur | `target-lock` | Verrouillage de cible |
 | Vaisseau joueur | `roll-left-start`, `roll-left-stop` | Roulis anti-horaire |
 | Vaisseau joueur | `roll-right-start`, `roll-right-stop` | Roulis horaire |
 | Vaisseau joueur | `cockpit-toggle` | Bascule cockpit ↔ troisième personne |
-| Global | `game-quit` | Quitte le jeu |
+| Global | `quit` | Quitte le jeu |
 
 ### Personnaliser les touches
 
@@ -101,7 +103,7 @@ Les contrôles se personnalisent dans `thegame/scripts/controls.lua`.
 Format d'une règle :
 
 ```lua
-{ key = "KEY_ESCAPE", pressed = true, action = "game-quit" }
+{ key = "KEY_ESCAPE", pressed = true, action = "quit" }
 ```
 
 Signification des champs :
@@ -161,13 +163,6 @@ Le jeu fournit aussi plusieurs feedbacks :
 - messages vocaux liés au vaisseau,
 - effets visuels de particules pour le feu et les explosions,
 - overlay de pause.
-
-## Ce que le niveau simple apporte
-
-Le niveau simple est surtout un bac à sable technique. Il place un vaisseau dans
-la scène avec une caméra FPS et affiche sa position à l'écran. Il sert surtout à
-tester le rendu, les déplacements et certains comportements de base, pas à
-proposer un gameplay complet.
 
 ## Ce que le jeu semble vouloir devenir
 
