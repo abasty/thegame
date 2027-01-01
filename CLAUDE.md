@@ -47,7 +47,9 @@ Documentation de fond : `archi.md`, `gameplay.md`, `README.md` (en français).
 - Le mode normal exige une fenêtre X11 + OpenGL (même avec `-b`). `--headless`
   utilise les drivers nuls d'Irrlicht et d'irrKlang : aucun X11 ni audio requis.
   `main()` est dans `main/main.cpp` pour que les tests lient tout le reste.
-- Le temps de simulation est `CLevel::getTime()` (le `t` du dernier `step`) :
+- Le temps de simulation est `CLevel::getTime()` : il avance de `dt_ms` à
+  chaque `CLevel::step()`, et l'horloge réelle n'est lue que dans
+  `CEngine::enterLoop` (cadence) et `stepSimulation` (pause) :
   ne pas lire `Engine->timer` dans les entités, sinon la simulation dépend du
   temps réel.
 - Le son (irrKlang) doit être remplacé par SDL : ne pas étendre son usage.

@@ -73,6 +73,8 @@ public:
 
     void enterLevel(CLevel *level);
     void exitLevel();
+    // Un pas de simulation du niveau courant (appelé par enterLoop).
+    void stepSimulation();
     virtual s32 enterLoop();
     virtual void exitLoop(s32 status = -1);
 

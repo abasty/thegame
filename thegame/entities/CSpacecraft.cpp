@@ -123,7 +123,7 @@ void CSpacecraft::say(const c8 *textID, u32 waitTime)
 {
     if (textID == 0 && _sayBuffer != 0)
     {
-        if (Engine->timer->getRealTime() >= _sayTime)
+        if (Engine->level->getTime() >= _sayTime)
         {
             // Voice feedback temporarily disabled
             _sayBuffer = 0;
@@ -132,7 +132,7 @@ void CSpacecraft::say(const c8 *textID, u32 waitTime)
     else
     {
         _sayBuffer = textID;
-        _sayTime = Engine->timer->getRealTime() + waitTime;
+        _sayTime = Engine->level->getTime() + waitTime;
     }
 }
 
@@ -468,6 +468,8 @@ bool CSpacecraftPilotHuman::handleEvent(const SEvent& event)
             if (event.KeyInput.Key == ' ' && event.KeyInput.PressedDown)
             {
                 const u32 doubleKeyTapTime = 250;
+                // À la réactivation : utiliser Engine->level->getTime(), pas
+                // l'horloge réelle (cet état modifie la simulation).
                 u32 t = Engine->timer->getRealTime();
 
                 if ((t - lastSpaceTime) < doubleKeyTapTime)

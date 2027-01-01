@@ -112,12 +112,10 @@ void CLevel::staticNearCallback(void *data, dGeomID o1, dGeomID o2)
     Engine->level->nearCallback(data, o1, o2);
 }
 
-void CLevel::step(u32 t)
+void CLevel::step()
 {
-    if (Engine->timer->isStopped())
-        return;
-
-    _now = t;
+    _now += Engine->dt_ms;
+    const u32 t = _now;
     beforeStepEntities(t);
 
     // collide ODE entities
@@ -139,7 +137,7 @@ void CLevel::step(u32 t)
     if (odeWorldID)
     {
         // simulation step
-        dWorldQuickStep(odeWorldID, Engine->dt_s * Engine->timer->getSpeed());
+        dWorldQuickStep(odeWorldID, Engine->dt_s);
     }
 
     if (odeContactGroupID)

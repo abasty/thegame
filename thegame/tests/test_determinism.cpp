@@ -4,6 +4,10 @@
 // Deux exécutions identiques doivent donner exactement le même état final,
 // et une exécution aux entrées différentes doit donner un état différent
 // (sinon le test ne prouverait rien).
+// Les pas passent par Engine->stepSimulation(), comme dans la boucle du jeu.
+// L'horloge virtuelle d'Irrlicht est pilotée par setTime()/setSpeed() (rien
+// ne la fait avancer en headless) : une exécution où elle avance de façon
+// irrégulière doit donner le même état qu'une exécution où elle est régulière.
 //
 // Lancement : `make test` (depuis thegame/).
 //
@@ -73,11 +77,41 @@ static void applyInputs(int step, int variant, CSpacecraft *ship)
                                           0.5f + 0.2f * cosf(step * 0.007f));
 }
 
-static SResult runOnce(int steps, int variant)
+// Avance l'horloge virtuelle avant le pas `step`.
+// CLOCK_REGULAR : dt_ms par pas, vitesse 1.
+// CLOCK_IRREGULAR : 0 ou 2*dt_ms en alternance, un saut de 500 ms (image très
+// en retard) et une vitesse de 2 pendant 1000 pas.
+enum EClock
+{
+    CLOCK_REGULAR,
+    CLOCK_IRREGULAR
+};
+
+static void advanceClock(int step, EClock clock, u32 &now)
+{
+    const u32 dt = Engine->dt_ms;
+    if (clock == CLOCK_REGULAR)
+        now += dt;
+    else
+    {
+        now += (step % 2) ? 2 * dt : 0;
+        if (step == 3000)
+            now += 500;
+    }
+    Engine->timer->setTime(now);
+    if (clock == CLOCK_IRREGULAR && step == 6000)
+        Engine->timer->setSpeed(2.0f);
+    if (step == 7000)
+        Engine->timer->setSpeed(1.0f);
+}
+
+static SResult runOnce(int steps, int variant, EClock clock)
 {
     dRandSetSeed(0);
     Game->Score = 0;
-    const u32 dt = Engine->dt_ms;
+    u32 now = 0;
+    Engine->timer->setSpeed(1.0f);
+    Engine->timer->setTime(now);
 
     CBarrelLevel *level = new CBarrelLevel();
     Engine->enterLevel(level);
@@ -99,7 +133,8 @@ static SResult runOnce(int steps, int variant)
         }
         if (ship)
             applyInputs(i, variant, ship);
-        level->step((i + 1) * dt);
+        advanceClock(i, clock, now);
+        Engine->stepSimulation();
     }
 
     SResult r;
@@ -126,6 +161,7 @@ static SResult runOnce(int steps, int variant)
     r.hash = h.h;
 
     Engine->exitLevel();
+    Engine->timer->setSpeed(1.0f);
     return r;
 }
 
@@ -155,16 +191,20 @@ int main(int argc, char **argv)
     (void)argc;
     (void)argv;
 
-    SResult a = runOnce(NB_STEPS, 0);
+    SResult a = runOnce(NB_STEPS, 0, CLOCK_REGULAR);
     printf("run A : hash=%016llx entites=%u score=%u distance=%.1f\n", (unsigned long long)a.hash, a.entityCount, a.score, a.distance);
-    SResult b = runOnce(NB_STEPS, 0);
+    SResult b = runOnce(NB_STEPS, 0, CLOCK_REGULAR);
     printf("run B : hash=%016llx entites=%u score=%u distance=%.1f\n", (unsigned long long)b.hash, b.entityCount, b.score, b.distance);
-    SResult c = runOnce(NB_STEPS, 1);
+    SResult c = runOnce(NB_STEPS, 1, CLOCK_REGULAR);
     printf("run C : hash=%016llx entites=%u score=%u distance=%.1f (entrées différentes)\n", (unsigned long long)c.hash, c.entityCount, c.score, c.distance);
+
+    SResult d = runOnce(NB_STEPS, 0, CLOCK_IRREGULAR);
+    printf("run D : hash=%016llx entites=%u score=%u distance=%.1f (horloge irrégulière)\n", (unsigned long long)d.hash, d.entityCount, d.score, d.distance);
 
     CHECK(a.distance > 100.0f, "la simulation n'a pas fait avancer le vaisseau");
     CHECK(a.entityCount > 5, "aucune entité générée par la navette");
     CHECK(a.hash == b.hash, "deux exécutions identiques ont donné des états différents");
+    CHECK(a.hash == d.hash, "l'état final dépend de l'avancée de l'horloge (entrées et pas identiques)");
     CHECK(a.hash != c.hash, "des entrées différentes ont donné le même état (test non discriminant)");
 
     delete Game;

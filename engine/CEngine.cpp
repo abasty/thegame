@@ -624,6 +624,14 @@ core::rect<s32> CEngine::getViewport() const
     return core::rect<s32>(x, y, x + vw, y + vh);
 }
 
+// Un pas de simulation, tel que la boucle principale l'exécute. L'horloge
+// n'est consultée que pour la pause : le niveau avance toujours de dt_ms.
+void CEngine::stepSimulation()
+{
+    if (!timer->isStopped())
+        level->step();
+}
+
 s32 CEngine::enterLoop()
 {
     isRunning = true;
@@ -645,8 +653,7 @@ s32 CEngine::enterLoop()
         nextFrameTime = timer->getRealTime() + dt_ms;
 
         // Step current level
-        if (!timer->isStopped())
-            level->step(timer->getTime());
+        stepSimulation();
 
         // TODO: here we can jump over frames if needed
         if (!isRunning)

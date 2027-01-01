@@ -207,10 +207,10 @@ bool CBarrelLevel::handleEvent(const SEvent &event)
     return false;
 }
 
-void CBarrelLevel::step(u32 t)
+void CBarrelLevel::step()
 {
     // Nothing more to do for now !
-    CLevel::step(t);
+    CLevel::step();
 }
 
 void CBarrelLevel::draw()

@@ -56,7 +56,7 @@ public:
     virtual bool handleEvent(const SEvent &event);
 
     // CLevel related methods
-    virtual void step(u32 t);
+    virtual void step();
     virtual void draw();
 };
 
